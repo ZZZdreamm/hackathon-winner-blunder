@@ -1,0 +1,158 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pointInPolygon, ringCenter, type Ring } from "./geo.js";
+import type { LatLon, MopsCategory } from "./types.js";
+
+/** KONTRAKT §4.1 */
+export interface MeterConfig {
+  meterId: string;
+  medium: "woda_zimna" | "woda_ciepla" | "podzielnik";
+  manufacturer: string;
+  deviceType: number;
+  aesKey: string;
+  buildingId: string;
+  staircase: number;
+  floor: number;
+  apartment: string;
+  riserId: string;
+  hasDailyHistory: boolean;
+  txIntervalS: number;
+  txWindow?: { days: string; from: string; to: string };
+}
+
+export interface MeterInfo extends MeterConfig {
+  key: Buffer;
+  inEvacZone: boolean;
+  mops: MopsCategory | null;
+  center: LatLon | null;
+}
+
+export interface BuildingInfo {
+  buildingId: string;
+  label: string;
+  center: LatLon;
+  inEvacZone: boolean;
+  meterIds: string[];
+}
+
+export interface Route {
+  name: string;
+  speedKmh: number;
+  depot: LatLon;
+  points: LatLon[];
+}
+
+export interface Database {
+  meters: Map<string, MeterInfo>;
+  buildings: Map<string, BuildingInfo>;
+  risers: Map<string, string[]>;
+  route: Route | null;
+}
+
+interface Feature {
+  type: "Feature";
+  geometry: { type: string; coordinates: unknown };
+  properties?: Record<string, unknown> | null;
+}
+
+function readJson<T>(path: string): T {
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as T;
+  } catch (err) {
+    throw new Error(`nie mogę wczytać ${path}: ${(err as Error).message}`);
+  }
+}
+
+function features(geo: unknown): Feature[] {
+  const g = geo as { type?: string; features?: Feature[] };
+  if (g.type === "FeatureCollection") return g.features ?? [];
+  if (g.type === "Feature") return [geo as Feature];
+  return [];
+}
+
+function polygons(f: Feature): Ring[][] {
+  if (f.geometry.type === "Polygon") return [f.geometry.coordinates as Ring[]];
+  if (f.geometry.type === "MultiPolygon") return f.geometry.coordinates as Ring[][];
+  return [];
+}
+
+export function loadDatabase(dataDir: string): Database {
+  const metersPath = join(dataDir, "meters.json");
+  if (!existsSync(metersPath)) throw new Error(`brak ${metersPath} (baza wodociągów, KONTRAKT §4.1)`);
+  const metersFile = readJson<{ meters: MeterConfig[] }>(metersPath);
+
+  const mopsPath = join(dataDir, "mops.json");
+  const mopsList = existsSync(mopsPath)
+    ? readJson<{ buildingId: string; apartment: string; category: MopsCategory }[]>(mopsPath)
+    : [];
+  const mopsByApt = new Map(mopsList.map((m) => [`${m.buildingId}|${String(m.apartment)}`, m.category]));
+
+  const zonePath = join(dataDir, "strefa.geojson");
+  const zones = existsSync(zonePath) ? features(readJson(zonePath)).flatMap(polygons) : [];
+  const inZone = (p: LatLon | null): boolean => p !== null && zones.some((poly) => pointInPolygon(p, poly));
+
+  const buildings = new Map<string, BuildingInfo>();
+  const osiedlePath = join(dataDir, "osiedle.geojson");
+  if (existsSync(osiedlePath)) {
+    for (const f of features(readJson(osiedlePath))) {
+      const id = f.properties?.["buildingId"];
+      const outer = polygons(f)[0]?.[0];
+      if (typeof id !== "string" || !outer) continue;
+      const center = ringCenter(outer);
+      buildings.set(id, {
+        buildingId: id,
+        label: typeof f.properties?.["label"] === "string" ? (f.properties["label"] as string) : `Blok ${id}`,
+        center,
+        inEvacZone: inZone(center),
+        meterIds: [],
+      });
+    }
+  }
+
+  const meters = new Map<string, MeterInfo>();
+  const risers = new Map<string, string[]>();
+  for (const m of metersFile.meters) {
+    if (!/^[0-9A-Fa-f]{32}$/.test(m.aesKey)) throw new Error(`licznik ${m.meterId}: nieprawidłowy klucz AES`);
+    const apartment = String(m.apartment);
+    const b = buildings.get(m.buildingId);
+    if (b) b.meterIds.push(m.meterId);
+    else
+      buildings.set(m.buildingId, {
+        buildingId: m.buildingId,
+        label: `Blok ${m.buildingId}`,
+        center: { lat: 0, lon: 0 },
+        inEvacZone: false,
+        meterIds: [m.meterId],
+      });
+    meters.set(m.meterId, {
+      ...m,
+      apartment,
+      key: Buffer.from(m.aesKey, "hex"),
+      inEvacZone: b?.inEvacZone ?? false,
+      mops: mopsByApt.get(`${m.buildingId}|${apartment}`) ?? null,
+      center: b?.center ?? null,
+    });
+    const r = risers.get(m.riserId) ?? [];
+    r.push(m.meterId);
+    risers.set(m.riserId, r);
+  }
+
+  let route: Route | null = null;
+  const routePath = join(dataDir, "trasa.geojson");
+  if (existsSync(routePath)) {
+    const f = features(readJson(routePath)).find((x) => x.geometry.type === "LineString");
+    if (f) {
+      const coords = f.geometry.coordinates as [number, number][];
+      const depot = f.properties?.["depot"] as [number, number] | undefined;
+      const speed = Number(f.properties?.["speedKmh"] ?? 20);
+      route = {
+        name: String(f.properties?.["name"] ?? "trasa"),
+        speedKmh: Number.isFinite(speed) && speed > 0 ? speed : 20,
+        depot: depot ? { lon: depot[0], lat: depot[1] } : { lon: coords[0]![0], lat: coords[0]![1] },
+        points: coords.map(([lon, lat]) => ({ lat, lon })),
+      };
+    }
+  }
+
+  return { meters, buildings, risers, route };
+}

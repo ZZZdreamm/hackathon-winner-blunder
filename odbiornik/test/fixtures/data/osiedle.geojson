@@ -1,0 +1,227 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "buildingId": "A",
+        "label": "Blok A",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.00844,
+              52.220396
+            ],
+            [
+              21.00932,
+              52.220396
+            ],
+            [
+              21.00932,
+              52.220522
+            ],
+            [
+              21.00844,
+              52.220522
+            ],
+            [
+              21.00844,
+              52.220396
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "buildingId": "B",
+        "label": "Blok B",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.00976,
+              52.220396
+            ],
+            [
+              21.01064,
+              52.220396
+            ],
+            [
+              21.01064,
+              52.220522
+            ],
+            [
+              21.00976,
+              52.220522
+            ],
+            [
+              21.00976,
+              52.220396
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "buildingId": "C",
+        "label": "Blok C",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.01108,
+              52.220396
+            ],
+            [
+              21.01196,
+              52.220396
+            ],
+            [
+              21.01196,
+              52.220522
+            ],
+            [
+              21.01108,
+              52.220522
+            ],
+            [
+              21.01108,
+              52.220396
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "buildingId": "D",
+        "label": "Blok D",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.00844,
+              52.219678
+            ],
+            [
+              21.00932,
+              52.219678
+            ],
+            [
+              21.00932,
+              52.219804
+            ],
+            [
+              21.00844,
+              52.219804
+            ],
+            [
+              21.00844,
+              52.219678
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "buildingId": "E",
+        "label": "Blok E",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.00976,
+              52.219678
+            ],
+            [
+              21.01064,
+              52.219678
+            ],
+            [
+              21.01064,
+              52.219804
+            ],
+            [
+              21.00976,
+              52.219804
+            ],
+            [
+              21.00976,
+              52.219678
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "buildingId": "F",
+        "label": "Blok F",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.01108,
+              52.219678
+            ],
+            [
+              21.01196,
+              52.219678
+            ],
+            [
+              21.01196,
+              52.219804
+            ],
+            [
+              21.01108,
+              52.219804
+            ],
+            [
+              21.01108,
+              52.219678
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+import type { Database, MeterInfo } from "./db.js";
+import type { Confidence, MeterStatus, MeterStatusName, Outcome, Reading } from "./types.js";
+
+export interface AnalysisConfig {
+  /** Próg CISZY w godzinach (PLAN §6: 6–12 h). */
+  silenceH: number;
+  /** Najmniejszy przyrost uznawany za aktywność [l]. */
+  activityMinL: number;
+  /** Tolerancja zgodności Δ/Δt z przepływem przy wykrywaniu wycieku. */
+  leakTolerance: number;
+}
+
+export const DEFAULT_ANALYSIS: AnalysisConfig = { silenceH: 6, activityMinL: 3, leakTolerance: 0.3 };
+
+export interface PassState {
+  /** Numer ostatniego zakończonego przejazdu (0, gdy żaden się nie skończył). */
+  lastEndedPass: number;
+  currentPass: number;
+  inPass: boolean;
+}
+
+export type BuildingStatusName = "BUDYNEK_BEZ_WODY" | "NORMALNY";
+
+export interface BuildingStatus {
+  buildingId: string;
+  label: string;
+  status: BuildingStatusName;
+  inEvacZone: boolean;
+  counts: Record<MeterStatusName, number>;
+}
+
+export interface MeterEval {
+  status: MeterStatusName;
+  confidence: Confidence;
+  deltaL: number | null;
+  deltaH: number | null;
+  lastActivity: string | null;
+  lastSeen: string | null;
+  passes: number[];
+  silentH: number | null;
+  flowLph: number | null;
+  note: string;
+}
+
+const HOUR = 3_600_000;
+const ms = (iso: string): number => Date.parse(iso);
+const round1 = (v: number): number => Math.round(v * 10) / 10;
+const round3 = (v: number): number => Math.round(v * 1000) / 1000;
+const fmtH = (h: number): string => `${round1(h).toLocaleString("pl-PL")} h`;
+const isoMs = (t: number): string => new Date(t).toISOString().replace(/\.000Z$/, "Z");
+
+function median(values: number[]): number {
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+}
+
+/** Status jednego licznika na podstawie jego odczytów (posortowanych po rxTime). PLAN §6. */
+export function evaluateMeter(
+  allReadings: readonly Reading[],
+  ps: PassState,
+  cfg: AnalysisConfig,
+  isMops: boolean,
+  /** Czas wizyty, po której osoba opuściła lokal (POMOC/KARETKA): oceniamy tylko późniejsze odczyty. */
+  visitAtMs: number | null = null,
+): MeterEval {
+  const last = allReadings.at(-1);
+  const passes = [...new Set(allReadings.map((r) => r.passId))].sort((a, b) => a - b);
+  const base: Omit<MeterEval, "status" | "confidence" | "note"> = {
+    deltaL: null,
+    deltaH: null,
+    lastActivity: null,
+    lastSeen: last?.rxTime ?? null,
+    passes,
+    silentH: null,
+    flowLph: last?.flowLph ?? null,
+  };
+
+  if (!last) {
+    const note = ps.lastEndedPass >= 1 ? "nie odebrano w żadnym przejeździe, przejedź bliżej" : "licznik jeszcze nie odebrany";
+    return { ...base, status: "BRAK_DANYCH", confidence: "WYSOKA", note };
+  }
+  if (ps.lastEndedPass >= 1 && passes.at(-1)! < ps.lastEndedPass) {
+    return {
+      ...base,
+      status: "BRAK_DANYCH",
+      confidence: "WYSOKA",
+      note: `brak odbioru w przejeździe ${ps.lastEndedPass}, przejedź bliżej`,
+    };
+  }
+
+  const afterVisit = visitAtMs === null ? [] : allReadings.filter((r) => ms(r.rxTime) > visitAtMs);
+  const sinceVisit = afterVisit.length > 0;
+  const readings = sinceVisit ? afterVisit : allReadings;
+  const waiting = sinceVisit ? "po wizycie: czeka na kolejne odczyty" : "czeka na 2. przejazd";
+
+  const cur = last;
+  const curT = ms(cur.rxTime);
+  const prev = readings.filter((r) => r.passId < cur.passId).at(-1) ?? null;
+
+  let baseT: number;
+  let baseTotal: number;
+  if (prev) {
+    baseT = ms(prev.rxTime);
+    baseTotal = prev.totalL;
+  } else if (!sinceVisit && cur.midnightL !== null && cur.midnightDate !== null) {
+    baseT = ms(`${cur.midnightDate}T00:00:00Z`);
+    baseTotal = cur.midnightL;
+  } else if (sinceVisit && readings.length >= 2) {
+    baseT = ms(readings[0]!.rxTime);
+    baseTotal = readings[0]!.totalL;
+  } else {
+    return { ...base, status: "CZEKA", confidence: "SREDNIA", note: waiting };
+  }
+  const deltaH = (curT - baseT) / HOUR;
+  if (!(deltaH > 0)) return { ...base, status: "CZEKA", confidence: "SREDNIA", note: waiting };
+  const deltaL = round3(cur.totalL - baseTotal);
+
+  const obs: { t: number; total: number }[] = readings.map((r) => ({ t: ms(r.rxTime), total: r.totalL }));
+  const midnights = new Set<string>();
+  for (const r of readings) {
+    if (sinceVisit || r.midnightL === null || r.midnightDate === null) continue;
+    const key = `${r.midnightDate}|${r.midnightL}`;
+    if (midnights.has(key)) continue;
+    midnights.add(key);
+    obs.push({ t: ms(`${r.midnightDate}T00:00:00Z`), total: r.midnightL });
+  }
+  obs.sort((a, b) => a.t - b.t);
+  let silentSince = curT;
+  let activityBound: number | null = null;
+  for (let i = obs.length - 1; i >= 0; i--) {
+    const o = obs[i]!;
+    if (o.t > curT) continue;
+    if (cur.totalL - o.total < cfg.activityMinL) silentSince = o.t;
+    else {
+      activityBound = silentSince;
+      break;
+    }
+  }
+  const silentH = (curT - silentSince) / HOUR;
+
+  const window = readings.filter((r) => r.passId === cur.passId || (prev !== null && r.passId === prev.passId));
+  const flows = window.map((r) => r.flowLph).filter((f): f is number => f !== null);
+  const flowVariable = flows.some((f) => f > 0) && flows.some((f) => f === 0);
+  const leakFlag = readings.some((r) => r.passId === cur.passId && r.flags.includes("WYCIEK"));
+  const medFlow = flows.length ? median(flows) : 0;
+  const rate = deltaL / deltaH;
+  const leakByFlow =
+    flows.length >= 2 &&
+    flows.every((f) => f > 0) &&
+    medFlow > 0 &&
+    Math.abs(rate - medFlow) <= cfg.leakTolerance * medFlow;
+
+  const common = { ...base, deltaL, deltaH: round1(deltaH), silentH: round1(silentH) };
+
+  if (leakFlag || leakByFlow) {
+    return {
+      ...common,
+      status: "WYCIEK",
+      confidence: leakFlag ? "WYSOKA" : "SREDNIA",
+      note: `stały przepływ ${round1(medFlow)} l/h${leakFlag ? " i flaga wycieku" : ""}: wyciek, nie człowiek`,
+    };
+  }
+
+  const flowTimes = readings.filter((r) => (r.flowLph ?? 0) > 0).map((r) => ms(r.rxTime));
+  const candidates = [...flowTimes, ...(activityBound !== null ? [activityBound] : [])];
+  const lastActivity = candidates.length ? isoMs(Math.max(...candidates)) : null;
+
+  if (deltaL >= cfg.activityMinL) {
+    return {
+      ...common,
+      lastActivity,
+      status: "AKTYWNOSC",
+      confidence: flowVariable || deltaL >= 10 ? "WYSOKA" : "SREDNIA",
+      note: `przyrost ${round1(deltaL)} l w ${fmtH(deltaH)}`,
+    };
+  }
+  if (silentH >= cfg.silenceH) {
+    return { ...common, lastActivity, status: "CISZA", confidence: "WYSOKA", note: `brak zużycia od ${fmtH(silentH)}` };
+  }
+  if (sinceVisit) {
+    return { ...common, lastActivity, status: "CZEKA", confidence: "SREDNIA", note: `po wizycie bez zużycia od ${fmtH(silentH)}` };
+  }
+  if (isMops && silentH >= 1) {
+    return {
+      ...common,
+      lastActivity,
+      status: "CISZA",
+      confidence: "SREDNIA",
+      note: `brak zużycia od ${fmtH(silentH)} (poniżej progu ${cfg.silenceH} h)`,
+    };
+  }
+  return {
+    ...common,
+    lastActivity,
+    status: "CZEKA",
+    confidence: "SREDNIA",
+    note: `cisza od ${fmtH(silentH)}, za krótko, by ocenić (próg ${cfg.silenceH} h)`,
+  };
+}
+
+/** Ostatnia zamknięta wizyta w lokalu (z księgi zadań). */
+export interface Visit {
+  taskId: string;
+  outcome: Outcome;
+  closedAt: string;
+}
+
+/** Po tych wynikach osoba opuściła lokal, więc wcześniejsze zużycie nie świadczy o obecności. */
+const LEFT_HOME: ReadonlySet<Outcome> = new Set(["POMOC", "KARETKA"]);
+
+const emptyCounts = (): Record<MeterStatusName, number> => ({
+  AKTYWNOSC: 0,
+  WYCIEK: 0,
+  CISZA: 0,
+  BUDYNEK_BEZ_WODY: 0,
+  CZEKA: 0,
+  BRAK_DANYCH: 0,
+});
+
+function toStatus(m: MeterInfo, e: MeterEval, visit: Visit | null): MeterStatus {
+  return {
+    meterId: m.meterId,
+    buildingId: m.buildingId,
+    apartment: m.apartment,
+    floor: m.floor,
+    staircase: m.staircase,
+    riserId: m.riserId,
+    status: e.status,
+    confidence: e.confidence,
+    inEvacZone: m.inEvacZone,
+    mops: m.mops,
+    deltaL: e.deltaL,
+    deltaH: e.deltaH,
+    lastActivity: e.lastActivity,
+    lastSeen: e.lastSeen,
+    passes: e.passes,
+    silentH: e.silentH,
+    flowLph: e.flowLph,
+    note: e.note,
+    visit,
+  };
+}
+
+/** Statusy wszystkich liczników z regułami budynku i pionu (PLAN §6). */
+export function analyze(
+  db: Database,
+  readingsByMeter: ReadonlyMap<string, readonly Reading[]>,
+  ps: PassState,
+  cfg: AnalysisConfig = DEFAULT_ANALYSIS,
+  visits: ReadonlyMap<string, Visit> = new Map(),
+): { meters: Map<string, MeterStatus>; buildings: Map<string, BuildingStatus> } {
+  const evals = new Map<string, MeterEval>();
+  for (const m of db.meters.values()) {
+    const v = visits.get(m.meterId);
+    const visitAt = v && LEFT_HOME.has(v.outcome) ? ms(v.closedAt) : null;
+    evals.set(m.meterId, evaluateMeter(readingsByMeter.get(m.meterId) ?? [], ps, cfg, m.mops !== null, visitAt));
+  }
+
+  const buildings = new Map<string, BuildingStatus>();
+  for (const b of db.buildings.values()) {
+    const members = b.meterIds.map((id) => evals.get(id)).filter((e): e is MeterEval => e !== undefined);
+    const known = members.filter((e) => e.deltaL !== null);
+    const minKnown = Math.max(3, Math.ceil(0.3 * members.length));
+    // W strefie ewakuacji cisza całego budynku jest skutkiem ewakuacji, a nie braku wody.
+    const noWater =
+      !b.inEvacZone &&
+      known.length >= minKnown &&
+      known.every((e) => e.status !== "WYCIEK" && e.status !== "AKTYWNOSC" && e.deltaL! < cfg.activityMinL);
+    if (noWater) {
+      for (const e of known) {
+        e.status = "BUDYNEK_BEZ_WODY";
+        e.confidence = "WYSOKA";
+        e.note = `cały budynek bez zużycia: prawdopodobnie brak wody w budynku, nie zgłaszamy CISZY`;
+      }
+    }
+    buildings.set(b.buildingId, {
+      buildingId: b.buildingId,
+      label: b.label,
+      status: noWater ? "BUDYNEK_BEZ_WODY" : "NORMALNY",
+      inEvacZone: b.inEvacZone,
+      counts: emptyCounts(),
+    });
+  }
+
+  for (const ids of db.risers.values()) {
+    const members = ids.map((id) => evals.get(id)).filter((e): e is MeterEval => e !== undefined);
+    const known = members.filter((e) => e.status !== "BRAK_DANYCH" && e.status !== "CZEKA");
+    if (known.length >= 2 && known.every((e) => e.status === "CISZA")) {
+      for (const e of known) {
+        e.confidence = "SREDNIA";
+        e.note += "; cały pion bez zużycia (zakręcony zawór na pionie?)";
+      }
+    }
+  }
+
+  const meters = new Map<string, MeterStatus>();
+  for (const m of db.meters.values()) {
+    const e = evals.get(m.meterId)!;
+    meters.set(m.meterId, toStatus(m, e, visits.get(m.meterId) ?? null));
+    buildings.get(m.buildingId)!.counts[e.status]++;
+  }
+  return { meters, buildings };
+}

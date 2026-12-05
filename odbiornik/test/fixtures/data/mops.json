@@ -1,0 +1,17 @@
+[
+  {
+    "buildingId": "E",
+    "apartment": "12",
+    "category": "SAMOTNY_SENIOR"
+  },
+  {
+    "buildingId": "D",
+    "apartment": "7",
+    "category": "OPIEKA_DOMOWA"
+  },
+  {
+    "buildingId": "F",
+    "apartment": "40",
+    "category": "NIEPELNOSPRAWNOSC"
+  }
+]

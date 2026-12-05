@@ -1,0 +1,28 @@
+{
+  "name": "odbiornik",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HeartBeat Waterdown: odbiornik wozu i analiza sztabu (osoba B)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "start:fixtures": "tsx src/main.ts --data test/fixtures/data",
+    "mock-eter": "tsx tools/mock-eter.ts --data test/fixtures/data",
+    "gen-fixtures": "tsx tools/gen-fixtures.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.0"
+  }
+}
