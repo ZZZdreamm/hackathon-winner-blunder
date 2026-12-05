@@ -1,0 +1,195 @@
+/* PWA ekipy — telefon w pionie, obsługa w rękawiczkach, w stresie. */
+.ekran-ekipy {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0.75rem calc(env(safe-area-inset-bottom) + 0.75rem);
+}
+
+.ekipa-pasek {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 2px solid #2a3442;
+}
+.ekipa-urzadzenie {
+  font-weight: 800;
+}
+.ekipa-siec {
+  font-weight: 700;
+}
+.siec-jest {
+  color: var(--zielony);
+}
+.siec-brak {
+  color: var(--zolty);
+}
+.ekipa-niewyslane {
+  margin-left: auto;
+  padding: 0.1rem 0.6rem;
+  border: 2px solid var(--obrys);
+  border-radius: 6px;
+}
+.ekipa-niewyslane.sa-niewyslane {
+  border-color: var(--zolty);
+  color: var(--zolty);
+}
+.ekipa-synchronizacja {
+  margin: 0.3rem 0 0.6rem;
+  font-size: 18px;
+  color: var(--tekst-drugi);
+}
+
+.ekipa-tresc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ekipa-zadanie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+.ekipa-zadanie-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--tekst-drugi);
+  font-size: 18px;
+}
+.priorytet-1 .ekipa-zadanie-meta .plakietka {
+  border-color: var(--czerwony);
+  color: var(--czerwony);
+}
+.priorytet-2 .ekipa-zadanie-meta .plakietka {
+  border-color: var(--pomarancz);
+  color: var(--pomarancz);
+}
+.priorytet-3 .ekipa-zadanie-meta .plakietka {
+  border-color: var(--zolty);
+  color: var(--zolty);
+}
+.ekipa-adres {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 1.5rem;
+}
+.ekipa-lokal {
+  font-size: 2.6rem;
+  font-weight: 900;
+}
+.ekipa-powod {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--tekst-drugi);
+}
+
+.ekipa-przyciski {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: auto;
+}
+.przycisk-wyniku {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 132px;
+  padding: 0.5rem;
+  border-radius: 14px;
+  border: 4px solid var(--obrys);
+  background: var(--tlo-karty);
+  color: var(--tekst);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.przycisk-wyniku:active {
+  transform: scale(0.98);
+}
+.wynik-symbol {
+  font-size: 2.2rem;
+  line-height: 1;
+  font-weight: 900;
+}
+.wynik-etykieta {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+.wynik-opis {
+  font-size: 18px;
+  color: var(--tekst-drugi);
+  text-align: center;
+}
+.wynik-ok {
+  border-color: var(--zielony);
+}
+.wynik-ok .wynik-symbol {
+  color: var(--zielony);
+}
+.wynik-pomoc {
+  border-color: var(--pomarancz);
+}
+.wynik-pomoc .wynik-symbol {
+  color: var(--pomarancz);
+}
+.wynik-karetka {
+  border-color: var(--czerwony);
+  background: #3a1414;
+}
+.wynik-karetka .wynik-symbol {
+  color: var(--czerwony);
+}
+.wynik-nikogo {
+  border-color: var(--szary);
+}
+.wynik-nikogo .wynik-symbol {
+  color: var(--szary);
+}
+.ekipa-pomin {
+  align-self: center;
+}
+
+.ekipa-pusto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  color: var(--tekst-drugi);
+}
+.ekipa-pusto h1 {
+  color: var(--tekst);
+}
+
+.ekipa-potwierdzenie {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--tlo-panelu);
+  border: 3px solid var(--niebieski);
+  border-radius: 12px;
+  font-size: 1.05rem;
+  z-index: 10;
+}
+.ekipa-blad {
+  text-align: center;
+}

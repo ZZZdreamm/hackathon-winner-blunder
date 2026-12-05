@@ -134,3 +134,8 @@ cython_debug/
 
 # Ruff
 .ruff_cache/
+
+# Node / frontend
+node_modules/
+*.tsbuildinfo
+ui/test-results/

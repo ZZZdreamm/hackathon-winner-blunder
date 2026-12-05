@@ -1,32 +1,45 @@
-# hackathon-winner-blunder
+# HeartBeat Waterdown – Blunder Squad (BHL 2026)
+
+Mapa znaków życia z radiowych wodomierzy dla sztabu kryzysowego, działająca bez internetu.
+Opis pomysłu i podział pracy: [docs/PLAN-PROJEKTU.md](docs/PLAN-PROJEKTU.md) · formaty danych: [docs/KONTRAKT.md](docs/KONTRAKT.md) · tor radiowy: [docs/instrukcja-wmbusmeters-apator.md](docs/instrukcja-wmbusmeters-apator.md)
+
+## Komponenty
+
+| Katalog | Co | Kto | Dokumentacja |
+|---|---|---|---|
+| `data/` | pliki mapy (GeoJSON) i baza wodociągów | C (mapa), A (`meters.json`, `mops.json`) | KONTRAKT §4 |
+| `ui/` | widok wozu i sztabu (React + Leaflet, offline), PWA ekipy, makieta odbiornika | C | [docs/UI.md](docs/UI.md) |
+| `tools/` | wektor testowy ramki wM-Bus (Python) | A | KONTRAKT §1.6 |
+
+## Szybki start UI (osoba C)
+
+Wymagany Node ≥ 18.18 oraz [just](https://just.systems/).
+
+```bash
+just ui-install     # zależności ui/
+just ui-demo        # makieta odbiornika :3000 + UI :5173
+```
+
+- sztab / wóz: http://localhost:5173/ (tryb kryzysowy: PIN `1234` w makiecie)
+- ekipa (telefon w tej samej sieci): `http://<IP>:5173/ekipa/`
+- `just ui-check`: typy, lint, testy (w tym end-to-end) i build
+
+Szczegóły, scenariusz demo i praca offline: [docs/UI.md](docs/UI.md).
+
+## Narzędzia Pythona (szkielet startowy)
 
 Python 3.12 · [uv](https://docs.astral.sh/uv/) · [just](https://just.systems/)
-
-## Setup
 
 ```bash
 just install        # uv sync — tworzy .venv i instaluje zależności
 cp .env.example .env
 ```
 
-## Komendy
-
 | Komenda             | Co robi                              |
 |---------------------|--------------------------------------|
 | `just`              | lista dostępnych komend              |
-| `just run`          | uruchamia aplikację                  |
 | `just test`         | testy (pytest)                       |
-| `just cov`          | testy + coverage                     |
 | `just fmt`          | autofix + formatowanie (ruff)        |
 | `just lint`         | lint bez zmian (ruff)                |
 | `just typecheck`    | mypy (strict)                        |
 | `just check`        | lint + typecheck + test (jak w CI)   |
-| `just add <pkg>`    | dodaje zależność                     |
-| `just add-dev <pkg>`| dodaje zależność deweloperską        |
-
-## Struktura
-
-```
-src/hackathon_winner_blunder/   # kod aplikacji
-tests/                          # testy
-```

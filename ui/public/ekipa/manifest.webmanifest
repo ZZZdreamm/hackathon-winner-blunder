@@ -1,0 +1,15 @@
+{
+  "name": "HeartBeat Waterdown – ekipa",
+  "short_name": "HeartBeat",
+  "description": "Zadania wizyt dla ekip w terenie, działa bez sieci.",
+  "lang": "pl",
+  "start_url": "/ekipa/",
+  "scope": "/ekipa/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "icons": [
+    { "src": "/ekipa/ikona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

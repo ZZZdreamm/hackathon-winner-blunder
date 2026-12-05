@@ -51,3 +51,38 @@ add-dev +pkgs:
 clean:
     rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build
     find . -type d -name __pycache__ -prune -exec rm -rf {} +
+
+# ---------- UI: wóz/sztab + PWA ekipy (osoba C), katalog ui/ ----------
+
+# install UI dependencies
+ui-install:
+    cd ui && npm ci
+
+# UI dev server (http://localhost:5173 sztab, /ekipa/ ekipa); proxies /ui and /api to $ODBIORNIK (default localhost:3000)
+ui-dev:
+    cd ui && npm run dev
+
+# mock receiver on :3000 (contract §5/§6) — stand-in for person B's backend; PIN 1234
+ui-mock *env:
+    cd ui && {{env}} npm run mock
+
+# mock + UI together (Ctrl+C stops both)
+ui-demo:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd ui
+    trap 'kill 0' EXIT
+    npm run mock &
+    npm run dev
+
+# UI: typecheck + lint + tests + production build
+ui-check:
+    cd ui && npm run check
+
+# UI production build served for the demo (phones on LAN: http://<this-pc>:4173/ekipa/)
+ui-preview:
+    cd ui && npm run build && npm run preview
+
+# regenerate data/*.geojson (map files, contract §4.3)
+ui-gen-mapa:
+    cd ui && npx tsx tools/gen-mapa.ts

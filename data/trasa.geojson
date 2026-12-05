@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pętla wokół Osiedla Przykładowego",
+        "speedKmh": 20,
+        "depot": [
+          21.0014688,
+          52.2194669
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            21.0082873,
+            52.2194669
+          ],
+          [
+            21.0137127,
+            52.2194669
+          ],
+          [
+            21.0137127,
+            52.2215331
+          ],
+          [
+            21.0082873,
+            52.2215331
+          ],
+          [
+            21.0082873,
+            52.2194669
+          ]
+        ]
+      }
+    }
+  ]
+}
