@@ -132,6 +132,12 @@ cython_debug/
 # Project
 /date
 
+# Node
+node_modules/
+
+# Odbiornik: dziennik odczytów i raporty (dane z trybu kryzysowego, nie do repo)
+/odbiornik/data/
+
 # Ruff
 .ruff_cache/
 
