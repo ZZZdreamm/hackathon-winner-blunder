@@ -7,7 +7,17 @@ authors = [
     { name = "mario", email = "mariuszpak4@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.2",
+    "networkx>=3.7",
+    "osmnx>=2.2.0",
+    "pillow>=13.0.0",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.34",
+    "scikit-learn>=1.9.1",
+    "sqlmodel>=0.0.50",
+    "uvicorn[standard]>=0.55.0",
+]
 
 [project.scripts]
 hackathon-winner-blunder = "hackathon_winner_blunder:main"
