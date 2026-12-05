@@ -5,6 +5,8 @@ Opis pomysłu i podział pracy: [docs/PLAN-PROJEKTU.md](docs/PLAN-PROJEKTU.md) �
 
 ## Komponenty
 
+[Diagramy architektury: urządzenia, moduły i protokoły](docs/ARCHITEKTURA.md) — demo, tor radiowy i przepływ danych w backendzie.
+
 | Katalog | Co | Kto | Dokumentacja |
 |---|---|---|---|
 | `data/` | pliki mapy (GeoJSON) i baza wodociągów | C (mapa), A (`meters.json`, `mops.json`) | KONTRAKT §4 |
