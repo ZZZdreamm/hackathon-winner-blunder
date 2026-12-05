@@ -218,13 +218,6 @@ Wgrywane **przed kryzysem**. Nie zawierają żadnych danych osobowych.
 ```
 `medium` ∈ `woda_zimna`, `woda_ciepla`, `podzielnik`. `riserId` to pion, czyli te same mieszkania na kolejnych piętrach jednej klatki. Numeracja w demo: `2512NNNN` w kolejności budynek → klatka → piętro → mieszkanie (480 liczników, A m.5 = 25120005). Mieszkania numerowane w klatce od parteru: klatka 1 ma m. 1–40, klatka 2 m. 41–80, 4 na piętrze. Klucze demo to pierwsze 16 B SHA-256 z `hb-demo-key-<meterId>`. W demo klucze są jawne. Docelowo plik jest szyfrowany, a klucze odblokowuje włączenie trybu kryzysowego.
 
-### 4.2. `data/mops.json`
-
-```json
-[{"buildingId": "E", "apartment": "12", "category": "SAMOTNY_SENIOR"}]
-```
-`category` ∈ `SAMOTNY_SENIOR`, `NIEPELNOSPRAWNOSC`, `OPIEKA_DOMOWA`. Bez nazwisk.
-
 ### 4.3. Pliki GeoJSON (przygotowuje C1, współrzędne WGS84)
 
 | Plik | Geometria | Właściwości |
@@ -259,7 +252,7 @@ Pozycja licznika to środek budynku. Eter (§2.3) liczy odległość do niego.
 **MeterStatus**
 ```json
 {"meterId":"25120042","buildingId":"A","apartment":"5","floor":1,
- "status":"AKTYWNOSC","confidence":"WYSOKA","inEvacZone":true,"mops":null,
+ "status":"AKTYWNOSC","confidence":"WYSOKA","inEvacZone":true,
  "deltaL":38,"deltaH":2.0,"lastActivity":"2026-12-06T09:41:00Z","lastSeen":"2026-12-06T10:04:12Z","passes":[1,2]}
 ```
 `status` ∈ `AKTYWNOSC`, `WYCIEK`, `CISZA`, `BUDYNEK_BEZ_WODY`, `CZEKA`, `BRAK_DANYCH` (reguły w PLAN-PROJEKTU §6). `confidence` ∈ `WYSOKA`, `SREDNIA`.
@@ -270,7 +263,7 @@ Pozycja licznika to środek budynku. Eter (§2.3) liczy odległość do niego.
  "priority":1,"reason":"STREFA_AKTYWNOSC","createdAt":"…",
  "state":"OTWARTE","outcome":null,"conflict":false,"history":[Event…]}
 ```
-`reason` ∈ `STREFA_AKTYWNOSC`, `MOPS_CISZA`, `MOPS_BRAK_DANYCH`, `WYCIEK`, `AKTYWNOSC_PO_WIZYCIE`. `state` ∈ `OTWARTE`, `ZAMKNIETE`, `KONFLIKT`.
+`reason` ∈ `STREFA_AKTYWNOSC`, `WYCIEK`, `AKTYWNOSC_PO_WIZYCIE`. `state` ∈ `OTWARTE`, `ZAMKNIETE`, `KONFLIKT`.
 
 ### 5.2. REST
 

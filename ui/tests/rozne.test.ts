@@ -54,8 +54,8 @@ describe("drobne funkcje", () => {
     expect(czyWygasl({ active: false }, "2030-01-01T00:00:00Z")).toBe(false);
   });
   it("adres zadania", () => {
-    expect(adresZadania({ buildingId: "A", staircase: 1, floor: 1, apartment: "5" })).toBe("Blok A, kl. 1, piętro 1, m. 5");
-    expect(adresZadania({ buildingId: "E", staircase: 1, floor: 0, apartment: "2" })).toBe("Blok E, kl. 1, parter, m. 2");
+    expect(adresZadania({ buildingId: "A", staircase: 1, floor: 1, apartment: "5" })).toBe("Blok A, kl.\u00a01, piętro 1, m.\u00a05");
+    expect(adresZadania({ buildingId: "E", staircase: 1, floor: 0, apartment: "2" })).toBe("Blok E, kl.\u00a01, parter, m.\u00a02");
   });
 });
 

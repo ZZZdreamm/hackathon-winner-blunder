@@ -7,7 +7,7 @@ Opis pomysłu i podział pracy: [docs/PLAN-PROJEKTU.md](docs/PLAN-PROJEKTU.md) �
 
 | Katalog | Co | Kto | Dokumentacja |
 |---|---|---|---|
-| `data/` | pliki mapy (GeoJSON) i baza wodociągów | C (mapa), A (`meters.json`, `mops.json`) | KONTRAKT §4 |
+| `data/` | pliki mapy (GeoJSON) i baza wodociągów | C (mapa), A (`meters.json`) | KONTRAKT §4 |
 | `ui/` | widok wozu i sztabu (React + Leaflet, offline), PWA ekipy, makieta odbiornika | C | [docs/UI.md](docs/UI.md) |
 | `tools/` | wektor testowy ramki wM-Bus (Python) | A | KONTRAKT §1.6 |
 

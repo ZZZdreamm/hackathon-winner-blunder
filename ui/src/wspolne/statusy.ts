@@ -2,7 +2,7 @@
  * Wygląd statusów (PLAN-PROJEKTU §6): każdy status ma kolor I kształt I etykietę,
  * więc nic nie zależy wyłącznie od koloru (C6).
  */
-import type { KategoriaMops, MeterStatus, Powod, Status, Wynik } from "./kontrakt";
+import type { MeterStatus, Powod, Status, Wynik } from "./kontrakt";
 import { KOLOR } from "./paleta";
 
 export type Ksztalt =
@@ -31,21 +31,20 @@ export const WYGLADY = {
   },
   aktywnosc: { klucz: "aktywnosc", kolor: KOLOR.zielony, ksztalt: "kolo", etykieta: "Aktywność – ktoś jest" },
   wyciek: { klucz: "wyciek", kolor: KOLOR.zolty, ksztalt: "trojkat", etykieta: "Wyciek – nie człowiek" },
-  ciszaMops: { klucz: "ciszaMops", kolor: KOLOR.fiolet, ksztalt: "kwadrat", etykieta: "Cisza – osoba z listy MOPS" },
   cisza: { klucz: "cisza", kolor: KOLOR.szary, ksztalt: "obrys-kwadrat", etykieta: "Cisza (brak zużycia)" },
   bezWody: { klucz: "bezWody", kolor: KOLOR.szary, ksztalt: "kreskowanie", etykieta: "Budynek bez wody" },
   czeka: { klucz: "czeka", kolor: KOLOR.bialy, ksztalt: "obrys-kolo", etykieta: "Czeka na 2. przejazd" },
   brakDanych: { klucz: "brakDanych", kolor: KOLOR.szary, ksztalt: "krzyzyk", etykieta: "Brak danych – przejedź bliżej" },
 } as const satisfies Record<string, Wyglad>;
 
-export function wygladStatusu(m: Pick<MeterStatus, "status" | "inEvacZone" | "mops">): Wyglad {
+export function wygladStatusu(m: Pick<MeterStatus, "status" | "inEvacZone">): Wyglad {
   switch (m.status) {
     case "AKTYWNOSC":
       return m.inEvacZone ? WYGLADY.aktywnoscStrefa : WYGLADY.aktywnosc;
     case "WYCIEK":
       return WYGLADY.wyciek;
     case "CISZA":
-      return m.mops ? WYGLADY.ciszaMops : WYGLADY.cisza;
+      return WYGLADY.cisza;
     case "BUDYNEK_BEZ_WODY":
       return WYGLADY.bezWody;
     case "CZEKA":
@@ -59,7 +58,6 @@ export function wygladStatusu(m: Pick<MeterStatus, "status" | "inEvacZone" | "mo
 export function wagaWygladu(w: Wyglad): number {
   const wagi: Record<string, number> = {
     aktywnoscStrefa: 100,
-    ciszaMops: 90,
     brakDanych: 60,
     wyciek: 50,
     czeka: 40,
@@ -80,7 +78,7 @@ export interface PodsumowanieBudynku {
 }
 
 export function podsumujBudynek(
-  liczniki: Pick<MeterStatus, "status" | "inEvacZone" | "mops">[],
+  liczniki: Pick<MeterStatus, "status" | "inEvacZone">[],
   statusBudynku: Status | null,
 ): PodsumowanieBudynku {
   const mapa = new Map<string, { wyglad: Wyglad; liczba: number }>();
@@ -102,16 +100,8 @@ export function podsumujBudynek(
 
 export const OPIS_POWODU: Record<Powod, string> = {
   STREFA_AKTYWNOSC: "Ktoś został w strefie ewakuacji",
-  MOPS_CISZA: "Osoba z listy MOPS – cisza",
-  MOPS_BRAK_DANYCH: "Osoba z listy MOPS – brak danych",
   WYCIEK: "Wyciek w strefie (informacja dla wodociągów)",
   AKTYWNOSC_PO_WIZYCIE: "Aktywność po wizycie „nikogo”",
-};
-
-export const OPIS_MOPS: Record<KategoriaMops, string> = {
-  SAMOTNY_SENIOR: "samotny senior",
-  NIEPELNOSPRAWNOSC: "niepełnosprawność",
-  OPIEKA_DOMOWA: "opieka domowa",
 };
 
 export interface WygladWyniku {

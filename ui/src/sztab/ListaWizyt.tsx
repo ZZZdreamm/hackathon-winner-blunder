@@ -1,4 +1,8 @@
-/** Lista wizyt P1/P2/P3 (C4) z rozstrzyganiem konfliktów przez szefa sztabu (KONTRAKT §6.3 pkt 3). */
+/**
+ * Mieszkania do sprawdzenia (C4) na laptopie w wozie: P1/P3 z analizy odczytów. Pracownik po powrocie
+ * do wozu wpisuje wynik wizyty (OK / POMOC / KARETKA / NIKOGO) bezpośrednio tutaj — bez telefonów.
+ * Konflikty (KONTRAKT §6.3) zostają obsłużone, gdyby zgłoszenia przyszły z kilku urządzeń.
+ */
 import { useState } from "react";
 import { WYNIKI, type Wynik, type Zadanie } from "../wspolne/kontrakt";
 import { OPIS_POWODU, WYNIK_UI } from "../wspolne/statusy";
@@ -12,6 +16,7 @@ interface Props {
   wybraneZadanie: string | null;
   naWybierz: (z: Zadanie) => void;
   naRozstrzygnij: (z: Zadanie, wynik: Wynik) => Promise<void>;
+  naZapiszWynik: (z: Zadanie, wynik: Wynik) => Promise<void>;
 }
 
 const OPIS_PRIORYTETU: Record<1 | 2 | 3, string> = {
@@ -21,18 +26,20 @@ const OPIS_PRIORYTETU: Record<1 | 2 | 3, string> = {
 };
 
 export function adresZadania(z: Pick<Zadanie, "buildingId" | "staircase" | "floor" | "apartment">): string {
-  return `Blok ${z.buildingId}, kl. ${z.staircase}, ${nazwaPietra(z.floor)}, m. ${z.apartment}`;
+  // Twarde spacje: „m. 22” i „kl. 1” nie rozrywają się na końcu linii w wąskiej kolumnie.
+  return `Blok ${z.buildingId}, kl.\u00a0${z.staircase}, ${nazwaPietra(z.floor)}, m.\u00a0${z.apartment}`;
 }
 
-export function ListaWizyt({ zadania, wybraneZadanie, naWybierz, naRozstrzygnij }: Props) {
+export function ListaWizyt({ zadania, wybraneZadanie, naWybierz, naRozstrzygnij, naZapiszWynik }: Props) {
   const grupy = zadaniaWgPriorytetu(zadania);
   const otwarte = zadania.filter((z) => z.state !== "ZAMKNIETE").length;
   return (
-    <section className="lista-wizyt" aria-label="Kolejka wizyt">
+    <section className="lista-wizyt" aria-label="Mieszkania do sprawdzenia">
       <h2>
-        Kolejka wizyt <span className="licznik-wizyt">{otwarte} {odmiana(otwarte, "otwarte", "otwarte", "otwartych")}</span>
+        Mieszkania do sprawdzenia{" "}
+        <span className="licznik-wizyt">{otwarte} {odmiana(otwarte, "otwarte", "otwarte", "otwartych")}</span>
       </h2>
-      {zadania.length === 0 && <p className="pusto">Brak zadań. Pojawią się po analizie przejazdu.</p>}
+      {zadania.length === 0 && <p className="pusto">Brak mieszkań do sprawdzenia. Pojawią się po analizie przejazdu.</p>}
       {([1, 2, 3] as const).map((p) =>
         grupy[p].length === 0 ? null : (
           <div key={p} className={`grupa-wizyt grupa-p${p}`}>
@@ -45,6 +52,7 @@ export function ListaWizyt({ zadania, wybraneZadanie, naWybierz, naRozstrzygnij 
                     wybrane={z.taskId === wybraneZadanie}
                     naWybierz={naWybierz}
                     naRozstrzygnij={naRozstrzygnij}
+                    naZapiszWynik={naZapiszWynik}
                   />
                 </li>
               ))}
@@ -61,20 +69,22 @@ function KartaZadania({
   wybrane,
   naWybierz,
   naRozstrzygnij,
+  naZapiszWynik,
 }: {
   z: Zadanie;
   wybrane: boolean;
   naWybierz: (z: Zadanie) => void;
   naRozstrzygnij: (z: Zadanie, wynik: Wynik) => Promise<void>;
+  naZapiszWynik: (z: Zadanie, wynik: Wynik) => Promise<void>;
 }) {
   const [blad, setBlad] = useState<string | null>(null);
   const [wysylanie, setWysylanie] = useState(false);
   const wynik = z.outcome ? WYNIK_UI[z.outcome] : null;
-  const rozstrzygnij = async (w: Wynik): Promise<void> => {
+  const wyslij = async (w: Wynik, akcja: (z: Zadanie, w: Wynik) => Promise<void>): Promise<void> => {
     setWysylanie(true);
     setBlad(null);
     try {
-      await naRozstrzygnij(z, w);
+      await akcja(z, w);
     } catch (e) {
       setBlad(e instanceof Error ? e.message : String(e));
     } finally {
@@ -119,18 +129,41 @@ function KartaZadania({
                 className="przycisk"
                 style={{ borderColor: WYNIK_UI[w].kolor }}
                 disabled={wysylanie}
-                onClick={() => void rozstrzygnij(w)}
+                onClick={() => void wyslij(w, naRozstrzygnij)}
               >
                 {WYNIK_UI[w].symbol} {WYNIK_UI[w].etykieta}
               </button>
             ))}
           </div>
-          {blad && (
-            <p className="blad" role="alert">
-              Nie udało się wysłać: {blad}
-            </p>
-          )}
         </div>
+      )}
+      {z.state !== "KONFLIKT" && (z.state === "OTWARTE" || wybrane) && (
+        <div className="wynik-wizyty">
+          <p>{z.state === "OTWARTE" ? "Wynik wizyty:" : "Popraw wynik wizyty:"}</p>
+          <div className="wynik-wizyty-przyciski">
+            {WYNIKI.map((w) => (
+              <button
+                key={w}
+                type="button"
+                className={`przycisk wynik-przycisk${z.outcome === w ? " aktywny" : ""}`}
+                style={{ borderColor: WYNIK_UI[w].kolor }}
+                title={WYNIK_UI[w].opis}
+                disabled={wysylanie}
+                onClick={() => void wyslij(w, naZapiszWynik)}
+              >
+                <span aria-hidden="true" style={{ color: WYNIK_UI[w].kolor }}>
+                  {WYNIK_UI[w].symbol}
+                </span>{" "}
+                {WYNIK_UI[w].etykieta}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {blad && (
+        <p className="blad" role="alert">
+          Nie udało się zapisać: {blad}
+        </p>
       )}
     </div>
   );

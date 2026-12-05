@@ -1,4 +1,8 @@
-/** Widok wozu i sztabu (C2–C4): mapa znaków życia, przekrój bloku, kolejka wizyt, tryb kryzysowy. */
+/**
+ * Laptop w wozie (C2–C4): mapa znaków życia z lokalną bazą wszystkich mieszkań, przekrój bloku, lista
+ * mieszkań do sprawdzenia z wpisywaniem wyniku wizyty i raport dla sztabu zapisywany po powrocie.
+ * Działa w pełni offline — w trasie nie ma połączenia ze sztabem.
+ */
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import type { Mapa } from "../wspolne/mapa";
 import type { Wynik, Zadanie } from "../wspolne/kontrakt";
@@ -8,7 +12,8 @@ import { adresyOdbiornika } from "../wspolne/adresy";
 import { DefinicjeSvg } from "../wspolne/Ikona";
 import { licznikiBudynku, opisPrzejazdu, reduktor, STAN_POCZATKOWY } from "./stan";
 import { polacz } from "./polaczenie";
-import { rozpocznijPrzejazd, rozstrzygnij, wlaczKryzys, zakonczKryzys } from "./api";
+import { rozpocznijPrzejazd, rozstrzygnij, wlaczKryzys, zakonczKryzys, zapiszWynik } from "./api";
+import { pobierzRaport, raportDlaSztabu } from "./raport";
 import { MapaOsiedla } from "./Mapa";
 import { Przekroj } from "./Przekroj";
 import { ListaWizyt } from "./ListaWizyt";
@@ -82,13 +87,20 @@ export function App({ mapa }: { mapa: Mapa }) {
     },
     [adresy.api, czasAkcji],
   );
+  const naZapiszWynik = useCallback(
+    async (z: Zadanie, w: Wynik) => {
+      await zapiszWynik(adresy.api, z.taskId, w, czasAkcji);
+      setKomunikat(`Zapisano wynik wizyty: ${w}`);
+    },
+    [adresy.api, czasAkcji],
+  );
 
   const budynek = mapa.budynki.find((b) => b.buildingId === wybranyBudynek) ?? null;
   const pojazd = stan.pojazd;
   const przejazd = useMemo(() => opisPrzejazdu(pojazd, stan.liczniki), [pojazd, stan.liczniki]);
 
   return (
-    <div className="ekran-sztabu">
+    <div className="ekran-sztabu ekran-wozu">
       <DefinicjeSvg />
       <BanerKryzysu
         kryzys={stan.kryzys}
@@ -104,6 +116,7 @@ export function App({ mapa }: { mapa: Mapa }) {
         }}
       />
       <div className="pasek-stanu">
+        <span className="pasek-woz">Wóz · laptop</span>
         <span className="pasek-zegar" aria-label="Czas symulacji">
           {godzinaZSekundami(stan.simTime)}
         </span>
@@ -124,6 +137,18 @@ export function App({ mapa }: { mapa: Mapa }) {
           }}
         >
           Rozpocznij przejazd
+        </button>
+        <button
+          type="button"
+          className="przycisk przycisk-glowny"
+          title="Zapisz plik z wynikami do przekazania w sztabie po powrocie (w trasie nie ma połączenia)"
+          disabled={stan.zadania.length === 0 && Object.keys(stan.liczniki).length === 0}
+          onClick={() => {
+            pobierzRaport(raportDlaSztabu(stan));
+            setKomunikat("Zapisano raport dla sztabu. Przekaż plik po powrocie do bazy.");
+          }}
+        >
+          Raport dla sztabu
         </button>
       </div>
       <main className="uklad">
@@ -153,6 +178,7 @@ export function App({ mapa }: { mapa: Mapa }) {
             wybraneZadanie={wybraneZadanie}
             naWybierz={wybierzZadanie}
             naRozstrzygnij={naRozstrzygnij}
+            naZapiszWynik={naZapiszWynik}
           />
           <Legenda />
         </aside>

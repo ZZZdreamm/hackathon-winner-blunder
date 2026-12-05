@@ -520,3 +520,59 @@
     width: auto;
   }
 }
+
+/* Etykiety bloków zachodzą na siebie (małe okno / oddalona mapa): zostaje litera i tylko
+ * najważniejszy status bloku (liczniki są posortowane wg wagi). Przełączane w Mapa.tsx (rozwiazKolizje). */
+.etykiety-kompaktowe .etykieta-licznik:not(:first-child) {
+  display: none;
+}
+.etykiety-minimalne .etykieta-liczniki,
+.etykiety-minimalne .etykieta-bez-wody {
+  display: none;
+}
+
+/* Wynik wizyty wpisywany na laptopie w wozie (2 × 2 duże przyciski, mieszczą się w wąskiej kolumnie). */
+.wynik-wizyty {
+  padding: 0 0.75rem 0.75rem;
+}
+.wynik-wizyty p {
+  margin: 0 0 0.4rem;
+  color: var(--tekst-drugi);
+  font-weight: 700;
+}
+.wynik-wizyty-przyciski {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.wynik-przycisk {
+  min-width: 0;
+  padding: 0.35rem 0.3rem;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wynik-przycisk.aktywny {
+  background: #2a3442;
+  outline: 3px solid var(--tekst);
+  outline-offset: -1px;
+}
+
+.pasek-woz {
+  font-weight: 800;
+  color: var(--niebieski);
+  border: 2px solid var(--niebieski);
+  border-radius: 6px;
+  padding: 0.05rem 0.5rem;
+  white-space: nowrap;
+}
+/* Długie plakietki wyniku („✚ KARETKA – Zagrożenie życia”) zawijają się w wąskiej kolumnie. */
+.karta-stan {
+  min-width: 0;
+  max-width: 100%;
+}
+.karta-stan .plakietka {
+  white-space: normal;
+  max-width: 100%;
+}

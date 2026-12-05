@@ -62,11 +62,11 @@ describe("makieta odbiornika end-to-end", () => {
   it("tryb kryzysowy i dwa przejazdy dają statusy 480 liczników i zadania", async () => {
     await czekaj(() => stan.kryzys.active, "tryb kryzysowy");
     expect(stan.kryzys.area).toBe("Osiedle Przykładowe");
-    await czekaj(() => (stan.pojazd?.passId ?? 0) >= 2 && !stan.pojazd!.inPass && stan.zadania.length >= 6, "koniec przejazdu 2", 25_000);
+    await czekaj(() => (stan.pojazd?.passId ?? 0) >= 2 && !stan.pojazd!.inPass && stan.zadania.length >= 4, "koniec przejazdu 2", 25_000);
     expect(Object.keys(stan.liczniki)).toHaveLength(480);
     expect(stan.statusBudynkow.D).toBe("BUDYNEK_BEZ_WODY");
     const powody = new Set(stan.zadania.map((z) => z.reason));
-    expect(powody.has("MOPS_BRAK_DANYCH")).toBe(true);
+    expect(powody.has("WYCIEK")).toBe(true);
     expect(powody.has("STREFA_AKTYWNOSC")).toBe(true);
   }, 30_000);
 

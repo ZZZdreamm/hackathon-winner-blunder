@@ -6301,7 +6301,7 @@
       "floor": 2,
       "apartment": "12",
       "riserId": "E-1-P4",
-      "hasDailyHistory": true,
+      "hasDailyHistory": false,
       "txIntervalS": 16,
       "txWindow": {
         "days": "1-7",

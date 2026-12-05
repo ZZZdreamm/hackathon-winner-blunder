@@ -1,12 +1,9 @@
-import type { MopsCategory } from "../../src/types.js";
-
 export type ModelName = "PUSTE" | "OSOBA" | "OSOBA_AKTYWNA" | "SENIOR_CISZA" | "WYCIEK" | "BUDYNEK_BEZ_WODY";
 
 export interface SpecialApartment {
   buildingId: string;
   apartment: string;
   model?: ModelName;
-  mops?: MopsCategory;
   hasDailyHistory?: boolean;
   txWindow?: { days: string; from: string; to: string };
   /** Czego oczekujemy po 2. przejeździe (test integracyjny). */
@@ -23,17 +20,15 @@ export const SCENARIO: SpecialApartment[] = [
     buildingId: "E",
     apartment: "12",
     model: "SENIOR_CISZA",
-    mops: "SAMOTNY_SENIOR",
     hasDailyHistory: true,
-    role: "senior bez zużycia → MOPS_CISZA P1",
+    role: "brak zużycia od wieczora → CISZA (bez zadania)",
   },
-  { buildingId: "D", apartment: "7", model: "OSOBA", mops: "OPIEKA_DOMOWA", role: "MOPS, aktywny → bez zadania" },
+  { buildingId: "D", apartment: "7", model: "OSOBA", role: "aktywny → bez zadania" },
   {
     buildingId: "F",
     apartment: "40",
-    mops: "NIEPELNOSPRAWNOSC",
     txWindow: { days: "1-7", from: "20:00", to: "22:00" },
-    role: "MOPS, licznik nadaje tylko 20–22 → BRAK_DANYCH, P2",
+    role: "licznik nadaje tylko 20–22 → BRAK_DANYCH",
   },
   {
     buildingId: "D",

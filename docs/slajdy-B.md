@@ -32,7 +32,7 @@ Stopka: dekodujemy ramki sami (AES-128, EN 13757), kluczami wodociągu, tylko w 
 | Ekipa zabrała osobę, a licznik pokazuje zużycie sprzed wizyty | znowu czerwona kropka | ✓ **zabrany**: liczymy tylko zużycie po wizycie |
 | Ekipa: „NIKOGO”, potem woda dalej leci | sprawa zamknięta | nowe zadanie **AKTYWNOŚĆ PO WIZYCIE** |
 
-**Kolejka wizyt:** P1 = ktoś w strefie ewakuacji albo cisza u osoby z listy MOPS; P2 = MOPS bez odbioru lub krótsza cisza; P3 = wyciek w strefie.
+**Kolejka wizyt:** P1 = ktoś został w strefie ewakuacji (przyrost zużycia po nakazie); P3 = wyciek w strefie. Cisza i brak danych nie wysyłają ekipy.
 
 **Dwie ekipy offline, sprzeczne raporty** (NIKOGO i KARETKA): wygrywa KARETKA, oba raporty zostają w historii, sztab widzi „sprzeczne raporty”.
 

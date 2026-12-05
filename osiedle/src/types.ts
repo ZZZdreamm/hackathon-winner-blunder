@@ -29,13 +29,6 @@ export interface MetersDb {
   meters: MeterDef[];
 }
 
-/** KONTRAKT §4.2 */
-export interface MopsEntry {
-  buildingId: string;
-  apartment: string;
-  category: 'SAMOTNY_SENIOR' | 'NIEPELNOSPRAWNOSC' | 'OPIEKA_DOMOWA';
-}
-
 export interface Feature<G, P> {
   type: 'Feature';
   geometry: G;

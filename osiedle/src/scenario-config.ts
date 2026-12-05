@@ -1,4 +1,4 @@
-import type { MopsEntry, TxWindow } from './types';
+import type { TxWindow } from './types';
 
 /**
  * Scenariusz demo z PLAN-PROJEKTU §5. Jedno źródło prawdy dla generatora danych i symulatora.
@@ -11,8 +11,6 @@ export const ORIGIN_MS = Date.UTC(2026, 11, 4, 0, 0);
 export const START_MS = Date.UTC(2026, 11, 6, 7, 55);
 export const EVACUATION_AT = '2026-12-06T06:00:00Z';
 export const PASS_SCHEDULE = ['2026-12-06T08:00:00Z', '2026-12-06T10:00:00Z', '2026-12-06T12:00:00Z'];
-/** Senior z listy MOPS przestaje zużywać wodę o 20:00 dnia poprzedniego (14 h ciszy o 10:00). */
-export const SENIOR_SILENT_FROM_MS = Date.UTC(2026, 11, 5, 20, 0);
 /** Udział mieszkań pustych od początku (wyjazd, pustostan). */
 export const EMPTY_SHARE = 0.12;
 
@@ -22,27 +20,14 @@ export type Role =
   /** W strefie, mimo nakazu został w mieszkaniu. */
   | 'POZOSTAL'
   /** W strefie, ewakuowany, zostawił cieknącą spłuczkę (12 l/h). */
-  | 'WYCIEK'
-  /** Lista MOPS, brak zużycia od 20:00 dnia poprzedniego. */
-  | 'SENIOR_CISZA'
-  /** Lista MOPS, aktywny (nigdy nie pusty). */
-  | 'AKTYWNY';
+  | 'WYCIEK';
 
 export const ROLES: Record<string, Role> = {
   'A/5': 'EWAKUACJA_KLIK',
   'B/22': 'POZOSTAL',
   'C/63': 'POZOSTAL',
   'B/17': 'WYCIEK',
-  'E/12': 'SENIOR_CISZA',
-  'D/3': 'AKTYWNY',
-  'F/40': 'AKTYWNY',
 };
-
-export const MOPS: MopsEntry[] = [
-  { buildingId: 'E', apartment: '12', category: 'SAMOTNY_SENIOR' },
-  { buildingId: 'D', apartment: '3', category: 'SAMOTNY_SENIOR' },
-  { buildingId: 'F', apartment: '40', category: 'NIEPELNOSPRAWNOSC' },
-];
 
 /** Wymuszone hasDailyHistory dla mieszkań kluczowych dla demo (reszta: co drugi licznik). */
 export const DAILY_HISTORY_OVERRIDES: Record<string, boolean> = {
@@ -50,7 +35,6 @@ export const DAILY_HISTORY_OVERRIDES: Record<string, boolean> = {
   'B/22': true,
   'C/63': false,
   'B/17': true,
-  'E/12': true, // CISZA widoczna już po pierwszym przejeździe
 };
 
 export const TX_WINDOW_ALWAYS: TxWindow = { days: '1-7', from: '00:00', to: '24:00' };

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 import { newClient } from './air';
 import { isoSeconds } from './clock';
-import { aptKey, loadData, DEFAULT_DATA_DIR } from './data';
+import { loadData, DEFAULT_DATA_DIR } from './data';
 import { MODEL_CODE, MODEL_NAMES, type ModelName } from './models';
 import { QUICK_ACTIONS } from './scenario-config';
 import { DEFAULT_WORLD_OPTIONS, World, type WorldOptions } from './world';
@@ -66,14 +66,12 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       apartment: m.def.apartment,
       riserId: m.def.riserId,
       hasDailyHistory: m.def.hasDailyHistory,
-      mops: data.mops.find((x) => aptKey(x.buildingId, x.apartment) === aptKey(m.def.buildingId, m.def.apartment))
-        ?.category ?? null,
       role: m.role,
     })),
     quickActions: QUICK_ACTIONS.map((a) => ({ id: a.id, label: a.label })),
     models: MODEL_NAMES,
     geo: data.geo,
-    config: { rangeM: world.opts.rangeM, passSpeed: world.opts.passSpeed, afterPassSpeed: world.opts.afterPassSpeed },
+    config: { rangeM: world.opts.rangeM, passSpeed: world.passSpeed, passRealS: world.opts.passRealS, afterPassSpeed: world.opts.afterPassSpeed },
   });
 
   const stateMessage = (): object => {

@@ -14,7 +14,7 @@ test("AKTYWNOSC: przyrost między przejazdami, przepływ zmienny", () => {
     reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1038, flowLph: 360, passId: 2 }),
     reading({ rxTime: "2026-12-06T10:06:00Z", totalL: 1040, flowLph: 0, passId: 2 }),
   ];
-  const e = evaluateMeter(rs, afterPass2, cfg, false);
+  const e = evaluateMeter(rs, afterPass2, cfg);
   assert.equal(e.status, "AKTYWNOSC");
   assert.equal(e.confidence, "WYSOKA");
   assert.equal(e.deltaL, 40);
@@ -28,7 +28,7 @@ test("WYCIEK z flagi licznika", () => {
     reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, flowLph: 12, flags: ["WYCIEK"], passId: 1 }),
     reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1024, flowLph: 12, flags: ["WYCIEK"], passId: 2 }),
   ];
-  assert.equal(evaluateMeter(rs, afterPass2, cfg, false).status, "WYCIEK");
+  assert.equal(evaluateMeter(rs, afterPass2, cfg).status, "WYCIEK");
 });
 
 test("WYCIEK bez flagi: stały przepływ zgodny z Δ/Δt (±30%)", () => {
@@ -36,7 +36,7 @@ test("WYCIEK bez flagi: stały przepływ zgodny z Δ/Δt (±30%)", () => {
     reading({ rxTime: "2026-12-06T08:00:00Z", totalL: 1000, flowLph: 12, passId: 1 }),
     reading({ rxTime: "2026-12-06T10:00:00Z", totalL: 1026, flowLph: 12, passId: 2 }),
   ];
-  const e = evaluateMeter(rs, afterPass2, cfg, false);
+  const e = evaluateMeter(rs, afterPass2, cfg);
   assert.equal(e.status, "WYCIEK");
   assert.equal(e.confidence, "SREDNIA");
 });
@@ -46,46 +46,45 @@ test("prysznic w trakcie obu przejazdów to nie wyciek (Δ/Δt ≠ przepływ)", 
     reading({ rxTime: "2026-12-06T08:00:00Z", totalL: 1000, flowLph: 360, passId: 1 }),
     reading({ rxTime: "2026-12-06T10:00:00Z", totalL: 1100, flowLph: 360, passId: 2 }),
   ];
-  assert.equal(evaluateMeter(rs, afterPass2, cfg, false).status, "AKTYWNOSC");
+  assert.equal(evaluateMeter(rs, afterPass2, cfg).status, "AKTYWNOSC");
 });
 
 test("rekord dobowy: status już po 1. przejeździe", () => {
   const active = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1020, midnightL: 1000, midnightDate: "2026-12-06" })];
-  const ea = evaluateMeter(active, afterPass1, cfg, false);
+  const ea = evaluateMeter(active, afterPass1, cfg);
   assert.equal(ea.status, "AKTYWNOSC");
   assert.equal(ea.deltaH, 8.1);
 
   const silent = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, midnightL: 1000, midnightDate: "2026-12-06" })];
-  const es = evaluateMeter(silent, afterPass1, cfg, false);
+  const es = evaluateMeter(silent, afterPass1, cfg);
   assert.equal(es.status, "CISZA");
   assert.equal(es.silentH, 8.1);
 });
 
 test("CZEKA: jeden przejazd bez rekordu dobowego", () => {
   const rs = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000 })];
-  const e = evaluateMeter(rs, afterPass1, cfg, false);
+  const e = evaluateMeter(rs, afterPass1, cfg);
   assert.equal(e.status, "CZEKA");
   assert.equal(e.deltaL, null);
 });
 
 test("BRAK_DANYCH: licznik nieodebrany w ostatnim zakończonym przejeździe", () => {
   const rs = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, passId: 1 })];
-  assert.equal(evaluateMeter(rs, afterPass2, cfg, false).status, "BRAK_DANYCH");
-  assert.equal(evaluateMeter([], afterPass2, cfg, false).status, "BRAK_DANYCH");
+  assert.equal(evaluateMeter(rs, afterPass2, cfg).status, "BRAK_DANYCH");
+  assert.equal(evaluateMeter([], afterPass2, cfg).status, "BRAK_DANYCH");
   const during3: PassState = { lastEndedPass: 2, currentPass: 3, inPass: true };
   const seen2 = [...rs, reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1050, passId: 2 })];
-  assert.equal(evaluateMeter(seen2, during3, cfg, false).status, "AKTYWNOSC", "w trakcie przejazdu 3 liczy się stan z 2");
+  assert.equal(evaluateMeter(seen2, during3, cfg).status, "AKTYWNOSC", "w trakcie przejazdu 3 liczy się stan z 2");
 });
 
-test("cisza krótsza niż próg: CZEKA, a u osoby z listy MOPS CISZA o średniej pewności", () => {
+test("cisza krótsza niż próg: CZEKA („za krótko, by ocenić”)", () => {
   const rs = [
     reading({ rxTime: "2026-12-06T08:00:00Z", totalL: 1000, passId: 1 }),
     reading({ rxTime: "2026-12-06T10:00:00Z", totalL: 1001, passId: 2 }),
   ];
-  assert.equal(evaluateMeter(rs, afterPass2, cfg, false).status, "CZEKA");
-  const mops = evaluateMeter(rs, afterPass2, cfg, true);
-  assert.equal(mops.status, "CISZA");
-  assert.equal(mops.confidence, "SREDNIA");
+  const e = evaluateMeter(rs, afterPass2, cfg);
+  assert.equal(e.status, "CZEKA");
+  assert.match(e.note, /za krótko/);
 });
 
 test("czas ciszy liczony z całej historii (także z rekordu dobowego)", () => {
@@ -93,7 +92,7 @@ test("czas ciszy liczony z całej historii (także z rekordu dobowego)", () => {
     reading({ rxTime: "2026-12-06T08:00:00Z", totalL: 500, midnightL: 500, midnightDate: "2026-12-06", passId: 1 }),
     reading({ rxTime: "2026-12-06T10:00:00Z", totalL: 500, midnightL: 500, midnightDate: "2026-12-06", passId: 2 }),
   ];
-  const e = evaluateMeter(rs, afterPass2, cfg, true);
+  const e = evaluateMeter(rs, afterPass2, cfg);
   assert.equal(e.status, "CISZA");
   assert.equal(e.confidence, "WYSOKA");
   assert.equal(e.silentH, 10);
@@ -107,15 +106,15 @@ test("po wizycie POMOC/KARETKA liczy się tylko zużycie po wizycie", () => {
     reading({ rxTime: "2026-12-06T12:01:00Z", totalL: 1030, passId: 3 }),
     reading({ rxTime: "2026-12-06T12:05:00Z", totalL: 1030, passId: 3 }),
   ];
-  assert.equal(evaluateMeter(before, afterPass2, cfg, false).status, "AKTYWNOSC", "bez wizyty: przyrost między przejazdami");
+  assert.equal(evaluateMeter(before, afterPass2, cfg).status, "AKTYWNOSC", "bez wizyty: przyrost między przejazdami");
   const ps3: PassState = { lastEndedPass: 3, currentPass: 3, inPass: false };
-  const e = evaluateMeter(before, ps3, cfg, false, visitAt);
+  const e = evaluateMeter(before, ps3, cfg, visitAt);
   assert.equal(e.status, "CZEKA");
   assert.equal(e.deltaL, 0);
   assert.match(e.note, /po wizycie bez zużycia/);
 
   const stillThere = [...before, reading({ rxTime: "2026-12-06T12:06:00Z", totalL: 1045, flowLph: 360, passId: 3 })];
-  assert.equal(evaluateMeter(stillThere, ps3, cfg, false, visitAt).status, "AKTYWNOSC", "ktoś dalej jest w lokalu");
+  assert.equal(evaluateMeter(stillThere, ps3, cfg, visitAt).status, "AKTYWNOSC", "ktoś dalej jest w lokalu");
 });
 
 function readingsFor(ids: string[], make: (id: string) => Reading[]): Map<string, Reading[]> {
@@ -176,24 +175,24 @@ test("strefa ewakuacji: zużycie sprzed nakazu nie daje fałszywego „KTOŚ ZOS
   const evac = Date.parse("2026-12-06T06:00:00Z");
   // Rekord dobowy z północy jest sprzed ewakuacji: 50 l zużyte o świcie, przed wyjściem.
   const pass1 = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1050, midnightL: 1000, midnightDate: "2026-12-06", passId: 1 })];
-  assert.equal(evaluateMeter(pass1, afterPass1, cfg, false).status, "AKTYWNOSC", "poza strefą bez zmian");
-  const zone1 = evaluateMeter(pass1, afterPass1, cfg, false, null, evac);
+  assert.equal(evaluateMeter(pass1, afterPass1, cfg).status, "AKTYWNOSC", "poza strefą bez zmian");
+  const zone1 = evaluateMeter(pass1, afterPass1, cfg, null, evac);
   assert.equal(zone1.status, "CZEKA");
   assert.match(zone1.note, /po nakazie ewakuacji/);
 
   // Ewakuowany: brak przyrostu po nakazie → nie AKTYWNOSC.
   const evacuated = [...pass1, reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1050, midnightL: 1000, midnightDate: "2026-12-06", passId: 2 })];
-  assert.notEqual(evaluateMeter(evacuated, afterPass2, cfg, false, null, evac).status, "AKTYWNOSC");
+  assert.notEqual(evaluateMeter(evacuated, afterPass2, cfg, null, evac).status, "AKTYWNOSC");
 
   // Został: przyrost między przejazdami po nakazie → AKTYWNOSC.
   const stayed = [...pass1, reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1080, midnightL: 1000, midnightDate: "2026-12-06", passId: 2 })];
-  const e = evaluateMeter(stayed, afterPass2, cfg, false, null, evac);
+  const e = evaluateMeter(stayed, afterPass2, cfg, null, evac);
   assert.equal(e.status, "AKTYWNOSC");
   assert.equal(e.deltaL, 30);
 
   // Odczyty wyłącznie sprzed nakazu: czekamy.
   const early = [reading({ rxTime: "2026-12-06T05:30:00Z", totalL: 1040, passId: 1 })];
-  assert.equal(evaluateMeter(early, afterPass1, cfg, false, null, evac).status, "CZEKA");
+  assert.equal(evaluateMeter(early, afterPass1, cfg, null, evac).status, "CZEKA");
 });
 
 test("flaga wycieku bez punktu odniesienia (strefa po 1. przejeździe) daje WYCIEK, a nie CZEKA", () => {
@@ -201,7 +200,7 @@ test("flaga wycieku bez punktu odniesienia (strefa po 1. przejeździe) daje WYCI
   const rs = [
     reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1100, midnightL: 1000, midnightDate: "2026-12-06", flowLph: 12, flags: ["WYCIEK"], passId: 1 }),
   ];
-  const e = evaluateMeter(rs, afterPass1, cfg, false, null, evac);
+  const e = evaluateMeter(rs, afterPass1, cfg, null, evac);
   assert.equal(e.status, "WYCIEK");
   assert.match(e.note, /12 l\/h/);
 });
@@ -209,5 +208,5 @@ test("flaga wycieku bez punktu odniesienia (strefa po 1. przejeździe) daje WYCI
 test("strefa ewakuacji: brak zużycia od północy (sprzed nakazu) to od razu CISZA", () => {
   const evac = Date.parse("2026-12-06T06:00:00Z");
   const rs = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, midnightL: 1000, midnightDate: "2026-12-06", passId: 1 })];
-  assert.equal(evaluateMeter(rs, afterPass1, cfg, false, null, evac).status, "CISZA");
+  assert.equal(evaluateMeter(rs, afterPass1, cfg, null, evac).status, "CISZA");
 });

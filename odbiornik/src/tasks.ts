@@ -97,8 +97,6 @@ interface Desired {
 /** PLAN §6, priorytety wizyt. */
 export function desiredTask(s: MeterStatus, lastEndedPass: number): Desired | null {
   if (s.inEvacZone && s.status === "AKTYWNOSC") return { priority: 1, reason: "STREFA_AKTYWNOSC" };
-  if (s.mops && s.status === "CISZA") return { priority: s.confidence === "WYSOKA" ? 1 : 2, reason: "MOPS_CISZA" };
-  if (s.mops && s.status === "BRAK_DANYCH" && lastEndedPass >= 1) return { priority: 2, reason: "MOPS_BRAK_DANYCH" };
   if (s.inEvacZone && s.status === "WYCIEK") return { priority: 3, reason: "WYCIEK" };
   return null;
 }
@@ -173,7 +171,6 @@ export class TaskBook {
       ...record,
       ...resolveTask(history),
       history: [...history],
-      mops: meter?.mops ?? null,
       inEvacZone: meter?.inEvacZone ?? false,
     };
   }
@@ -292,7 +289,7 @@ export class TaskBook {
 
 const STATE_ORDER: Record<TaskState, number> = { KONFLIKT: 0, OTWARTE: 0, ZAMKNIETE: 1 };
 
-/** Kolejka wizyt: otwarte, priorytet, lista MOPS, najdłużej bez aktywności (PLAN §6). */
+/** Kolejka wizyt: otwarte, priorytet, najdłużej bez aktywności (PLAN §6). */
 export function sortTasks(tasks: Task[], statuses: ReadonlyMap<string, MeterStatus>): Task[] {
   const lastAct = (t: Task): number => {
     const la = statuses.get(t.meterId)?.lastActivity;
@@ -302,7 +299,6 @@ export function sortTasks(tasks: Task[], statuses: ReadonlyMap<string, MeterStat
     (a, b) =>
       STATE_ORDER[a.state] - STATE_ORDER[b.state] ||
       a.priority - b.priority ||
-      Number(b.mops !== null) - Number(a.mops !== null) ||
       lastAct(a) - lastAct(b) ||
       a.createdAt.localeCompare(b.createdAt) ||
       a.taskId.localeCompare(b.taskId),

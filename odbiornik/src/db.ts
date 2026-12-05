@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pointInPolygon, ringCenter, type Ring } from "./geo.js";
-import type { LatLon, MopsCategory } from "./types.js";
+import type { LatLon } from "./types.js";
 
 /** KONTRAKT §4.1 */
 export interface MeterConfig {
@@ -25,7 +25,6 @@ export interface MeterInfo extends MeterConfig {
   inEvacZone: boolean;
   /** Chwila nakazu ewakuacji strefy (ms) albo null poza strefą. Zużycie sprzed niej nie świadczy o obecności. */
   evacuatedAtMs: number | null;
-  mops: MopsCategory | null;
   center: LatLon | null;
 }
 
@@ -84,11 +83,6 @@ export function loadDatabase(dataDir: string): Database {
   if (!existsSync(metersPath)) throw new Error(`brak ${metersPath} (baza wodociągów, KONTRAKT §4.1)`);
   const metersFile = readJson<{ meters: MeterConfig[] }>(metersPath);
 
-  const mopsPath = join(dataDir, "mops.json");
-  const mopsList = existsSync(mopsPath)
-    ? readJson<{ buildingId: string; apartment: string; category: MopsCategory }[]>(mopsPath)
-    : [];
-  const mopsByApt = new Map(mopsList.map((m) => [`${m.buildingId}|${String(m.apartment)}`, m.category]));
 
   const zonePath = join(dataDir, "strefa.geojson");
   const zones = existsSync(zonePath)
@@ -142,7 +136,6 @@ export function loadDatabase(dataDir: string): Database {
       key: Buffer.from(m.aesKey, "hex"),
       inEvacZone: b?.inEvacZone ?? false,
       evacuatedAtMs: b?.evacuatedAtMs ?? null,
-      mops: mopsByApt.get(`${m.buildingId}|${apartment}`) ?? null,
       center: b?.center ?? null,
     });
     const r = risers.get(m.riserId) ?? [];

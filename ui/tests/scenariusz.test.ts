@@ -19,12 +19,11 @@ function przejazd(passId: number, poprzednie = new Map<string, MeterStatus>()): 
 }
 
 describe("liczniki makiety", () => {
-  it("480 liczników, unikalne 8-cyfrowe ID, strefa A–C, 2 osoby MOPS, połowa z rekordem dobowym", () => {
+  it("480 liczników, unikalne 8-cyfrowe ID, strefa A–C, połowa z rekordem dobowym", () => {
     expect(liczniki).toHaveLength(480);
     expect(new Set(liczniki.map((l) => l.meterId)).size).toBe(480);
     for (const l of liczniki) expect(l.meterId).toMatch(/^\d{8}$/);
     expect(new Set(liczniki.filter((l) => l.inEvacZone).map((l) => l.buildingId))).toEqual(new Set(["A", "B", "C"]));
-    expect(liczniki.filter((l) => l.mops).map((l) => `${l.buildingId}-${l.apartment}`)).toEqual(["E-12", "F-79"]);
     expect(liczniki.filter((l) => l.hasDailyHistory)).toHaveLength(240);
     expect(znajdz("A", "5")).toMatchObject({ staircase: 1, floor: 1 });
   });
@@ -38,7 +37,6 @@ describe("scenariusz demo (PLAN §5)", () => {
 
   it("przejazd 1: bez rekordu dobowego → CZEKA, z rekordem → status od razu", () => {
     expect(st(p1, "A", "5").status).toBe("CZEKA");
-    expect(st(p1, "E", "12")).toMatchObject({ status: "CISZA", confidence: "WYSOKA", mops: "SAMOTNY_SENIOR" });
     expect(st(p1, "B", "18").status).toBe("CISZA");
   });
 
@@ -48,7 +46,6 @@ describe("scenariusz demo (PLAN §5)", () => {
     expect(st(p2, "B", "17").status).toBe("WYCIEK");
     expect([...p2.values()].filter((m) => m.buildingId === "D").every((m) => m.status === "BUDYNEK_BEZ_WODY")).toBe(true);
     expect([...p2.values()].filter((m) => m.status === "BRAK_DANYCH").map((m) => `${m.buildingId}-${m.apartment}`)).toEqual(["F-79", "F-80"]);
-    expect(st(p2, "E", "12").lastActivity).toBe("2026-12-05T19:05:00.000Z"); // 14 h przed odczytem
   });
 
   it("przejazd 3: m. 5 w bloku A zabrane — już bez aktywności", () => {
@@ -57,19 +54,17 @@ describe("scenariusz demo (PLAN §5)", () => {
     expect(st(p3, "A", "5").passes).toEqual([1, 2, 3]);
   });
 
-  it("zadania po przejeździe 2: P1 MOPS i strefa, P2 MOPS bez danych, P3 wyciek", () => {
+  it("zadania po przejeździe 2: P1 strefa, P3 wyciek (cisza i brak danych nie tworzą zadań)", () => {
     let n = 0;
     const zad = noweZadania(liczniki, p2, [], T, () => ++n);
     expect(zad.map((z) => [z.priority, z.reason, `${z.buildingId}-${z.apartment}`])).toEqual([
-      [1, "MOPS_CISZA", "E-12"],
       // w grupie: najdłużej od ostatniej aktywności (B-23: 28 min, C-61: 26 min, A-5: 10 min)
       [1, "STREFA_AKTYWNOSC", "B-23"],
       [1, "STREFA_AKTYWNOSC", "C-61"],
       [1, "STREFA_AKTYWNOSC", "A-5"],
-      [2, "MOPS_BRAK_DANYCH", "F-79"],
       [3, "WYCIEK", "B-17"],
     ]);
-    expect(zad.map((z) => z.taskId).sort()).toEqual(["T-0001", "T-0002", "T-0003", "T-0004", "T-0005", "T-0006"]);
+    expect(zad.map((z) => z.taskId).sort()).toEqual(["T-0001", "T-0002", "T-0003", "T-0004"]);
     // drugi raz nic nowego (bez duplikatów)
     expect(noweZadania(liczniki, p2, zad, T, () => ++n)).toEqual([]);
   });

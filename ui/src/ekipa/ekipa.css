@@ -94,11 +94,14 @@
 
 .ekipa-przyciski {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, 1fr): kolumny mogą być węższe niż najdłuższe słowo, więc przyciski nie wystają poza
+   * ekran na wąskich telefonach (320–360 px). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
   margin-top: auto;
 }
 .przycisk-wyniku {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -122,7 +125,9 @@
   font-weight: 900;
 }
 .wynik-etykieta {
-  font-size: 1.5rem;
+  /* od 18 px (najwęższe telefony) do 30 px; „KARETKA” mieści się w połowie ekranu 320 px */
+  font-size: clamp(18px, 6.2vw, 1.5rem);
+  max-width: 100%;
   font-weight: 900;
   letter-spacing: 0.03em;
 }
@@ -130,6 +135,9 @@
   font-size: 18px;
   color: var(--tekst-drugi);
   text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .wynik-ok {
   border-color: var(--zielony);
@@ -192,4 +200,35 @@
 }
 .ekipa-blad {
   text-align: center;
+}
+
+/* Niskie ekrany (np. 320×568, 360×640): wszystkie 4 przyciski widoczne bez przewijania. */
+@media (max-height: 700px) {
+  .ekipa-zadanie {
+    gap: 0.4rem;
+  }
+  .ekipa-adres {
+    font-size: 1.2rem;
+  }
+  .ekipa-lokal {
+    font-size: 2rem;
+  }
+  .przycisk-wyniku {
+    min-height: 104px;
+  }
+  .wynik-symbol {
+    font-size: 1.8rem;
+  }
+}
+@media (max-height: 680px) {
+  .ekipa-pasek {
+    padding: 0.25rem 0;
+  }
+  .przycisk-wyniku {
+    min-height: 84px;
+  }
+  /* Symbol i słowo (OK / POMOC / KARETKA / NIKOGO) wystarczą; opisy zjadałyby miejsce na przyciski. */
+  .wynik-opis {
+    display: none;
+  }
 }

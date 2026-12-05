@@ -9,14 +9,13 @@ describe("wygląd statusów (PLAN §6)", () => {
     expect(wygladStatusu(licznik({ status: "AKTYWNOSC", inEvacZone: true }))).toBe(WYGLADY.aktywnoscStrefa);
     expect(wygladStatusu(licznik({ status: "AKTYWNOSC", inEvacZone: false }))).toBe(WYGLADY.aktywnosc);
     expect(wygladStatusu(licznik({ status: "WYCIEK" }))).toBe(WYGLADY.wyciek);
-    expect(wygladStatusu(licznik({ status: "CISZA", mops: "SAMOTNY_SENIOR" }))).toBe(WYGLADY.ciszaMops);
-    expect(wygladStatusu(licznik({ status: "CISZA", mops: null }))).toBe(WYGLADY.cisza);
+    expect(wygladStatusu(licznik({ status: "CISZA" }))).toBe(WYGLADY.cisza);
     expect(wygladStatusu(licznik({ status: "BUDYNEK_BEZ_WODY" }))).toBe(WYGLADY.bezWody);
     expect(wygladStatusu(licznik({ status: "CZEKA" }))).toBe(WYGLADY.czeka);
     expect(wygladStatusu(licznik({ status: "BRAK_DANYCH" }))).toBe(WYGLADY.brakDanych);
     expect(WYGLADY.aktywnoscStrefa.ksztalt).toBe("kolo");
     expect(WYGLADY.wyciek.ksztalt).toBe("trojkat");
-    expect(WYGLADY.ciszaMops.ksztalt).toBe("kwadrat");
+    expect(WYGLADY.cisza.ksztalt).toBe("obrys-kwadrat");
     expect(WYGLADY.czeka.ksztalt).toBe("obrys-kolo");
     expect(WYGLADY.brakDanych.ksztalt).toBe("krzyzyk");
   });
@@ -53,8 +52,8 @@ describe("podsumowanie budynku", () => {
   it("najważniejszy jest „ktoś został w strefie”, liczniki posortowane wg wagi", () => {
     const p = podsumujBudynek(
       [
-        licznik({ status: "CISZA", mops: null }),
-        licznik({ status: "CISZA", mops: null }),
+        licznik({ status: "CISZA" }),
+        licznik({ status: "CISZA" }),
         licznik({ status: "WYCIEK" }),
         licznik({ status: "AKTYWNOSC", inEvacZone: true }),
       ],
@@ -68,12 +67,12 @@ describe("podsumowanie budynku", () => {
     ]);
   });
 
-  it("MOPS z ciszą jest ważniejszy niż zwykła aktywność", () => {
+  it("brak danych jest ważniejszy niż zwykła aktywność i cisza", () => {
     const p = podsumujBudynek(
-      [licznik({ status: "AKTYWNOSC", inEvacZone: false }), licznik({ status: "CISZA", mops: "SAMOTNY_SENIOR" })],
+      [licznik({ status: "AKTYWNOSC", inEvacZone: false }), licznik({ status: "CISZA" }), licznik({ status: "BRAK_DANYCH" })],
       null,
     );
-    expect(p.glowny).toBe(WYGLADY.ciszaMops);
+    expect(p.glowny).toBe(WYGLADY.brakDanych);
   });
 
   it("status budynku BUDYNEK_BEZ_WODY wymusza kreskowanie", () => {

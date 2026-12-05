@@ -8,11 +8,16 @@ import { QUICK_ACTIONS, START_MS } from './scenario-config';
 
 export interface WorldOptions {
   data: OsiedleData;
-  /** Prędkość zegara w trakcie przejazdu (domyślnie ×5). */
-  passSpeed: number;
+  /** Ile sekund rzeczywistych ma trwać jeden przejazd (baza → pętla → baza). Domyślnie 10. */
+  passRealS: number;
+  /** Stała prędkość zegara w trakcie przejazdu; gdy brak, wynika z passRealS i długości trasy. */
+  passSpeed?: number;
   /** Prędkość po zakończeniu przejazdu (domyślnie ×60). */
   afterPassSpeed: number;
-  /** Odstęp między ramkami jednego licznika w czasie rzeczywistym [ms]. */
+  /**
+   * Licznik nadaje co swoje txIntervalS czasu symulacji (jak prawdziwy). W czasie rzeczywistym odstęp
+   * jest ograniczony do [txMinMs, txMaxMs], żeby bardzo szybki zegar nie zalał eteru, a wolny nie uśpił demo.
+   */
   txMinMs: number;
   txMaxMs: number;
   rangeM: number;
@@ -26,9 +31,9 @@ export interface WorldOptions {
 }
 
 export const DEFAULT_WORLD_OPTIONS = {
-  passSpeed: 5,
+  passRealS: 10,
   afterPassSpeed: 60,
-  txMinMs: 2000,
+  txMinMs: 150,
   txMaxMs: 4000,
   rangeM: 300,
   airtimeMs: 8,
@@ -46,6 +51,8 @@ export class World {
   readonly clock: SimClock;
   readonly eter: Eter;
   readonly opts: WorldOptions;
+  /** Prędkość zegara w trakcie przejazdu (np. ×37,1, gdy przejazd ma trwać 10 s). */
+  readonly passSpeed: number;
   meters: SimMeter[] = [];
   byId = new Map<string, SimMeter>();
   byApt = new Map<string, SimMeter>();
@@ -63,6 +70,9 @@ export class World {
     this.rng = opts.rng ?? Math.random;
     this.realNow = opts.realNow ?? Date.now;
     this.clock = new SimClock(opts.startMs ?? START_MS, opts.startSpeed ?? 0, this.realNow);
+    this.passSpeed =
+      opts.passSpeed ?? Math.round((this.data.route.passDurationMs / (opts.passRealS * 1000)) * 10) / 10;
+    if (!(this.passSpeed > 0)) throw new Error(`niepoprawna prędkość przejazdu: ${this.passSpeed}`);
     this.lastTickSim = this.clock.now();
     this.eter = new Eter({
       rangeM: opts.rangeM,
@@ -73,6 +83,8 @@ export class World {
       realNow: this.realNow,
     });
     this.rebuild();
+    // Po zmianie prędkości liczniki od razu nadają w nowym tempie (bez czekania na stary termin).
+    this.clock.onChange(() => this.reschedule());
   }
 
   private rebuild(): void {
@@ -80,12 +92,23 @@ export class World {
     this.byId = new Map(this.meters.map((m) => [m.meterId, m]));
     this.byApt = new Map(this.meters.map((m) => [aptKey(m.def.buildingId, m.def.apartment), m]));
     const real = this.realNow();
-    this.nextTx = this.meters.map(() => real + this.rng() * this.opts.txMaxMs);
+    this.nextTx = this.meters.map((m) => real + this.rng() * this.txIntervalReal(m));
     this.waterOff.clear();
   }
 
-  private randomInterval(): number {
-    return this.opts.txMinMs + this.rng() * (this.opts.txMaxMs - this.opts.txMinMs);
+  /** Odstęp do następnej ramki licznika w czasie rzeczywistym, z losowym rozrzutem ±20%. */
+  private txIntervalReal(m: SimMeter): number {
+    const speed = this.clock.speed;
+    const base = speed > 0 ? (m.def.txIntervalS * 1000) / speed : this.opts.txMaxMs;
+    const clamped = Math.min(this.opts.txMaxMs, Math.max(this.opts.txMinMs, base));
+    return clamped * (0.8 + 0.4 * this.rng());
+  }
+
+  private reschedule(): void {
+    const real = this.realNow();
+    this.meters.forEach((m, i) => {
+      this.nextTx[i] = Math.min(this.nextTx[i] ?? real, real + this.rng() * this.txIntervalReal(m));
+    });
   }
 
   /**
@@ -99,9 +122,9 @@ export class World {
     const real = this.realNow();
     for (let i = 0; i < this.meters.length; i++) {
       if ((this.nextTx[i] as number) > real) continue;
-      this.nextTx[i] = real + this.randomInterval();
-      if (this.clock.paused) continue; // świat zamrożony: liczniki milczą
       const m = this.meters[i] as SimMeter;
+      this.nextTx[i] = real + this.txIntervalReal(m);
+      if (this.clock.paused) continue; // świat zamrożony: liczniki milczą
       if (!m.isTransmitting(t)) continue;
       this.txTotal++;
       this.eter.transmit(m, t);
@@ -112,22 +135,22 @@ export class World {
     const route = this.data.route;
     let t = this.clock.now();
     const prev = this.lastTickSim;
-    if (t > prev && this.clock.speed > this.opts.passSpeed) {
+    if (t > prev && this.clock.speed > this.passSpeed) {
       // Szybki zegar wjechał w przejazd: cofamy do jego początku i zwalniamy.
       const next = route.nextPass(prev);
       if (next.startMs <= t) {
         this.clock.jumpTo(next.startMs);
-        this.clock.setSpeed(this.opts.passSpeed);
+        this.clock.setSpeed(this.passSpeed);
         t = this.clock.now();
       }
     }
     const wasInPass = route.passAt(prev) !== null;
     const inPass = route.passAt(t) !== null;
-    if (inPass && this.clock.speed > this.opts.passSpeed) {
+    if (inPass && this.clock.speed > this.passSpeed) {
       // Zegar przyspieszony w trakcie przejazdu (np. kliknięciem): wracamy do prędkości przejazdu.
-      this.clock.setSpeed(this.opts.passSpeed);
+      this.clock.setSpeed(this.passSpeed);
     }
-    if (wasInPass && !inPass && t > prev && this.clock.speed === this.opts.passSpeed) {
+    if (wasInPass && !inPass && t > prev && this.clock.speed === this.passSpeed) {
       this.clock.setSpeed(this.opts.afterPassSpeed);
     }
     this.lastTickSim = t;
@@ -149,7 +172,7 @@ export class World {
   jumpToNextPass(): number {
     const next = this.data.route.nextPass(this.clock.now());
     this.clock.jumpTo(next.startMs - 20_000);
-    this.clock.setSpeed(this.opts.passSpeed);
+    this.clock.setSpeed(this.passSpeed);
     this.lastTickSim = this.clock.now();
     return next.passId;
   }
@@ -161,7 +184,7 @@ export class World {
    */
   setSpeed(speed: number): number {
     const inPass = this.data.route.passAt(this.clock.now()) !== null;
-    const effective = inPass && speed > this.opts.passSpeed ? this.opts.passSpeed : speed;
+    const effective = inPass && speed > this.passSpeed ? this.passSpeed : speed;
     this.clock.setSpeed(effective);
     this.lastTickSim = this.clock.now();
     return effective;

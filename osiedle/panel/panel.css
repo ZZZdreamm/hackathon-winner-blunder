@@ -9,7 +9,6 @@
   --puste: #3a4350;
   --wyciek: #ffb020;
   --sucho: #6f7f99;
-  --mops: #c77dff;
   --danger: #ff5a5f;
   --zone: #2b6cb0;
   font-size: 17px;
@@ -128,10 +127,9 @@ table.rx th:first-child, table.rx td:first-child { text-align: left; }
 .m-S { background: repeating-linear-gradient(45deg, var(--sucho) 0 6px, #4d5b70 6px 12px); color: var(--text); }
 .cell.flow { box-shadow: 0 0 0 3px #ffffff inset; }
 .flow-demo { box-shadow: 0 0 0 3px #ffffff inset; background: var(--osoba); }
-.cell.mops, .mops-demo { border-color: var(--mops); outline: 2px solid var(--mops); outline-offset: -1px; }
 .cell.silent::after, .silent-demo { content: "✕"; color: var(--danger); }
 .cell.silent::after { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.1rem; z-index: 2; }
-.cell .role { position: absolute; top: -6px; right: -4px; color: #ffe066; font-size: 0.8rem; z-index: 3; text-shadow: 0 0 3px #000; }
+.cell .role { position: absolute; top: -6px; right: 1px; color: #ffe066; font-size: 0.8rem; z-index: 3; text-shadow: 0 0 3px #000; }
 .floor-label { color: var(--muted); font-size: 0.7rem; display: grid; place-items: center; }
 
 .toast {

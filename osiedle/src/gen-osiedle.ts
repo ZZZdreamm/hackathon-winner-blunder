@@ -1,7 +1,7 @@
 /**
  * A2: generator danych osiedla (KONTRAKT §4).
  *
- *   npm run gen:osiedle                 # meters.json + mops.json; GeoJSON tylko jeśli ich brak
+ *   npm run gen:osiedle                 # meters.json; GeoJSON tylko jeśli ich brak
  *   npm run gen:osiedle -- --force-geo  # nadpisuje też osiedle/strefa/trasa.geojson
  *
  * Pliki GeoJSON należą do osoby C (C1). Generator tworzy je tylko jako punkt startowy.
@@ -16,7 +16,6 @@ import { offsetToLatLon, type LatLon, type Position } from './geo';
 import {
   DAILY_HISTORY_OVERRIDES,
   EVACUATION_AT,
-  MOPS,
   PASS_SCHEDULE,
   ROLES,
   TX_WINDOW_ALWAYS,
@@ -168,14 +167,12 @@ function main(): void {
   const meters = buildMeters(osiedle);
   const db: MetersDb = { version: 1, meters };
   writeJson(join(dir, 'meters.json'), db);
-  writeJson(join(dir, 'mops.json'), MOPS);
 
   const keys = new Set(meters.map((m) => aptKey(m.buildingId, m.apartment)));
-  const missing = [...Object.keys(ROLES), ...MOPS.map((m) => aptKey(m.buildingId, m.apartment))].filter(
+  const missing = Object.keys(ROLES).filter(
     (k) => !keys.has(k),
   );
   console.log(`zapisano ${join(dir, 'meters.json')}: ${meters.length} liczników`);
-  console.log(`zapisano ${join(dir, 'mops.json')}: ${MOPS.length} wpisy`);
   if (missing.length > 0) {
     console.warn(`UWAGA: scenariusz odwołuje się do mieszkań, których nie ma na mapie: ${missing.join(', ')}`);
   }

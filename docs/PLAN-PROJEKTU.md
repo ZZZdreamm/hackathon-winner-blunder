@@ -12,7 +12,6 @@ Szczegółowe formaty danych są w [KONTRAKT.md](KONTRAKT.md). Instalacja prawdz
 Wodomierze i podzielniki ciepła w blokach coraz częściej nadają swój stan drogą radiową (Wireless M-Bus, 868,95 MHz) co kilkanaście sekund. Mają własną baterię na 10–12 lat, więc **nadają dalej w blackoucie**. W kryzysie wóz straży, patrol albo autobus miejski przejeżdża przez osiedle z tanim odbiornikiem (RTL-SDR). Jeśli między dwoma przejazdami stan licznika rośnie, w mieszkaniu ktoś jest. Na tej podstawie system rysuje **mapę znaków życia** i układa **kolejkę wizyt**:
 
 - **weryfikacja ewakuacji:** w strefie, z której wszyscy mieli wyjść, w mieszkaniu 5 ktoś odkręca wodę, więc trzeba po niego wrócić;
-- **cisza u osoby z listy MOPS:** samotny senior nie zużył wody od 14 godzin, więc ekipa jedzie do niego jako pierwsza;
 - **odsiew fałszywych alarmów:** stały, równy przepływ to cieknąca spłuczka, a nie człowiek. Cały budynek bez zużycia oznacza brak wody w budynku, a nie 40 zasłabnięć.
 
 Mieszkaniec nie musi nic robić. System pomaga ludziom, którzy nie mogą wezwać pomocy: nieprzytomnym, po upadku, z demencją i niewychodzącym z domu.
@@ -62,13 +61,15 @@ Moduł **TI CC1101 868 MHz** (np. **EBYTE E07-M1101D-SMA**) z **ESP32 DevKitC** 
 
 ## 4. Architektura
 
+> **Aktualizacja (5.12, wieczór):** główny ekran to **laptop w wozie**. Odbiornik B i UI C działają na nim offline, z lokalną bazą wszystkich mieszkań. Laptop oznacza mieszkania z problemami, a pracownik wpisuje na nim wynik wizyty po powrocie do wozu (telefony ekip nie są używane). Sztab dostaje **raport (plik)** dopiero po powrocie do bazy, bo w trasie nie ma internetu. Sztab jest dodatkiem. Lista MOPS została usunięta z projektu. Przejazd w demo trwa 10 s (`PASS_REAL_S`).
+
 ### 4.1. Tor docelowy (wdrożenie)
 
 ```
 mieszkanie                         wóz ratowniczy (offline)                           sztab kryzysowy (offline, LAN)
 ┌───────────┐  wM-Bus T1/C1     ┌──────────────────────────────────────┐  dziennik  ┌──────────────────────────────┐
 │ wodomierz │  868,95 MHz       │ antena ─▶ RTL-SDR / iM871A           │  NDJSON    │ analiza statusów mieszkań    │
-│ (bateria  │ ─ ─ ─ ─ ─ ─ ─ ─ ▶ │   ─▶ rtl_wmbus ─▶ wmbusmeters        │ ─────────▶ │ kolejka wizyt (MOPS na górze)│
+│ (bateria  │ ─ ─ ─ ─ ─ ─ ─ ─ ▶ │   ─▶ rtl_wmbus ─▶ wmbusmeters        │ ─────────▶ │ kolejka wizyt (P1 na górze)  │
 │ 10–12 lat)│  co 10–120 s,     │   ─▶ nasz ingest + GPS ─▶ dziennik   │ USB/Wi-Fi  │ mapa znaków życia            │
 └───────────┘  jednokierunkowo  └──────────────────────────────────────┘ po powrocie└──────────────┬───────────────┘
                                                                                                  │ sync zdarzeń
@@ -123,8 +124,8 @@ Osiedle: 6 bloków × 2 klatki × 10 pięter × 4 mieszkania = **480 wodomierzy*
 | 08:00 | szef sztabu włącza **tryb kryzysowy** dla obszaru (wygasa automatycznie po 72 h) | baner „TRYB KRYZYSOWY – wygasa za 72:00” |
 | 08:00–08:15 | **przejazd 1** | wóz jedzie po trasie, budynki zmieniają kolor w miarę odbioru. Liczniki z rekordem dobowym mają status od razu. Pozostałe dostają „CZEKA NA 2. PRZEJAZD” |
 | 08:15–10:00 | w panelu reżysera prowadzący klika **„odkręć wodę: blok A, m. 5”** | – |
-| 10:00–10:15 | **przejazd 2** | **czerwone kropki**: 3 mieszkania w strefie z przyrostem („KTOŚ ZOSTAŁ”). **Fioletowy**: senior z listy MOPS w bloku E, cisza od 14 h. **Żółty**: blok B m. 17, stały przepływ 12 l/h, wyciek, nie człowiek (alarm odsiany). **Szary**: 2 liczniki bez odbioru (F m. 7 i F m. 58 nadają tylko w dni robocze, a jest niedziela) |
-| 10:15 | kolejka wizyt: P1 MOPS, P1 blok A m. 5, … | ekipa na telefonie dostaje zadanie i klika „POMOC” |
+| 10:00–10:15 | **przejazd 2** | **czerwone kropki**: 3 mieszkania w strefie z przyrostem („KTOŚ ZOSTAŁ”). **Żółty**: blok B m. 17, stały przepływ 12 l/h, wyciek, nie człowiek (alarm odsiany). **Szary**: 2 liczniki bez odbioru (F m. 7 i F m. 58 nadają tylko w dni robocze, a jest niedziela) |
+| 10:15 | kolejka wizyt: P1 blok A m. 5, B m. 22, C m. 63, P3 wyciek B m. 17 | ekipa na telefonie dostaje zadanie i klika „POMOC” |
 | 10:20 | **konflikt:** dwie ekipy offline odwiedzają to samo mieszkanie. Jedna zgłasza „NIKOGO”, druga „KARETKA” | po synchronizacji wygrywa zgłoszenie ważniejsze (KARETKA), oba zostają w historii z oznaczeniem „sprzeczne raporty” |
 | 12:00 | **przejazd 3** | potwierdzenie: blok A m. 5 bez zmian po ewakuacji (zielony ✓ „zabrany”) |
 | koniec | szef sztabu: **„Zakończ kryzys, usuń dane”** | dziennik odczytów skasowany, zostaje tylko raport zbiorczy |
@@ -139,7 +140,7 @@ Dla każdego licznika bierzemy ostatni odczyt z każdego przejazdu. Δ to przyro
 |---|---|---|
 | `AKTYWNOSC` | Δ ≥ 3 l **i** przepływ zmienny (raz > 0, raz 0) albo brak oznak wycieku | czerwony ● w strefie ewakuacji, zielony ● poza nią |
 | `WYCIEK` | flaga wycieku z licznika **albo** przepływ > 0 w każdym odczycie i Δ/Δt ≈ przepływ (±30%) | żółty ▲ |
-| `CISZA` | Δ = 0 przez ≥ 6 h (próg 6–12 h do ustawienia) | fioletowy ■ (gdy osoba z listy MOPS), w innym wypadku szary obrys |
+| `CISZA` | Δ = 0 przez ≥ 6 h (próg 6–12 h do ustawienia) | szary □ (obrys kwadratu); nie tworzy zadania |
 | `BUDYNEK_BEZ_WODY` | wszystkie liczniki w budynku mają Δ = 0. Wtedy **nie generujemy CISZY** dla tego budynku | szare kreskowanie budynku |
 | `CZEKA` | tylko jeden odczyt i brak rekordu dobowego | biały obrys ○ |
 | `BRAK_DANYCH` | licznik nieodebrany w ostatnim przejeździe | szary ✕ |
@@ -149,11 +150,10 @@ Dla każdego licznika bierzemy ostatni odczyt z każdego przejazdu. Δ to przyro
 **Porównanie w pionie:** jeśli wszyscy w pionie mają CISZĘ (np. zakręcony zawór na pionie), obniżamy pewność CISZY do „średniej”.
 
 **Priorytety wizyt:**
-- **P1:** strefa ewakuacji z `AKTYWNOSC`; osoba z listy MOPS z `CISZA` (wysoka pewność)
-- **P2:** osoba z listy MOPS z `BRAK_DANYCH` albo z `CISZA` (średnia pewność)
+- **P1:** strefa ewakuacji z `AKTYWNOSC` (ktoś został mimo nakazu ewakuacji)
 - **P3:** `WYCIEK` w strefie ewakuacji (informacja dla wodociągów)
 
-Kolejność w grupie: najpierw lista MOPS, potem najdłuższy czas od ostatniej aktywności.
+Kolejność w grupie: najdłuższy czas od ostatniej aktywności.
 
 ## 7. Podział zadań (3 osoby)
 
@@ -166,7 +166,7 @@ Instrukcja uruchomienia: [osiedle/README.md](../osiedle/README.md). Testy: `npm 
 | # | Zadanie | Gdzie | Status |
 |---|---|---|---|
 | A1 | kodek ramki wM-Bus: nagłówek, AES-CBC tryb 5, rekordy DIF/VIF, CRC formatu A | `shared/wmbus` (pakiet `@hb/wmbus`) | ✅ hex zgodny bajt w bajt z `tools/wmbus_test_vector.py` |
-| A2 | generator `data/meters.json` (480 liczników, piony, klucze, okna nadawania), `data/mops.json` i startowych GeoJSON | `npm run gen:osiedle` | ✅ |
+| A2 | generator `data/meters.json` (480 liczników, piony, klucze, okna nadawania) i startowych GeoJSON | `npm run gen:osiedle` | ✅ |
 | A3 | modele zużycia: `OSOBA` (pobór co godzinę w dzień, 2–30 l), `PUSTE`, `WYCIEK` (12 l/h, flaga po 60 min), `BEZ_WODY` (flaga SUCHO) i role scenariusza | `osiedle/src/models.ts`, `scenario-config.ts` | ✅ |
 | A4 | eter `ws://:8080/air`: zasięg 300 m, RSSI, straty sygnału, kolizje ALOHA, okna nadawania, zegar symulacji | `osiedle/src/air.ts`, `world.ts` | ✅ |
 | A5 | panel reżysera `http://:8080/`: mapa, przekroje bloków z pędzlem, szybkie akcje, prędkość zegara, przewijanie, reset, statystyki odbiorników | `osiedle/panel/`, `npm run ctl` | ✅ |
@@ -219,7 +219,7 @@ Instrukcja uruchomienia: [osiedle/README.md](../osiedle/README.md). Testy: `npm 
 
 | Ryzyko lub pytanie | Odpowiedź |
 |---|---|
-| **Prywatność:** „to inwigilacja trybu życia” | Dane z liczników są używane wyłącznie w trybie kryzysowym, który włącza szef sztabu dla konkretnego obszaru. Tryb wygasa automatycznie, a po kryzysie dane są usuwane. Przetwarzanie odbywa się lokalnie, bez chmury. Nie zbieramy żadnych nowych danych o ludziach: lista MOPS zawiera tylko numer lokalu i kategorię, bez nazwisk. Podstawa prawna: ustawa z 5.12.2024 o ochronie ludności i obronie cywilnej oraz RODO art. 6 ust. 1 lit. d i e i art. 9 ust. 2 lit. c (żywotne interesy). |
+| **Prywatność:** „to inwigilacja trybu życia” | Dane z liczników są używane wyłącznie w trybie kryzysowym, który włącza szef sztabu dla konkretnego obszaru. Tryb wygasa automatycznie, a po kryzysie dane są usuwane. Przetwarzanie odbywa się lokalnie, bez chmury. Nie zbieramy żadnych nowych danych o ludziach: system zna tylko numery liczników i adresy lokali z bazy wodociągów, bez nazwisk. Podstawa prawna: ustawa z 5.12.2024 o ochronie ludności i obronie cywilnej oraz RODO art. 6 ust. 1 lit. d i e (żywotne interesy, zadanie publiczne). |
 | **Szyfrowanie:** „przecież ramki są zaszyfrowane” | Tak, i to dobrze. Klucze ma wodociąg lub zarządca. Wdrożenie wymaga porozumienia z miejską spółką: klucze trafiają do sztabu przed kryzysem i są przechowywane w postaci zaszyfrowanej. |
 | **Blackout = brak wody?** | W wysokich blokach pompy podnoszące ciśnienie wymagają prądu, a wodociągi mogą zamknąć dopływ. System to wykrywa (`BUDYNEK_BEZ_WODY`) i **nie** generuje wtedy fałszywych alarmów. Uzupełnieniem są podzielniki ciepła z czujnikiem temperatury. |
 | **Okna nadawania** (licznik nadaje tylko np. w godzinach 8–20) | Baza wodociągów zna konfigurację (pole `txWindow`), więc odbiornik planuje przejazdy w oknach. Docelowo przy wymianie liczników warto ustawić nadawanie całodobowe. |
@@ -241,7 +241,7 @@ Instrukcja uruchomienia: [osiedle/README.md](../osiedle/README.md). Testy: `npm 
 8. **Sprzęt i koszt** (15 s): RTL-SDR, Raspberry Pi i GPS za mniej niż 700 zł na pojazd; Apator już tak jeździ (Inkasent).
 9. **Wdrożenie** (10 s): porozumienie z wodociągiem, klucze w sztabie, pilotaż na jednym osiedlu.
 
-**Pytania do przećwiczenia:** prywatność, szyfrowanie, woda w blackoucie, zasięg i prędkość, inni producenci, „co jeśli ktoś po prostu nie używa wody”. Odpowiedź na ostatnie: to sygnał, a nie wyrok. CISZA tylko podnosi priorytet wizyty i dotyczy listy MOPS.
+**Pytania do przećwiczenia:** prywatność, szyfrowanie, woda w blackoucie, zasięg i prędkość, inni producenci, „co jeśli ktoś po prostu nie używa wody”. Odpowiedź na ostatnie: cisza nie wysyła ekipy. Zadanie powstaje dopiero z przyrostu zużycia w strefie ewakuacji, czyli z dowodu, że ktoś jest.
 
 ## 11. Mapowanie na kryteria oceny
 

@@ -60,7 +60,6 @@ export function evaluateMeter(
   allReadings: readonly Reading[],
   ps: PassState,
   cfg: AnalysisConfig,
-  isMops: boolean,
   /** Czas wizyty, po której osoba opuściła lokal (POMOC/KARETKA): oceniamy tylko późniejsze odczyty. */
   visitAtMs: number | null = null,
   /**
@@ -223,15 +222,6 @@ export function evaluateMeter(
   if (sinceVisit) {
     return { ...common, lastActivity, status: "CZEKA", confidence: "SREDNIA", note: `po wizycie bez zużycia od ${fmtH(silentH)}` };
   }
-  if (isMops && silentH >= 1) {
-    return {
-      ...common,
-      lastActivity,
-      status: "CISZA",
-      confidence: "SREDNIA",
-      note: `brak zużycia od ${fmtH(silentH)} (poniżej progu ${cfg.silenceH} h)`,
-    };
-  }
   return {
     ...common,
     lastActivity,
@@ -271,7 +261,6 @@ function toStatus(m: MeterInfo, e: MeterEval, visit: Visit | null): MeterStatus 
     status: e.status,
     confidence: e.confidence,
     inEvacZone: m.inEvacZone,
-    mops: m.mops,
     deltaL: e.deltaL,
     deltaH: e.deltaH,
     lastActivity: e.lastActivity,
@@ -298,7 +287,7 @@ export function analyze(
     const visitAt = v && LEFT_HOME.has(v.outcome) ? ms(v.closedAt) : null;
     evals.set(
       m.meterId,
-      evaluateMeter(readingsByMeter.get(m.meterId) ?? [], ps, cfg, m.mops !== null, visitAt, m.evacuatedAtMs),
+      evaluateMeter(readingsByMeter.get(m.meterId) ?? [], ps, cfg, visitAt, m.evacuatedAtMs),
     );
   }
 

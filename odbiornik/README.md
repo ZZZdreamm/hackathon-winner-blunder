@@ -18,7 +18,7 @@ Makieta eteru przyjmuje komendy: `curl -X POST localhost:8080/ctl -d '{"speed":6
 `-d '{"jumpTo":"2026-12-06T09:59:00Z"}'`, `-d '{"model":{"buildingId":"A","apartment":"5","model":"OSOBA_AKTYWNA"}}'`.
 
 Zmienne: `CRISIS_PIN` (1234), `SILENCE_HOURS` (6), `PASS_SCHEDULE` ("08:00,10:00,12:00"),
-`PASS_RADIUS_M` (350), `GPS_MAX_SPEEDUP` (20).
+`PASS_RADIUS_M` (350), `GPS_MAX_SPEEDUP` (60).
 
 ## Co jest zrobione
 
@@ -52,8 +52,7 @@ podmienić; testy w `test/wmbus.test.ts` pilnują zgodności.
 ## Doprecyzowania reguł z PLAN §6
 
 - `CISZA` wymaga braku przyrostu (< 3 l) przez ≥ `SILENCE_HOURS`, liczonego z całej historii
-  (także stanu o północy). Krótsza cisza to `CZEKA` („za krótko, by ocenić”), a u osoby z listy MOPS
-  `CISZA` o pewności `SREDNIA` (P2).
+  (także stanu o północy). Krótsza cisza to `CZEKA` („za krótko, by ocenić”). Cisza nie tworzy zadań.
 - `BUDYNEK_BEZ_WODY` nie dotyczy budynków w strefie ewakuacji: tam cisza całego budynku to skutek
   ewakuacji, a nie brak wody.
 - Po wizycie zakończonej `POMOC`/`KARETKA` licznik jest oceniany tylko na odczytach po wizycie, więc

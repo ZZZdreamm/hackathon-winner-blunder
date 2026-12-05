@@ -10,7 +10,7 @@ Wymagania: Node.js ≥ 20. Polecenia uruchamiamy w korzeniu repozytorium.
 
 ```bash
 npm install                 # raz
-npm run gen:osiedle         # raz: data/meters.json, mops.json (+ GeoJSON, jeśli ich brak)
+npm run gen:osiedle         # raz: data/meters.json (+ GeoJSON, jeśli ich brak)
 npm run osiedle             # serwer: panel http://localhost:8080/, eter ws://<IP>:8080/air
 ```
 
@@ -31,13 +31,13 @@ Serwer wypisuje adresy w sieci LAN. Komputer B łączy się z `ws://<IP-komputer
 
 1. Panel: **⏭ Następny przejazd**. Zegar skacze na 07:59:40 i jedzie ×5, a wóz wyjeżdża z bazy, objeżdża osiedle (Saska Kępa, pętla 2,05 km) i wraca w ok. 74 s. Potem zegar sam przyspiesza do ×60.
 2. Szybka akcja **„Odkręć wodę: blok A, m. 5”**.
-3. **⏭ Następny przejazd** (10:00): na mapie B pojawiają się trzy przyrosty w strefie (A m.5, B m.22, C m.63), wyciek w B m.17 i cisza u seniora E m.12.
+3. **⏭ Następny przejazd** (10:00): na mapie B pojawiają się trzy przyrosty w strefie (A m.5, B m.22, C m.63) i wyciek w B m.17 (odsiany: to nie człowiek).
 4. Opcjonalnie: **„Ewakuowano: blok A, m. 5”** i **„Odetnij wodę: blok D”**, potem przejazd 3 (12:00).
 5. **↺ Reset** przywraca stan początkowy.
 
 To samo z terminala: `npm run ctl -- jump`, `npm run ctl -- action a5-on`, `npm run ctl -- water D off`, `npm run ctl -- state` (inny komputer: `CTL_URL=ws://<A>:8080/panel`).
 
-Pędzel w panelu ustawia model dowolnego mieszkania: **osoba** (z „odkręceniem wody”, czyli 25 l w 3 min), **puste**, **wyciek**, **bez wody**. Komórka z białą ramką oznacza pobór w tej chwili, ✕ licznik poza oknem nadawania, fioletowa ramka listę MOPS, a ★ rolę w scenariuszu.
+Pędzel w panelu ustawia model dowolnego mieszkania: **osoba** (z „odkręceniem wody”, czyli 25 l w 3 min), **puste**, **wyciek**, **bez wody**. Komórka z białą ramką oznacza pobór w tej chwili, ✕ licznik poza oknem nadawania, a ★ rolę w scenariuszu.
 
 ## Odbiornik testowy (wzorzec dla osoby B)
 
@@ -54,7 +54,6 @@ Przykładowe podsumowanie po przejeździe 2 (po „odkręć wodę” w A m.5):
 === Przejazd 2: odebrano 477/480 liczników, duplikaty 0, nieznane 0
   strefa: przyrost ≥ 3 l od poprzedniego przejazdu: A m.5 +30 l, B m.22 +19 l, C m.63 +34 l
   flaga WYCIEK: B m.17 (12 l/h)
-  MOPS: E m.12 (SAMOTNY_SENIOR): Δ=0 l od: przejazd 1 | D m.3 …: Δ=11 l | F m.40 …: Δ=45 l
   bez odbioru (3): B m.15, F m.7, F m.58
 ```
 
@@ -85,7 +84,7 @@ osiedle/src/
   meter.ts             SimMeter: stan = funkcja czasu, okna nadawania, budowa ramki
   models.ts            modele zużycia (deterministyczne, odporne na przewijanie zegara)
   scenario.ts          budowa liczników z ról scenariusza
-  scenario-config.ts   scenariusz: role mieszkań, MOPS, harmonogram, szybkie akcje
+  scenario-config.ts   scenariusz: role mieszkań, harmonogram, szybkie akcje
   route.ts             trasa i przejazdy (pozycja wozu z czasu symulacji)
   data.ts              wczytanie i walidacja data/ (KONTRAKT §4)
   gen-osiedle.ts       generator danych (A2)

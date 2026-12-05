@@ -1,5 +1,5 @@
 import { decodeTelegram, parseHeader, parseKey, toReadingFields, WmbusError } from '@hb/wmbus';
-import { aptKey, type OsiedleData } from './data';
+import type { OsiedleData } from './data';
 import type { LatLon } from './geo';
 import type { MeterDef } from './types';
 
@@ -151,14 +151,6 @@ export class TestReceiver {
     lines.push(`  flaga WYCIEK: ${leaks.length ? leaks.join(', ') : '—'}`);
     lines.push(`  flaga SUCHO: ${dry.size ? [...dry].map(([b, n]) => `${b}:${n}`).join(' ') : '—'}`);
 
-    const mops = this.data.mops.map((m) => {
-      const def = this.data.meters.find((x) => aptKey(x.buildingId, x.apartment) === aptKey(m.buildingId, m.apartment));
-      const r = def ? now.get(def.meterId) : undefined;
-      const dl = r ? delta(r) : null;
-      const what = !r ? 'BRAK ODBIORU' : dl ? `Δ=${dl.d} l od: ${dl.since}` : 'czeka na 2. przejazd';
-      return `${m.buildingId} m.${m.apartment} (${m.category}): ${what}`;
-    });
-    lines.push(`  MOPS: ${mops.join(' | ')}`);
 
     const missing = this.data.meters.filter((m) => !now.has(m.meterId)).map((m) => this.label(m.meterId));
     lines.push(`  bez odbioru (${missing.length}): ${missing.slice(0, 12).join(', ')}${missing.length > 12 ? ', …' : ''}`);

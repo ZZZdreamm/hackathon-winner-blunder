@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import type { MeterStatus, Status } from "../wspolne/kontrakt";
 import type { Budynek } from "../wspolne/mapa";
 import { nazwaPietra, numerLokalu, polozenieLokalu } from "../wspolne/lokale";
-import { OPIS_MOPS, wygladStatusu } from "../wspolne/statusy";
+import { wygladStatusu } from "../wspolne/statusy";
 import { Ikona } from "../wspolne/Ikona";
 import { godzina, ileTemu } from "../wspolne/czas";
 
@@ -122,7 +122,7 @@ export function Przekroj({ budynek, liczniki, statusBudynku, wybranyLokal, simTi
 function priorytetStatusu(m: MeterStatus): number {
   const kolejnosc: Record<Status, number> = {
     AKTYWNOSC: m.inEvacZone ? 6 : 1,
-    CISZA: m.mops ? 5 : 2,
+    CISZA: 2,
     BRAK_DANYCH: 4,
     WYCIEK: 3,
     CZEKA: 2,
@@ -155,12 +155,6 @@ function SzczegolyLicznika({ m, simTime }: { m: MeterStatus; simTime: string | n
         <dd>{godzina(m.lastSeen)}</dd>
         <dt>Przejazdy</dt>
         <dd>{m.passes.length ? m.passes.join(", ") : "–"}</dd>
-        {m.mops && (
-          <>
-            <dt>Lista MOPS</dt>
-            <dd>{OPIS_MOPS[m.mops]}</dd>
-          </>
-        )}
         <dt>Strefa ewakuacji</dt>
         <dd>{m.inEvacZone ? "tak" : "nie"}</dd>
       </dl>

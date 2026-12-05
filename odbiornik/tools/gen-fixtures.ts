@@ -1,5 +1,5 @@
 /**
- * Makieta danych z KONTRAKT §4 (meters.json, mops.json, osiedle/strefa/trasa.geojson) do pracy
+ * Makieta danych z KONTRAKT §4 (meters.json, osiedle/strefa/trasa.geojson) do pracy
  * odbiornika przed dostarczeniem prawdziwych plików przez A2 i C1.
  * Użycie: npm run gen-fixtures [-- katalog]
  */
@@ -75,12 +75,6 @@ for (const b of BUILDINGS) {
   }
 }
 
-const mops = SCENARIO.filter((x) => x.mops).map((x) => ({
-  buildingId: x.buildingId,
-  apartment: x.apartment,
-  category: x.mops!,
-}));
-
 const osiedle = {
   type: "FeatureCollection",
   features: BUILDINGS.map((b) => ({
@@ -128,8 +122,7 @@ const trasa = {
 mkdirSync(outDir, { recursive: true });
 const write = (name: string, data: unknown): void => writeFileSync(join(outDir, name), JSON.stringify(data, null, 2) + "\n");
 write("meters.json", { version: 1, meters });
-write("mops.json", mops);
 write("osiedle.geojson", osiedle);
 write("strefa.geojson", strefa);
 write("trasa.geojson", trasa);
-console.log(`zapisano ${meters.length} liczników i ${mops.length} wpisów MOPS do ${outDir}`);
+console.log(`zapisano ${meters.length} liczników do ${outDir}`);

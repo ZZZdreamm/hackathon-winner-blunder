@@ -2,13 +2,13 @@ import { aptKey, type OsiedleData } from './data';
 import { SimMeter } from './meter';
 import type { Segment } from './models';
 import { hash32, mulberry32 } from './rng';
-import { EMPTY_SHARE, ORIGIN_MS, ROLES, SENIOR_SILENT_FROM_MS, type Role } from './scenario-config';
+import { EMPTY_SHARE, ORIGIN_MS, ROLES, type Role } from './scenario-config';
 
 /**
  * Tworzy liczniki z historią zużycia od ORIGIN_MS zgodnie z PLAN-PROJEKTU §5:
  * - poza strefą: OSOBA (albo PUSTE dla ok. 12% mieszkań),
  * - w strefie: OSOBA do nakazu ewakuacji, potem PUSTE,
- * - role szczególne z scenario-config.ts (pozostali w strefie, wyciek, senior w ciszy).
+ * - role szczególne z scenario-config.ts (pozostali w strefie, wyciek).
  */
 export function buildMeters(data: OsiedleData): SimMeter[] {
   const evacMs = Math.min(...data.zones.map((z) => z.evacuationOrderedAtMs));
@@ -22,13 +22,9 @@ export function buildMeters(data: OsiedleData): SimMeter[] {
     const segments: Segment[] = [{ start: ORIGIN_MS, model: empty ? 'PUSTE' : 'OSOBA' }];
     switch (role) {
       case 'POZOSTAL':
-      case 'AKTYWNY':
         break;
       case 'WYCIEK':
         segments.push({ start: evacMs, model: 'WYCIEK' });
-        break;
-      case 'SENIOR_CISZA':
-        segments.push({ start: SENIOR_SILENT_FROM_MS, model: 'PUSTE' });
         break;
       case 'EWAKUACJA_KLIK':
       case null:

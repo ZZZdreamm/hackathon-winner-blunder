@@ -29,6 +29,51 @@ interface Warstwy {
   etykiety: Map<string, L.Marker>;
   woz: L.Marker;
   zasieg: L.Circle;
+  /** Podpisy ulic w kolejności ważności (pierwsze zostają przy kolizjach). */
+  podpisy: L.Tooltip[];
+  /** Podpisy, które nigdy nie są chowane (strefa). */
+  stale: L.Tooltip[];
+}
+
+type Prostokat = { left: number; right: number; top: number; bottom: number };
+
+function przecina(a: Prostokat, b: Prostokat, margines = 4): boolean {
+  return a.left < b.right + margines && b.left < a.right + margines && a.top < b.bottom + margines && b.top < a.bottom + margines;
+}
+
+/**
+ * Kolizje etykiet w pikselach (po każdej zmianie przybliżenia, rozmiaru i statusów):
+ * 1) etykiety bloków nachodzące na siebie przechodzą w tryb kompaktowy (sama litera; status niesie
+ *    kolor obrysu budynku), 2) podpis ulicy kolidujący z czymkolwiek ważniejszym jest chowany.
+ */
+export function rozwiazKolizje(w: Warstwy): void {
+  const kontener = w.mapa.getContainer();
+  const prostokatyBlokow = (): Prostokat[] =>
+    [...w.etykiety.values()]
+      .map((m) => m.getElement()?.querySelector(".etykieta-bloku")?.getBoundingClientRect())
+      .filter((r): r is DOMRect => r !== undefined && r.width > 0);
+  const nachodza = (rs: Prostokat[]): boolean => rs.some((a, i) => rs.some((b, j) => j > i && przecina(a, b, 2)));
+
+  kontener.classList.remove("etykiety-kompaktowe", "etykiety-minimalne");
+  if (nachodza(prostokatyBlokow())) {
+    kontener.classList.add("etykiety-kompaktowe");
+    // Nadal nachodzą: zostaje sama litera (status niesie kolor obrysu budynku na mapie).
+    if (nachodza(prostokatyBlokow())) kontener.classList.add("etykiety-minimalne");
+  }
+
+  const zajete: Prostokat[] = [...prostokatyBlokow()];
+  for (const t of w.stale) {
+    const r = t.getElement()?.getBoundingClientRect();
+    if (r && r.width > 0) zajete.push(r);
+  }
+  for (const t of w.podpisy) {
+    const el = t.getElement();
+    if (!el) continue;
+    el.style.visibility = "visible";
+    const r = el.getBoundingClientRect();
+    if (zajete.some((z) => przecina(z, r))) el.style.visibility = "hidden";
+    else zajete.push(r);
+  }
 }
 
 const ll = ([lon, lat]: [number, number]): L.LatLngTuple => [lat, lon];
@@ -55,8 +100,9 @@ function stylPodkladu(o: ObiektPodkladu): L.PathOptions {
   }
 }
 
-function dodajPodklad(m: L.Map, granice: L.LatLngBounds, bloki: [number, number][]): void {
+function dodajPodklad(m: L.Map, granice: L.LatLngBounds, bloki: [number, number][]): L.Tooltip[] {
   const p = podklad();
+  const podpisy: L.Tooltip[] = [];
   m.createPane("podklad");
   m.getPane("podklad")!.style.zIndex = "250"; // pod strefą, trasą i blokami (overlayPane = 400)
   const renderer = L.canvas({ pane: "podklad", padding: 0.5 });
@@ -69,16 +115,21 @@ function dodajPodklad(m: L.Map, granice: L.LatLngBounds, bloki: [number, number]
       else L.polygon(o.wspolrzedne.map((r) => r.map(ll)), opcje).addTo(m);
       if (rodzaj === "water" && o.nazwa) {
         const srodek = L.latLngBounds(o.wspolrzedne[0]!.map(ll)).getCenter();
-        L.tooltip({ permanent: true, direction: "center", className: "podpis-wody" }).setLatLng(srodek).setContent(o.nazwa).addTo(m);
+        podpisy.push(
+          L.tooltip({ permanent: true, direction: "center", className: "podpis-wody" }).setLatLng(srodek).setContent(o.nazwa).addTo(m),
+        );
       }
     }
   }
   const zasiegPodpisow = granice.pad(-0.03); // podpisy w całości w kadrze, bez ucinania przy krawędzi
   const wWidoku = ograniczPodpisy(podpisyUlic(p), (pt) => zasiegPodpisow.contains(ll(pt)));
   for (const { nazwa, punkt } of wybierzPodpisy(wWidoku, bloki)) {
-    L.tooltip({ permanent: true, direction: "center", className: "podpis-ulicy" }).setLatLng(ll(punkt)).setContent(nazwa).addTo(m);
+    podpisy.push(
+      L.tooltip({ permanent: true, direction: "center", className: "podpis-ulicy" }).setLatLng(ll(punkt)).setContent(nazwa).addTo(m),
+    );
   }
   L.control.attribution({ prefix: false, position: "bottomright" }).addAttribution(p.atrybucja).addTo(m);
+  return podpisy;
 }
 
 function htmlEtykiety(label: string, p: PodsumowanieBudynku | undefined, wybrany: boolean): string {
@@ -136,7 +187,8 @@ export function MapaOsiedla({ mapa, podsumowania, pojazd, wybranyBudynek, naWybi
     });
 
     const granice = L.latLngBounds([...mapa.trasa.linia.map(ll), ll(mapa.trasa.depot)]);
-    dodajPodklad(m, granice, mapa.budynki.map((b) => b.srodek));
+    const podpisy = dodajPodklad(m, granice, mapa.budynki.map((b) => b.srodek));
+    const stale: L.Tooltip[] = [];
 
     for (const s of mapa.strefy) {
       L.polygon(s.obrys.map(ll), {
@@ -149,10 +201,12 @@ export function MapaOsiedla({ mapa, podsumowania, pojazd, wybranyBudynek, naWybi
       }).addTo(m);
       // Podpis nad najdalej wysuniętym na północ wierzchołkiem — nad strefą, a nie na etykietach bloków.
       const polnoc = s.obrys.reduce((a, b) => (b[1] > a[1] ? b : a));
-      L.tooltip({ permanent: true, direction: "top", className: "podpis-strefy", offset: [0, -6] })
-        .setLatLng(ll(polnoc))
-        .setContent(s.name)
-        .addTo(m);
+      stale.push(
+        L.tooltip({ permanent: true, direction: "top", className: "podpis-strefy", offset: [0, -6] })
+          .setLatLng(ll(polnoc))
+          .setContent(s.name)
+          .addTo(m),
+      );
     }
 
     L.polyline(mapa.trasa.linia.map(ll), {
@@ -202,10 +256,23 @@ export function MapaOsiedla({ mapa, podsumowania, pojazd, wybranyBudynek, naWybi
 
     m.fitBounds(granice, { padding: [40, 40] });
 
-    warstwy.current = { mapa: m, budynki, etykiety, woz, zasieg };
-    const obserwator = new ResizeObserver(() => m.invalidateSize());
+    const w: Warstwy = { mapa: m, budynki, etykiety, woz, zasieg, podpisy, stale };
+    warstwy.current = w;
+    let ramka = 0;
+    const przelicz = (): void => {
+      cancelAnimationFrame(ramka);
+      ramka = requestAnimationFrame(() => rozwiazKolizje(w));
+    };
+    m.on("zoomend moveend resize", przelicz);
+    przelicz();
+    const obserwator = new ResizeObserver(() => {
+      m.invalidateSize();
+      przelicz();
+    });
     obserwator.observe(el);
     return () => {
+      cancelAnimationFrame(ramka);
+      m.off("zoomend moveend resize", przelicz);
       obserwator.disconnect();
       m.remove();
       warstwy.current = null;
@@ -224,6 +291,9 @@ export function MapaOsiedla({ mapa, podsumowania, pojazd, wybranyBudynek, naWybi
         L.divIcon({ className: "", html: htmlEtykiety(b.label, p, wybrany), iconSize: undefined }),
       );
     }
+    // Etykiety zmieniły rozmiar (inne liczniki) — przelicz kolizje po narysowaniu.
+    const ramka = requestAnimationFrame(() => rozwiazKolizje(w));
+    return () => cancelAnimationFrame(ramka);
   }, [mapa, podsumowania, wybranyBudynek]);
 
   // Pozycja wozu.

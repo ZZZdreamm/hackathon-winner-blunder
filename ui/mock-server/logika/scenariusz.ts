@@ -2,7 +2,7 @@
  * Scenariusz makiety (PLAN-PROJEKTU §5): deterministyczne statusy liczników w kolejnych przejazdach
  * i generowanie zadań (§6). To MAKIETA dla frontendu — prawdziwą analizę robi odbiornik osoby B.
  */
-import type { KategoriaMops, MeterStatus, Powod, Status, Zadanie } from "../../src/wspolne/kontrakt";
+import type { MeterStatus, Powod, Status, Zadanie } from "../../src/wspolne/kontrakt";
 import { budynekWStrefie, type Mapa } from "../../src/wspolne/mapa";
 import { liczbaLokali, polozenieLokalu } from "../../src/wspolne/lokale";
 
@@ -13,15 +13,8 @@ export interface LicznikMakiety {
   floor: number;
   apartment: string;
   inEvacZone: boolean;
-  mops: KategoriaMops | null;
   hasDailyHistory: boolean;
 }
-
-/** Osoby z listy MOPS (KONTRAKT §4.2) w makiecie. */
-export const MOPS: Record<string, KategoriaMops> = {
-  "E-12": "SAMOTNY_SENIOR",
-  "F-79": "OPIEKA_DOMOWA",
-};
 
 /** Mieszkania w strefie, w których ktoś został (od przejazdu 2). */
 export const ZOSTALI = ["A-5", "B-23", "C-61"];
@@ -49,7 +42,6 @@ export function generujLiczniki(mapa: Mapa): LicznikMakiety[] {
         floor: p.floor,
         apartment: apt,
         inEvacZone: wStrefie,
-        mops: MOPS[klucz(b.buildingId, apt)] ?? null,
         hasDailyHistory: n % 2 === 0,
       });
     }
@@ -79,7 +71,6 @@ export function statusPoOdbiorze(
     apartment: l.apartment,
     floor: l.floor,
     inEvacZone: l.inEvacZone,
-    mops: l.mops,
     lastSeen: simTime,
     passes,
   };
@@ -103,7 +94,6 @@ export function statusPoOdbiorze(
   if (WYCIEKI.includes(k)) return ustaw("WYCIEK", "WYSOKA", 24, simTime);
   const zostal = ZOSTALI.includes(k) && passId >= 2 && !(passId >= 3 && ZABRANI_PRZED_3.includes(k));
   if (zostal) return ustaw("AKTYWNOSC", "WYSOKA", 10 + ((n * 7) % 50), minus(simTime, 5 + (n % 40)));
-  if (l.mops) return ustaw("CISZA", "WYSOKA", 0, minus(simTime, 14 * 60));
   if (l.inEvacZone) return ustaw("CISZA", "SREDNIA", 0, poprzedni?.lastActivity ?? null);
   if (n % 7 === 0) return ustaw("CISZA", "SREDNIA", 0, null);
   return ustaw("AKTYWNOSC", "WYSOKA", 5 + ((n * 13) % 80), minus(simTime, n % 90));
@@ -117,7 +107,6 @@ export function brakDanych(l: LicznikMakiety, poprzedni: MeterStatus | undefined
     apartment: l.apartment,
     floor: l.floor,
     inEvacZone: l.inEvacZone,
-    mops: l.mops,
     status: "BRAK_DANYCH",
     confidence: "SREDNIA",
     deltaL: poprzedni?.deltaL ?? null,
@@ -142,10 +131,6 @@ interface Regula {
 /** Reguły priorytetów z PLAN-PROJEKTU §6. */
 export function regulaZadania(m: MeterStatus): Regula | null {
   if (m.status === "AKTYWNOSC" && m.inEvacZone) return { priority: 1, reason: "STREFA_AKTYWNOSC" };
-  if (m.mops && m.status === "CISZA") {
-    return m.confidence === "WYSOKA" ? { priority: 1, reason: "MOPS_CISZA" } : { priority: 2, reason: "MOPS_CISZA" };
-  }
-  if (m.mops && m.status === "BRAK_DANYCH") return { priority: 2, reason: "MOPS_BRAK_DANYCH" };
   if (m.status === "WYCIEK" && m.inEvacZone) return { priority: 3, reason: "WYCIEK" };
   return null;
 }
@@ -197,13 +182,12 @@ export function noweZadania(
       history: [],
     });
   }
-  // Kolejność w grupie (§6): najpierw lista MOPS, potem najdłuższy czas od ostatniej aktywności.
+  // Kolejność w grupie (§6): najdłuższy czas od ostatniej aktywności.
   const ostatniaAktywnosc = (z: Zadanie): number => {
     const la = statusy.get(z.meterId)?.lastActivity;
     return la ? Date.parse(la) : -Infinity;
   };
-  const mops = (z: Zadanie): number => (statusy.get(z.meterId)?.mops ? 0 : 1);
   return wynik.sort(
-    (a, b) => a.priority - b.priority || mops(a) - mops(b) || ostatniaAktywnosc(a) - ostatniaAktywnosc(b),
+    (a, b) => a.priority - b.priority || ostatniaAktywnosc(a) - ostatniaAktywnosc(b),
   );
 }

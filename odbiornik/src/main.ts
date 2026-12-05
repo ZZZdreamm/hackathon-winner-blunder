@@ -35,13 +35,13 @@ if (args.help) {
   --eter <url|none>  eter symulatora (domyślnie ws://localhost:8080/air)
   --stdin            czytaj linie z wmbusmeters (JSON, telegram=|HEX| albo hex) ze stdin
   --port <n>         port API i ws://:port/ui (domyślnie 3000)
-  --data <dir>       katalog z meters.json, mops.json, *.geojson (domyślnie ../data)
+  --data <dir>       katalog z meters.json, *.geojson (domyślnie ../data)
   --journal <plik>   dziennik NDJSON (domyślnie odbiornik/data/dziennik.ndjson)
   --gps <sim|none>   symulowany GPS po trasa.geojson albo brak (przejazdy ręcznie)
   --rx-id <id>       identyfikator odbiornika w eterze
 
 Zmienne: CRISIS_PIN (1234), SILENCE_HOURS (6), PASS_SCHEDULE ("08:00,10:00,12:00"),
-PASS_RADIUS_M (350), GPS_MAX_SPEEDUP (20)`);
+PASS_RADIUS_M (350), GPS_MAX_SPEEDUP (60)`);
   process.exit(0);
 }
 
@@ -86,7 +86,7 @@ if (args.gps === "sim") {
   if (!db.route) {
     console.warn("[gps] brak trasa.geojson: symulowany GPS wyłączony, przejazdy przez POST /api/pass/start");
   } else {
-    gps = new SimulatedGps(db.route, parseSchedule(env["PASS_SCHEDULE"] ?? "08:00,10:00,12:00"), num("GPS_MAX_SPEEDUP", 20));
+    gps = new SimulatedGps(db.route, parseSchedule(env["PASS_SCHEDULE"] ?? "08:00,10:00,12:00"), num("GPS_MAX_SPEEDUP", 60));
     console.log(`[gps] trasa „${db.route.name}”, ${Math.round(gps.lengthM)} m z dojazdem, ${db.route.speedKmh} km/h`);
   }
 }

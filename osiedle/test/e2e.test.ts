@@ -85,7 +85,7 @@ describe('serwer osiedla przez prawdziwy WebSocket', () => {
     ws.send(JSON.stringify({ type: 'ctl', cmd: 'jump' }));
     const ok = await until(() => messages.find((m) => m.type === 'ack'));
     assert.equal(ok.ok, true);
-    assert.equal(server.world.clock.speed, 5);
+    assert.equal(server.world.clock.speed, server.world.passSpeed);
 
     messages.length = 0;
     ws.send(JSON.stringify({ type: 'ctl', cmd: 'action', id: 'a5-on' }));

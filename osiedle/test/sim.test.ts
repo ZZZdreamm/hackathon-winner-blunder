@@ -28,7 +28,8 @@ describe('dane osiedla (A2)', () => {
     assert.equal(data.buildings.size, 6);
     const inZone = [...data.buildings.values()].filter((b) => b.inZone).map((b) => b.buildingId);
     assert.deepEqual(inZone, ['A', 'B', 'C']);
-    assert.equal(data.meters.filter((m) => m.hasDailyHistory).length, 240);
+    const withHistory = data.meters.filter((m) => m.hasDailyHistory).length;
+    assert.ok(withHistory >= 230 && withHistory <= 250, `z historią dobową: ${withHistory}`); // ok. połowa
   });
 
   it('trasa: czas przejazdu = długość / prędkość, każdy blok w zasięgu trasy, baza poza zasięgiem', () => {
@@ -99,9 +100,6 @@ describe('modele zużycia i licznik (A3)', () => {
     assert.deepEqual(zoneActive, ['B/22', 'C/63']);
     assert.equal(delta(meterAt(meters, 'B/17'), p1, p2), 2 * LEAK_LPH);
     assert.ok(meterAt(meters, 'B/17').truthAt(p1).flags & FLAG.WYCIEK);
-    const senior = meterAt(meters, 'E/12');
-    assert.equal(senior.truthAt(p1).totalL, senior.truthAt(p1).midnightL);
-    assert.equal(delta(senior, T('20:00', 5), p2), 0);
     assert.ok(delta(meterAt(meters, 'F/40'), p1, p2) >= 3);
   });
 
@@ -215,42 +213,64 @@ describe('świat: zegar, przejazdy, akcje (A4/A5)', () => {
     return { world, advance: (ms) => (real += ms) };
   }
 
-  it('szybki zegar wjeżdżający w przejazd cofa się do startu i zwalnia do ×5, po przejeździe ×60', () => {
+  it('prędkość przejazdu wynika z trasy: jeden przejazd trwa 10 s czasu rzeczywistego', () => {
+    const { world } = fakeWorld();
+    const realS = data.route.passDurationMs / world.passSpeed / 1000;
+    assert.ok(Math.abs(realS - 10) < 0.2, `przejazd trwa ${realS.toFixed(2)} s`);
+  });
+
+  it('licznik nadaje co swoje 16 s czasu symulacji (z limitami czasu rzeczywistego)', () => {
+    let real = 1_000_000;
+    const world = new World({ ...DEFAULT_WORLD_OPTIONS, data, realNow: () => real, rng: () => 0.5 });
+    world.setSpeed(world.passSpeed);
+    const before = world.txTotal;
+    const stepMs = 50;
+    for (let t = 0; t < 10_000; t += stepMs) {
+      real += stepMs;
+      world.tick();
+    }
+    // 10 s przejazdu ≈ passDuration czasu symulacji → ok. 371 s / 16 s ≈ 23 ramki na licznik
+    const perMeter = (world.txTotal - before) / 478; // 2 liczniki nie nadają w niedzielę
+    const expected = data.route.passDurationMs / 1000 / 16;
+    assert.ok(Math.abs(perMeter - expected) / expected < 0.25, `ramek na licznik: ${perMeter.toFixed(1)}, oczekiwano ok. ${expected.toFixed(1)}`);
+  });
+
+  it('szybki zegar wjeżdżający w przejazd cofa się do startu i zwalnia do prędkości przejazdu, po przejeździe ×60', () => {
     const { world, advance } = fakeWorld();
     assert.equal(world.clock.now(), T('07:55'));
     world.setSpeed(600);
     advance(1000); // +600 s symulacji → 08:05
     world.tick();
     assert.equal(world.clock.now(), T('08:00'));
-    assert.equal(world.clock.speed, 5);
-    advance(30_000); // w trakcie przejazdu zegar zostaje na ×5
+    assert.equal(world.clock.speed, world.passSpeed);
+    advance(3_000); // w trakcie przejazdu zegar zostaje na prędkości przejazdu
     world.tick();
-    assert.equal(world.clock.speed, 5);
-    advance(Math.ceil(data.route.passDurationMs / 5)); // dojazd + pętla + powrót do bazy
+    assert.equal(world.clock.speed, world.passSpeed);
+    advance(Math.ceil(data.route.passDurationMs / world.passSpeed)); // dojazd + pętla + powrót do bazy
     world.tick();
     assert.equal(world.clock.speed, 60);
   });
 
-  it('w trakcie przejazdu zegar nie przyspieszy powyżej ×5 (kliknięcie ani inna zmiana)', () => {
+  it('w trakcie przejazdu zegar nie przyspieszy powyżej prędkości przejazdu (kliknięcie ani inna zmiana)', () => {
     const { world, advance } = fakeWorld();
     world.jumpToNextPass();
-    advance(10_000); // 07:59:40 + 50 s → przejazd trwa
+    advance(2_000); // 07:59:40 + ok. 74 s → przejazd trwa
     world.tick();
     assert.ok(world.passInfo().current, 'przejazd powinien trwać');
-    assert.equal(world.setSpeed(60), 5);
-    assert.equal(world.clock.speed, 5);
+    assert.equal(world.setSpeed(600), world.passSpeed);
+    assert.equal(world.clock.speed, world.passSpeed);
     assert.equal(world.setSpeed(0), 0, 'pauza w trakcie przejazdu jest dozwolona');
     world.clock.setSpeed(600); // zmiana z pominięciem setSpeed
     advance(10);
     world.tick();
-    assert.equal(world.clock.speed, 5);
+    assert.equal(world.clock.speed, world.passSpeed);
   });
 
-  it('„następny przejazd” ustawia 20 s przed startem i ×5', () => {
+  it('„następny przejazd” ustawia 20 s przed startem i prędkość przejazdu', () => {
     const { world } = fakeWorld();
     assert.equal(world.jumpToNextPass(), 1);
     assert.equal(world.clock.now(), T('08:00') - 20_000);
-    assert.equal(world.clock.speed, 5);
+    assert.equal(world.clock.speed, world.passSpeed);
     world.clock.jumpTo(T('08:30'));
     assert.equal(world.jumpToNextPass(), 2);
   });

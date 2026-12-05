@@ -16,9 +16,6 @@ export type Status = (typeof STATUSY)[number];
 
 export type Pewnosc = "WYSOKA" | "SREDNIA";
 
-export const KATEGORIE_MOPS = ["SAMOTNY_SENIOR", "NIEPELNOSPRAWNOSC", "OPIEKA_DOMOWA"] as const;
-export type KategoriaMops = (typeof KATEGORIE_MOPS)[number];
-
 /** KONTRAKT §5.1 MeterStatus */
 export interface MeterStatus {
   meterId: string;
@@ -28,7 +25,6 @@ export interface MeterStatus {
   status: Status;
   confidence: Pewnosc;
   inEvacZone: boolean;
-  mops: KategoriaMops | null;
   deltaL: number | null;
   deltaH: number | null;
   lastActivity: string | null;
@@ -38,8 +34,6 @@ export interface MeterStatus {
 
 export const POWODY = [
   "STREFA_AKTYWNOSC",
-  "MOPS_CISZA",
-  "MOPS_BRAK_DANYCH",
   "WYCIEK",
   "AKTYWNOSC_PO_WIZYCIE",
 ] as const;

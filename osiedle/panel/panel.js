@@ -335,8 +335,7 @@ function render(state) {
     const cls =
       `cell m-${code}` +
       (state.flowing[i] === '1' ? ' flow' : '') +
-      (state.silent[i] === '1' ? ' silent' : '') +
-      (m.mops ? ' mops' : '');
+      (state.silent[i] === '1' ? ' silent' : '');
     if (cls !== c.className) {
       c.el.className = cls;
       c.className = cls;
@@ -347,7 +346,6 @@ function render(state) {
       c.el.title =
         `${m.buildingId} m. ${m.apartment} · licznik ${m.meterId} · piętro ${m.floor} · ${model}` +
         (m.hasDailyHistory ? ' · historia dobowa' : '') +
-        (m.mops ? ` · MOPS: ${m.mops}` : '') +
         (m.role ? ` · rola: ${m.role}` : '');
     }
   }

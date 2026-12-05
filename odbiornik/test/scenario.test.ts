@@ -116,7 +116,6 @@ test("scenariusz PLAN §5 od trybu kryzysowego do usunięcia danych", () => {
   const senior = status(w, "E", "12");
   assert.equal(senior.status, "CISZA");
   assert.equal(senior.confidence, "WYSOKA");
-  assert.equal(senior.mops, "SAMOTNY_SENIOR");
   assert.ok(senior.silentH! >= 10);
   assert.equal(status(w, "D", "33").status, "BRAK_DANYCH");
   assert.equal(status(w, "F", "40").status, "BRAK_DANYCH");
@@ -133,35 +132,31 @@ test("scenariusz PLAN §5 od trybu kryzysowego do usunięcia danych", () => {
   assert.deepEqual(
     new Set(summary),
     new Set([
-      "P1 MOPS_CISZA E12",
       "P1 STREFA_AKTYWNOSC A5",
       "P1 STREFA_AKTYWNOSC B12",
       "P1 STREFA_AKTYWNOSC C30",
-      "P2 MOPS_BRAK_DANYCH F40",
       "P3 WYCIEK B17",
     ]),
   );
-  assert.equal(summary.length, 6);
-  assert.equal(tasks[0]!.reason, "MOPS_CISZA", "na górze kolejki osoba z listy MOPS");
-  assert.deepEqual(new Set(tasks.slice(1, 4).map((t) => `${t.buildingId}${t.apartment}`)), new Set(["A5", "B12", "C30"]));
-  assert.equal(tasks[4]!.reason, "MOPS_BRAK_DANYCH");
-  assert.equal(tasks[5]!.reason, "WYCIEK");
+  assert.equal(summary.length, 4, "cisza (E m. 12) i brak danych (F m. 40) nie tworzą zadań");
+  assert.deepEqual(new Set(tasks.slice(0, 3).map((t) => `${t.buildingId}${t.apartment}`)), new Set(["A5", "B12", "C30"]));
+  assert.equal(tasks[3]!.reason, "WYCIEK");
   assert.ok(tasks.every((t) => t.state === "OTWARTE" && t.outcome === null));
 
   // ---- 10:15–10:20: ekipy ----
   idle(w, "2026-12-06T10:20:00Z");
   const taskA5 = taskFor(tasks, w, "A", "5")[0]!;
-  const taskE12 = taskFor(tasks, w, "E", "12")[0]!;
+  const taskC30 = taskFor(tasks, w, "C", "30")[0]!;
   const taskB12 = taskFor(tasks, w, "B", "12")[0]!;
 
   const first = w.rx.sync({ deviceId: "EKIPA-1", cursor: 0, events: [] });
   const firstBody = first.body as { cursor: number; tasks: Task[]; events: unknown[] };
-  assert.equal(firstBody.tasks.length, 6);
+  assert.equal(firstBody.tasks.length, 4);
   assert.equal(firstBody.events.length, 0);
 
   const e1 = event("EKIPA-1", taskA5.taskId, "POMOC", 1, "2026-12-06T10:16:00Z");
-  const e2 = event("EKIPA-1", taskE12.taskId, "NIKOGO", 2, "2026-12-06T10:22:00Z");
-  const e3 = event("EKIPA-2", taskE12.taskId, "KARETKA", 1, "2026-12-06T10:21:40Z");
+  const e2 = event("EKIPA-1", taskC30.taskId, "NIKOGO", 2, "2026-12-06T10:22:00Z");
+  const e3 = event("EKIPA-2", taskC30.taskId, "KARETKA", 1, "2026-12-06T10:21:40Z");
   const e4 = event("EKIPA-2", taskB12.taskId, "NIKOGO", 2, "2026-12-06T10:18:00Z");
 
   const s1 = w.rx.sync({ deviceId: "EKIPA-1", cursor: firstBody.cursor, events: [e1, e2, { eventId: "zly", outcome: "X" }] });
@@ -169,7 +164,7 @@ test("scenariusz PLAN §5 od trybu kryzysowego do usunięcia danych", () => {
   assert.deepEqual(s1Body.accepted, [e1.eventId, e2.eventId]);
   assert.equal(s1Body.rejected.length, 1);
   assert.equal(s1Body.events.length, 2);
-  assert.deepEqual(new Set(s1Body.tasks.map((t) => t.taskId)), new Set([taskA5.taskId, taskE12.taskId]));
+  assert.deepEqual(new Set(s1Body.tasks.map((t) => t.taskId)), new Set([taskA5.taskId, taskC30.taskId]));
 
   // EKIPA-2 była offline i wysyła później; ponawia też to samo (idempotencja).
   const s2 = w.rx.sync({ deviceId: "EKIPA-2", cursor: firstBody.cursor, events: [e3, e4] });
@@ -181,13 +176,13 @@ test("scenariusz PLAN §5 od trybu kryzysowego do usunięcia danych", () => {
   assert.equal((s3.body as { events: unknown[] }).events.length, 2, "tylko zmiany od kursora");
 
   tasks = w.rx.taskList();
-  const conflict = tasks.find((t) => t.taskId === taskE12.taskId)!;
+  const conflict = tasks.find((t) => t.taskId === taskC30.taskId)!;
   assert.equal(conflict.state, "KONFLIKT");
   assert.equal(conflict.outcome, "KARETKA", "wygrywa ważniejsze zgłoszenie");
   assert.equal(conflict.conflict, true);
   assert.equal(conflict.history.length, 2, "oba zgłoszenia zostają w historii");
   assert.equal(tasks.find((t) => t.taskId === taskA5.taskId)!.outcome, "POMOC");
-  assert.equal(tasks[0]!.taskId, taskE12.taskId, "konflikt zostaje na górze listy sztabu");
+  assert.equal(tasks[0]!.taskId, taskC30.taskId, "konflikt zostaje na górze listy sztabu");
 
   // A m. 5 zabrany przez ekipę
   w.osiedle.setModel("25120042", "PUSTE");
@@ -202,12 +197,12 @@ test("scenariusz PLAN §5 od trybu kryzysowego do usunięcia danych", () => {
   assert.notEqual(a5after.status, "AKTYWNOSC", "zużycie sprzed wizyty nie zapala znowu czerwonej kropki");
   assert.equal(a5after.deltaL, 0);
   assert.deepEqual(a5after.visit, { taskId: taskA5.taskId, outcome: "POMOC", closedAt: "2026-12-06T10:20:00Z" });
-  assert.equal(status(w, "E", "12").visit?.outcome, undefined, "zadanie w konflikcie nie jest zamkniętą wizytą");
+  assert.equal(status(w, "C", "30").visit?.outcome, undefined, "zadanie w konflikcie nie jest zamkniętą wizytą");
   const reopened = taskFor(tasks, w, "B", "12").find((t) => t.reason === "AKTYWNOSC_PO_WIZYCIE");
   assert.ok(reopened, "NIKOGO, a potem aktywność → nowe zadanie");
   assert.equal(reopened.parentTaskId, taskB12.taskId);
   assert.equal(reopened.priority, 1);
-  assert.equal(tasks.length, 7);
+  assert.equal(tasks.length, 5);
 
   // ---- restart procesu nie gubi danych ----
   const before = {
@@ -241,7 +236,7 @@ test("scenariusz PLAN §5 od trybu kryzysowego do usunięcia danych", () => {
   assert.ok(!/apartment|meterId|2512\d{4}/.test(reportText), "raport bez numerów lokali i liczników");
   const report = JSON.parse(reportText) as { passes: number; tasks: { total: number; conflicts: number } };
   assert.equal(report.passes, 3);
-  assert.equal(report.tasks.total, 7);
+  assert.equal(report.tasks.total, 5);
   assert.equal(report.tasks.conflicts, 1);
   assert.equal(rx2.taskList().length, 0);
   assert.ok([...rx2.meterStatuses().values()].every((s) => s.status === "BRAK_DANYCH"));

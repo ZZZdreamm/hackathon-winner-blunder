@@ -29,7 +29,6 @@ export function licznik(nad: Partial<MeterStatus> = {}): MeterStatus {
     status: "AKTYWNOSC",
     confidence: "WYSOKA",
     inEvacZone: true,
-    mops: null,
     deltaL: 38,
     deltaH: 2,
     lastActivity: "2026-12-06T09:41:00Z",

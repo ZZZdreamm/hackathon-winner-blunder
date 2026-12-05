@@ -9,7 +9,6 @@ import type {
   BuildingsGeo,
   MeterDef,
   MetersDb,
-  MopsEntry,
   RouteGeo,
   ZoneGeo,
 } from './types';
@@ -33,7 +32,6 @@ export interface Zone {
 export interface OsiedleData {
   dir: string;
   meters: MeterDef[];
-  mops: MopsEntry[];
   buildings: Map<string, Building>;
   zones: Zone[];
   route: Route;
@@ -52,7 +50,6 @@ function readJson<T>(dir: string, file: string): T {
 /** Wczytuje i sprawdza spójność plików z data/ (KONTRAKT §4). */
 export function loadData(dir: string = DEFAULT_DATA_DIR): OsiedleData {
   const metersDb = readJson<MetersDb>(dir, 'meters.json');
-  const mops = readJson<MopsEntry[]>(dir, 'mops.json');
   const osiedle = readJson<BuildingsGeo>(dir, 'osiedle.geojson');
   const strefa = readJson<ZoneGeo>(dir, 'strefa.geojson');
   const trasa = readJson<RouteGeo>(dir, 'trasa.geojson');
@@ -92,7 +89,6 @@ export function loadData(dir: string = DEFAULT_DATA_DIR): OsiedleData {
   return {
     dir,
     meters: metersDb.meters,
-    mops,
     buildings,
     zones,
     route: new Route(trasa),

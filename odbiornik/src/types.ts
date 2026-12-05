@@ -85,8 +85,6 @@ export type MeterStatusName =
 
 export type Confidence = "WYSOKA" | "SREDNIA";
 
-export type MopsCategory = "SAMOTNY_SENIOR" | "NIEPELNOSPRAWNOSC" | "OPIEKA_DOMOWA";
-
 /** KONTRAKT §5.1 (z polami dodatkowymi: staircase, riserId, silentH, flowLph, note, visit) */
 export interface MeterStatus {
   meterId: string;
@@ -98,7 +96,6 @@ export interface MeterStatus {
   status: MeterStatusName;
   confidence: Confidence;
   inEvacZone: boolean;
-  mops: MopsCategory | null;
   deltaL: number | null;
   deltaH: number | null;
   lastActivity: string | null;
@@ -113,8 +110,6 @@ export interface MeterStatus {
 
 export type TaskReason =
   | "STREFA_AKTYWNOSC"
-  | "MOPS_CISZA"
-  | "MOPS_BRAK_DANYCH"
   | "WYCIEK"
   | "AKTYWNOSC_PO_WIZYCIE";
 
@@ -147,7 +142,6 @@ export interface Task extends TaskRecord {
   outcome: Outcome | null;
   conflict: boolean;
   history: StoredEvent[];
-  mops: MopsCategory | null;
   inEvacZone: boolean;
 }
 

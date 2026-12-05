@@ -28,6 +28,26 @@ export function rozpocznijPrzejazd(api: string): Promise<unknown> {
   return post(api, "/pass/start", {});
 }
 
+/** Identyfikator laptopa w wozie jako „urządzenia” zgłaszającego wyniki wizyt (KONTRAKT §6). */
+export const URZADZENIE_WOZU = "WOZ-LAPTOP";
+
+/**
+ * Wynik wizyty wpisany na laptopie w wozie (pracownik wraca do wozu i klika). Ponowne kliknięcie
+ * innego wyniku poprawia poprzedni: dla jednego urządzenia liczy się ostatnie zgłoszenie (po seq).
+ */
+export function zapiszWynik(api: string, taskId: string, outcome: Wynik, deviceTime: string): Promise<OdpowiedzSync> {
+  const zdarzenie: Zdarzenie = {
+    eventId: noweId(),
+    deviceId: URZADZENIE_WOZU,
+    seq: Date.now(),
+    taskId,
+    outcome,
+    note: "",
+    deviceTime,
+  };
+  return post<OdpowiedzSync>(api, "/sync", { deviceId: URZADZENIE_WOZU, cursor: 0, events: [zdarzenie] });
+}
+
 /** Rozstrzygnięcie konfliktu: zdarzenie z deviceId "SZTAB" i resolve: true (KONTRAKT §6.3). */
 export function rozstrzygnij(
   api: string,

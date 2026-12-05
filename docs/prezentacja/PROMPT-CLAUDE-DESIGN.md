@@ -32,7 +32,7 @@ ZASADY
   Wszystko, co prelegent mówi, idzie do notatek prelegenta (podaję je niżej przy każdym slajdzie).
 - Nie wymyślaj liczb, statystyk, cytatów ani logo firm. Używaj tylko faktów z tego opisu.
 - Styl: ciemne tło #0b0f14, tekst #f2f5f8, akcent #4cc2ff. Kolory znaczeniowe, te same co w naszej
-  aplikacji: czerwony #ff5a5f = „ktoś został w strefie ewakuacji”, fioletowy #c77dff = „lista MOPS”,
+  aplikacji: czerwony #ff5a5f = „ktoś został w strefie ewakuacji”,
   bursztynowy #ffb020 = „wyciek”, zielony #2fbf71 = „aktywność / OK”, szary #6f7f99 = „brak danych”.
 - Wysoki kontrast i duże fonty (tytuły ≥ 40 pt, tekst ≥ 24 pt): ma być czytelne z końca sali.
   Proste ikony liniowe, bez zdjęć stockowych. Spójny układ: tytuł zawsze w tym samym miejscu.
@@ -56,15 +56,14 @@ Diagram: 3 kroki poziomo ze strzałkami:
  1. „Licznik nadaje sam”: wodomierz radiowy nadaje stan na własnej baterii (10–12 lat),
     także w blackoucie.
  2. „Wóz przejeżdża”: straż, patrol albo autobus miejski z tanim odbiornikiem radiowym.
- 3. „Przyrost = ktoś jest”: mapa znaków życia i kolejka wizyt; osoby z listy MOPS na górze.
+ 3. „Przyrost = ktoś jest”: mapa znaków życia i kolejka wizyt.
 Pasek na dole slajdu: „Mieszkaniec nic nie musi robić. Od 1.01.2027 zdalny odczyt jest obowiązkowy
 dla wodomierzy ciepłej wody i podzielników ciepła w blokach.”
 Notatki prelegenta: „Wodomierze radiowe co kilkanaście sekund do kilku minut nadają swój stan.
 Mają baterię na ponad 10 lat, więc nadają dalej, gdy nie ma prądu. Wodociągi już dziś odczytują je,
-przejeżdżając samochodem. My robimy to samo w kryzysie, tylko w innym celu. Dwa zastosowania.
-Pierwsze: weryfikacja ewakuacji. Strefa zalewowa, wszyscy mieli wyjść, a w mieszkaniu 5 ktoś
-odkręca wodę, więc wracamy po niego. Drugie: samotny senior z listy MOPS nie zużył wody od 14 godzin,
-więc ekipa jedzie do niego jako pierwsza. Od stycznia 2027 takie urządzenie będzie praktycznie
+przejeżdżając samochodem. My robimy to samo w kryzysie, tylko w innym celu: weryfikacja ewakuacji.
+Strefa zalewowa, wszyscy mieli wyjść, a w mieszkaniu 5 ktoś odkręca wodę, więc wracamy po niego.
+Od stycznia 2027 takie urządzenie będzie praktycznie
 w każdym mieszkaniu w bloku.”
 
 SLAJD 3: SPRZĘT I KONTRAKT (50 s)
@@ -83,9 +82,9 @@ wersję uproszczoną, pasującą do reszty prezentacji.
 Notatki prelegenta: „Niczego nie wymyślamy od zera. Licznik nadaje w normie Wireless M-Bus.
 Jawny jest tylko numer licznika, a stan jest zaszyfrowany i klucze ma wodociąg. Odbiornik to
 RTL-SDR za około 100–250 zł, a dekodowanie robią otwarte programy. Cały zestaw na wóz kosztuje
-mniej niż 700 zł. Dalej system działa jak łańcuch kontraktów: wóz zapisuje odczyty, sztab
-liczy statusy, ekipa dostaje jedno zadanie na ekranie. Wszystko synchronizuje się bez internetu,
-a przy sprzecznych raportach dwóch ekip wygrywa ważniejszy, na przykład karetka.”
+mniej niż 700 zł. Wszystko dzieje się na laptopie w wozie, bez internetu: laptop odbiera ramki,
+odszyfrowuje je, porównuje przejazdy i pokazuje listę mieszkań do sprawdzenia. Pracownik wpisuje
+wynik wizyty na laptopie, a po powrocie do bazy wóz przekazuje sztabowi gotowy raport.”
 
 SLAJD 4: DLACZEGO TO DZIAŁA W KRYZYSIE (40 s)
 Tytuł: „Bez fałszywych alarmów, bez chmury, z prywatnością”
@@ -95,7 +94,7 @@ Trzy kolumny z ikonami:
     nigdy „OK”.
  2. „Odporność”: zero chmury i internetu; odbiornik tylko słucha; ok. 5 W z gniazda w wozie.
  3. „Prywatność”: tryb kryzysowy włącza szef sztabu i wygasa sam; po kryzysie dane są kasowane;
-    lista MOPS bez nazwisk; podstawa: ustawa o ochronie ludności z 2024 r.
+    bez nazwisk, tylko numery liczników; podstawa: ustawa o ochronie ludności z 2024 r.
 Notatki prelegenta: „Najtrudniejsze nie jest odebranie sygnału, tylko niewysłanie ekipy
 na darmo. Cieknąca spłuczka daje równy przepływ, a człowiek zużywa wodę nierówno, więc system to
 rozróżnia. Jeśli w całym bloku nikt nie zużywa wody, to znaczy, że nie ma wody, a nie że wszyscy
@@ -108,15 +107,15 @@ Duże pole wideo 16:9 zajmujące ok. 80% slajdu. Wstaw dołączony plik MP4 (odt
 kliknięciu, bez automatycznego startu). Jeśli pliku nie ma, zostaw wyraźnie oznaczone miejsce
 „WIDEO DEMO” w tym samym rozmiarze.
 Pod wideo jedna linia legendy w kolorach znaczeniowych:
- ● ktoś został w strefie  ● cisza u osoby z listy MOPS  ● wyciek (odsiany)  ● brak danych
+ ● ktoś został w strefie  ● wyciek (odsiany)  ● brak danych
 Notatki prelegenta: „Komputer po lewej to osiedle: 480 symulowanych wodomierzy nadających
 prawdziwe, szyfrowane ramki. Komputer po prawej to wóz ratowniczy, który zna tylko to, co odbierze
-radiem. Pierwszy przejazd o 8:00: budynki zapalają się w miarę przejazdu, a senior z listy MOPS jest
-fioletowy od razu, bo jego licznik pamięta stan o północy. Teraz w zalanym bloku A ktoś odkręca
+radiem. Pierwszy przejazd o 8:00: budynki zapalają się w miarę przejazdu, a każdy przejazd trwa
+na filmie 10 sekund. Teraz w zalanym bloku A ktoś odkręca
 wodę. Drugi przejazd o 10:00: trzy czerwone kropki, czyli ludzie, którzy zostali mimo ewakuacji.
 Wyciek jest żółty, więc nie wysyłamy po niego ekipy. Dwa liczniki są szare: nadają tylko w dni
-robocze, więc system mówi uczciwie, że nie wie. Ekipa dostaje zadanie i jednym kliknięciem
-zgłasza wynik.”
+robocze, więc system mówi uczciwie, że nie wie. Pracownik sprawdza mieszkanie, wraca do wozu
+i jednym kliknięciem wpisuje wynik na laptopie. Raport trafia do sztabu po powrocie.”
 
 SLAJD 6: ZAKOŃCZENIE (20 s)
 Tytuł (duży, na środku): „Liczniki już wiszą w każdym bloku. Wystarczy przejechać.”
@@ -137,12 +136,12 @@ Nagrywamy ekran 1920×1080 bez dźwięku (prelegent mówi na żywo). Przejazdy p
 
 | Czas | Co widać | Napis na filmie |
 |---|---|---|
-| 0:00–0:08 | sztab: mapa osiedla, baner trybu kryzysowego, wóz w bazie | „06:00 nakaz ewakuacji bloków A–C” |
+| 0:00–0:08 | laptop w wozie: mapa osiedla, baner trybu kryzysowego, wóz w bazie | „06:00 nakaz ewakuacji bloków A–C” |
 | 0:08–0:30 | przejazd 1 (przyspieszony): budynki zapalają się w miarę odbioru; E m.12 od razu fioletowy | „Przejazd 1 · 08:00” |
 | 0:30–0:38 | panel osiedla: klik „Odkręć wodę: blok A, m. 5” | „Ktoś w zalanym bloku odkręca wodę” |
 | 0:38–0:62 | przejazd 2: 3 czerwone kropki (A m.5, B m.22, C m.63), żółty wyciek B m.17, szare F m.7 i F m.58 | „Przejazd 2 · 10:00” |
-| 0:62–0:80 | kolejka wizyt: na górze MOPS i strefa; ekipa na telefonie klika „POMOC” | „Ekipa: jedno zadanie, jedno kliknięcie” |
-| 0:80–0:90 | (jeśli jest) dwie ekipy offline, po synchronizacji „KARETKA” i znacznik „sprzeczne raporty” | „Konflikt: wygrywa ważniejsze zgłoszenie” |
+| 0:62–0:80 | lista mieszkań do sprawdzenia: P1 ze strefy; pracownik po powrocie do wozu klika na laptopie „POMOC” | „Wynik wizyty: jedno kliknięcie na laptopie” |
+| 0:80–0:90 | przycisk „Raport dla sztabu”: zapis pliku z wynikami | „Po powrocie: raport dla sztabu” |
 
 Jak nagrać część osiedla: `npm run osiedle`, panel `http://localhost:8080/`, a dalej kroki z [osiedle/README.md](../../osiedle/README.md) („Prowadzenie demo”). Nagrywać np. w OBS. Pokazujemy tylko to, co faktycznie działa: jeśli widoku ekipy albo synchronizacji nie będzie gotowe, wycinamy te wiersze, a slajd 5 i notatki skracamy.
 

@@ -324,7 +324,7 @@ def slide_chain() -> None:
             "Mapa znaków życia",
             [
                 "przyrost = ktoś jest",
-                "cisza u osoby z MOPS",
+                "brak danych ≠ OK",
                 "wyciek ≠ człowiek",
                 "kolejka wizyt",
                 "offline, bez chmury",
