@@ -1,5 +1,22 @@
 # hackathon-winner-blunder
 
+**HeartBeat Waterdown** (Blunder Squad, BHL 2026): wodomierze radiowe jako znak życia w kryzysie.
+Plan: [docs/PLAN-PROJEKTU.md](docs/PLAN-PROJEKTU.md) · kontrakty: [docs/KONTRAKT.md](docs/KONTRAKT.md)
+
+## Część Node: osiedle, eter, kodek wM-Bus (osoba A)
+
+Node.js ≥ 20 · TypeScript · `ws`. Szczegóły: [osiedle/README.md](osiedle/README.md).
+
+```bash
+npm install
+npm run gen:osiedle   # dane w data/
+npm run osiedle       # panel reżysera http://localhost:8080/, eter ws://<IP>:8080/air
+npm run listen        # odbiornik testowy
+npm test              # testy kodeka, symulatora i e2e
+```
+
+## Część Python (szkielet)
+
 Python 3.12 · [uv](https://docs.astral.sh/uv/) · [just](https://just.systems/)
 
 ## Setup

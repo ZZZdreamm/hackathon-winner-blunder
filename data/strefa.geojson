@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.004428,
+              52.220539
+            ],
+            [
+              21.015572,
+              52.220539
+            ],
+            [
+              21.015572,
+              52.222964
+            ],
+            [
+              21.004428,
+              52.222964
+            ],
+            [
+              21.004428,
+              52.220539
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "zoneId": "Z1",
+        "name": "Strefa ewakuacji – zalew",
+        "evacuationOrderedAt": "2026-12-06T06:00:00Z"
+      }
+    }
+  ]
+}

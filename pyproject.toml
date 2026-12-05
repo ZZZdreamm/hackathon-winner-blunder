@@ -39,3 +39,7 @@ files = ["src", "tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+
+[tool.ruff.lint.per-file-ignores]
+# teksty slajdów celowo używają polskiej typografii (×, –, ≈)
+"tools/gen_slajdy_a.py" = ["RUF001"]

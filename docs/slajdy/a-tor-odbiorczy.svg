@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<rect width="1920" height="1080" fill="#0b0f14"/>
+<text x="60" y="60" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="bold" fill="#f2f5f8" text-anchor="start" dominant-baseline="central">Tor odbiorczy: sprzęt z półki i otwarte oprogramowanie</text>
+<text x="60" y="112" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#a9b4c2" text-anchor="start" dominant-baseline="central">Mieszkaniec nic nie robi. Wóz straży, patrol albo autobus miejski tylko przejeżdża.</text>
+<rect x="60" y="200" width="320" height="560" rx="12" fill="#1f3b5c"/>
+<text x="220" y="236" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">W MIESZKANIU</text>
+<text x="220" y="284" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Wodomierz radiowy</text>
+<text x="220" y="360" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Apator JS Smart+</text>
+<text x="220" y="406" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">+ nakładka IN-WMBUS</text>
+<text x="220" y="452" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">(APT-WMBUS-NA-1)</text>
+<text x="220" y="498" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">lub moduł AT-WMBUS-04</text>
+<text x="220" y="544" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">868,95 MHz · do 300 m</text>
+<text x="220" y="590" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">bateria 10–12 lat</text>
+<rect x="90" y="680" width="260" height="56" rx="12" fill="#0b0f14"/>
+<text x="220" y="708" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="bold" fill="#2fbf71" text-anchor="middle" dominant-baseline="central">już zamontowany</text>
+<line x1="384" y1="480" x2="426" y2="480" stroke="#4cc2ff" stroke-width="5"/>
+<polygon points="406,466 406,494 426,480" fill="#4cc2ff"/>
+<rect x="430" y="200" width="320" height="560" rx="12" fill="#1f3b5c"/>
+<text x="590" y="236" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">NA DACHU WOZU</text>
+<text x="590" y="284" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Antena 868 MHz</text>
+<text x="590" y="360" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">magnetyczna / dipol</text>
+<text x="590" y="406" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">ramię λ/4 ≈ 8,6 cm</text>
+<text x="590" y="452" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central"></text>
+<text x="590" y="498" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central"></text>
+<text x="590" y="544" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">odbiór pasywny:</text>
+<text x="590" y="590" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">wóz nic nie nadaje</text>
+<rect x="460" y="680" width="260" height="56" rx="12" fill="#0b0f14"/>
+<text x="590" y="708" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="bold" fill="#2fbf71" text-anchor="middle" dominant-baseline="central">30–80 zł</text>
+<line x1="754" y1="480" x2="796" y2="480" stroke="#4cc2ff" stroke-width="5"/>
+<polygon points="776,466 776,494 796,480" fill="#4cc2ff"/>
+<rect x="800" y="200" width="320" height="560" rx="12" fill="#1f3b5c"/>
+<text x="960" y="236" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">W WOZIE</text>
+<text x="960" y="284" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Odbiornik</text>
+<text x="960" y="360" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">RTL-SDR Blog V4</text>
+<text x="960" y="406" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">(tuner R828D)</text>
+<text x="960" y="452" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central"></text>
+<text x="960" y="498" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">wdrożenie: stick wM-Bus</text>
+<text x="960" y="544" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">IMST iM871A-USB</text>
+<text x="960" y="590" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">lub Amber AMB8465-M</text>
+<rect x="830" y="680" width="260" height="56" rx="12" fill="#0b0f14"/>
+<text x="960" y="708" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="bold" fill="#2fbf71" text-anchor="middle" dominant-baseline="central">100–250 zł</text>
+<line x1="1124" y1="480" x2="1166" y2="480" stroke="#4cc2ff" stroke-width="5"/>
+<polygon points="1146,466 1146,494 1166,480" fill="#4cc2ff"/>
+<rect x="1170" y="200" width="320" height="560" rx="12" fill="#1f3b5c"/>
+<text x="1330" y="236" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">W WOZIE</text>
+<text x="1330" y="284" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Komputer + GPS</text>
+<text x="1330" y="360" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Raspberry Pi 5</text>
+<text x="1330" y="406" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">+ GPS u-blox NEO-M8N</text>
+<text x="1330" y="452" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">rtl_wmbus → wmbusmeters</text>
+<text x="1330" y="498" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">→ HeartBeat Waterdown</text>
+<text x="1330" y="544" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">ok. 5 W z gniazda 12 V</text>
+<text x="1330" y="590" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">dziennik odporny na zanik</text>
+<rect x="1200" y="680" width="260" height="56" rx="12" fill="#0b0f14"/>
+<text x="1330" y="708" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="bold" fill="#2fbf71" text-anchor="middle" dominant-baseline="central">ok. 350 zł</text>
+<line x1="1494" y1="480" x2="1536" y2="480" stroke="#4cc2ff" stroke-width="5"/>
+<polygon points="1516,466 1516,494 1536,480" fill="#4cc2ff"/>
+<rect x="1540" y="200" width="320" height="560" rx="12" fill="#1d4733" stroke="#2fbf71" stroke-width="4"/>
+<text x="1700" y="236" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">W SZTABIE</text>
+<text x="1700" y="284" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Mapa znaków życia</text>
+<text x="1700" y="360" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">przyrost = ktoś jest</text>
+<text x="1700" y="406" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">cisza u osoby z MOPS</text>
+<text x="1700" y="452" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">wyciek ≠ człowiek</text>
+<text x="1700" y="498" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">kolejka wizyt</text>
+<text x="1700" y="544" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">offline, bez chmury</text>
+<text x="1700" y="590" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">dane kasowane po kryzysie</text>
+<rect x="1570" y="680" width="260" height="56" rx="12" fill="#0b0f14"/>
+<text x="1700" y="708" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="bold" fill="#2fbf71" text-anchor="middle" dominant-baseline="central">nasz system</text>
+<rect x="60" y="820" width="1800" height="200" rx="12" fill="#151b23"/>
+<text x="960" y="875" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Zestaw na jeden pojazd: poniżej ok. 700 zł</text>
+<text x="960" y="940" font-family="DejaVu Sans, sans-serif" font-size="26" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">Odpowiednik używany dziś przez wodociągi: Apator APT-VERTI-1 + oprogramowanie Inkasent</text>
+<text x="960" y="985" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#4cc2ff" text-anchor="middle" dominant-baseline="central">Bez sprzętu: symulator nadaje identyczne ramki, więc odbiornik działa bez zmian</text>
+</svg>

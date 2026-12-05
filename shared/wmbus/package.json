@@ -1,0 +1,11 @@
+{
+  "name": "@hb/wmbus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Koder i dekoder ramek Wireless M-Bus (EN 13757-3/-4/-7) dla HeartBeat Waterdown",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

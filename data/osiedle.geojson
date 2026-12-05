@@ -1,0 +1,227 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.005718,
+              52.221374
+            ],
+            [
+              21.006657,
+              52.221374
+            ],
+            [
+              21.006657,
+              52.2215
+            ],
+            [
+              21.005718,
+              52.2215
+            ],
+            [
+              21.005718,
+              52.221374
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "buildingId": "A",
+        "label": "Blok A",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.009531,
+              52.221374
+            ],
+            [
+              21.010469,
+              52.221374
+            ],
+            [
+              21.010469,
+              52.2215
+            ],
+            [
+              21.009531,
+              52.2215
+            ],
+            [
+              21.009531,
+              52.221374
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "buildingId": "B",
+        "label": "Blok B",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.013343,
+              52.221374
+            ],
+            [
+              21.014282,
+              52.221374
+            ],
+            [
+              21.014282,
+              52.2215
+            ],
+            [
+              21.013343,
+              52.2215
+            ],
+            [
+              21.013343,
+              52.221374
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "buildingId": "C",
+        "label": "Blok C",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.005718,
+              52.2185
+            ],
+            [
+              21.006657,
+              52.2185
+            ],
+            [
+              21.006657,
+              52.218626
+            ],
+            [
+              21.005718,
+              52.218626
+            ],
+            [
+              21.005718,
+              52.2185
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "buildingId": "D",
+        "label": "Blok D",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.009531,
+              52.2185
+            ],
+            [
+              21.010469,
+              52.2185
+            ],
+            [
+              21.010469,
+              52.218626
+            ],
+            [
+              21.009531,
+              52.218626
+            ],
+            [
+              21.009531,
+              52.2185
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "buildingId": "E",
+        "label": "Blok E",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.013343,
+              52.2185
+            ],
+            [
+              21.014282,
+              52.2185
+            ],
+            [
+              21.014282,
+              52.218626
+            ],
+            [
+              21.013343,
+              52.218626
+            ],
+            [
+              21.013343,
+              52.2185
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "buildingId": "F",
+        "label": "Blok F",
+        "staircases": 2,
+        "floors": 10,
+        "aptsPerFloor": 4
+      }
+    }
+  ]
+}

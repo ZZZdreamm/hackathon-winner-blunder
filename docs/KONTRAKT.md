@@ -107,28 +107,39 @@ Drugi przypadek (wyciek): ID 25120043, ACC `2A`, stan = północ = 88 210 l, prz
 {"type":"hello","role":"receiver","rxId":"WOZ-01"}
 {"type":"pos","rxId":"WOZ-01","lat":52.22010,"lon":21.01020}
 ```
-`pos` wysyłamy co 1 s czasu rzeczywistego i zawsze po zmianie pozycji.
+`pos` wysyłamy co 1 s czasu rzeczywistego i zawsze po zmianie pozycji. Wiadomość `pos` bez wcześniejszego `hello` też rejestruje odbiornik.
+
+**Most radiowy → eter** (A6, `npm run bridge`): ramki z prawdziwego RTL-SDR trafiają do wszystkich odbiorników, bez modelu zasięgu.
+
+```json
+{"type":"hello","role":"bridge","rxId":"MOST-RADIO"}
+{"type":"inject","hex":"3E440106…","rssi":-80}
+```
+`hex` może zawierać CRC formatu A: eter je sprawdza i usuwa. Na błędną wiadomość eter odpowiada `{"type":"error","message":"…"}`.
 
 ### 2.2. Eter → odbiornik
 
 ```json
 {"type":"clock","simTime":"2026-12-06T08:03:12Z","speed":5}
 {"type":"frame","simTime":"2026-12-06T08:03:12Z","rssi":-87,"mode":"T1","hex":"3E440106..."}
+{"type":"frame","simTime":"2026-12-06T08:03:13Z","rssi":-80,"mode":"T1","hex":"…","source":"radio"}
 ```
 - `clock`: co 1 s i przy każdej zmianie prędkości. **Jedyne źródło czasu w demo:** wszystkie komponenty liczą czas z `simTime`, a nie z zegara systemowego.
-- `frame`: surowa ramka §1 (hex, wielkie litery, bez CRC).
+- `frame`: surowa ramka §1 (hex, wielkie litery, bez CRC). `simTime` to chwila nadania: według niej odbiornik ustala numer przejazdu. Pole `source: "radio"` oznacza ramkę z prawdziwego odbiornika (przez most). Takiej ramki zwykle nie odszyfrujemy kluczem demo, więc trafia do `unknown`.
+- Czas symulacji jest w **UTC** i wyświetlany bez przeliczania stref. Pauza (`speed: 0`) oznacza, że liczniki milkną.
 
 ### 2.3. Model propagacji (implementacja A)
 
-- Każdy licznik nadaje co **2–4 s czasu rzeczywistego** (z losowym przesunięciem). Wartości liczone są z czasu symulacji, a ACC rośnie o 1 przy każdej ramce.
-- Ramka trafia do odbiornika, gdy odległość d ≤ **300 m**. Prawdopodobieństwo odbioru: `0,95 − 0,6·(d/300)²`.
-- `rssi = round(−40 − 25·log10(max(d,1)))` dBm. Przy 300 m daje to ok. −102 dBm.
-- Kolizja: dwie ramki od liczników w zasięgu w odstępie < 10 ms. Obie giną.
+- Każdy licznik nadaje co **2–4 s czasu rzeczywistego** (z losowym przesunięciem; `TX_MIN_MS`/`TX_MAX_MS`). Wartości liczone są z czasu symulacji, a ACC rośnie o 1 przy każdej ramce, także nieodebranej.
+- Ramka trafia do odbiornika, gdy odległość d ≤ **300 m** (`RANGE_M`). Prawdopodobieństwo odbioru sygnału: `0,95 − 0,6·(d/300)²`.
+- **Kolizje (ALOHA):** dodatkowo ramka przeżywa z prawdopodobieństwem `exp(−2 · 0,008 s · Σ 1/txIntervalS)`, gdzie suma obejmuje nadające liczniki w zasięgu odbiornika (dla 160 liczników daje to ok. 0,85). Liczy się to z fizycznych interwałów liczników, a nie z przyspieszonego zegara demo.
+- `rssi = round(−40 − 25·log10(max(d,1)) ± 3)` dBm, czyli od ok. −37 dBm tuż przy liczniku do ok. −105 dBm przy 300 m.
 - Licznik z `txWindow` (§4) poza oknem nie nadaje.
+- **Automatyczna prędkość zegara:** gdy szybki zegar (> ×5) wjeżdża w przejazd, symulator cofa go do startu przejazdu i zwalnia do ×5. Po końcu przejazdu przyspiesza do ×60 (`PASS_SPEED`, `AFTER_PASS_SPEED`).
 
 ### 2.4. Panel reżysera → symulator
 
-Wewnętrzny interfejs osoby A, bez gwarancji stabilności. Minimalnie potrzebne są komendy: zmiana modelu zużycia licznika („odkręć wodę: m. 5”), prędkość zegara, „przewiń do następnego przejazdu” i reset scenariusza.
+`ws://<komputer-A>:8080/panel`. To wewnętrzny interfejs osoby A, a odbiornik nie może z niego korzystać (to byłoby „podglądanie prawdy”). Wiadomości `{"type":"ctl","cmd":…}`: `speed` (`speed`), `jump`, `reset`, `setModel` (`meterIds`, `model` ∈ `OSOBA`/`PUSTE`/`WYCIEK`/`BEZ_WODY`), `water` (`buildingId`, `on`), `action` (`id`). Serwer odpowiada `{"type":"ack","ok":…,"message":…}`. Z terminala to samo robi `npm run ctl -- jump`.
 
 ---
 
@@ -160,7 +171,8 @@ Ingest tworzy ten sam obiekt z eteru i z `wmbusmeters`. Każdy odczyt to jedna l
 |---|---|
 | `midnightL`, `midnightDate`, `meterTime`, `flowLph` | `null`, gdy brak w ramce |
 | `passId` | nadaje odbiornik: numer okrążenia trasy (§4), a nie licznik |
-| `source` | `"eter"` albo `"wmbusmeters"` |
+| `source` | `"eter"` (symulator), `"radio"` (ramka z RTL-SDR przez most) albo `"wmbusmeters"` (JSON) |
+| `acc`, `rssi` | `null`, gdy źródło ich nie podaje (JSON wmbusmeters nie ma licznika dostępu) |
 | duplikaty | ta sama para (`meterId`, `acc`) w tym samym przejeździe zostaje odrzucona przed zapisem |
 | ramka nieodszyfrowana / nieznany ID | zapisujemy `{"kind":"unknown","hex":…,"rssi":…}` do statystyk pokrycia, bez dalszej analizy |
 
@@ -174,6 +186,8 @@ Ingest tworzy ten sam obiekt z eteru i z `wmbusmeters`. Każdy odczyt to jedna l
 | `flow_m3h` × 1000 (jeśli jest) | `flowLph` |
 | `current_status` zawiera `LEAK` / `BURST` / `DRY` | `flags`: `WYCIEK` / `PEKNIECIE` / `SUCHO` |
 | `timestamp` | `rxTime` (w trybie sprzętowym to czas rzeczywisty) |
+
+Wzorcowa implementacja dekodowania i budowy `Reading`: `osiedle/src/receiver.ts` (klasa `TestReceiver`) oraz mapowanie JSON w `osiedle/src/bridge-parse.ts`. Kodek: pakiet `@hb/wmbus` (`decodeTelegram`, `toReadingFields`).
 
 Inne linie w dzienniku: `{"kind":"pass","passId":2,"event":"start"|"end","simTime":…}`, `{"kind":"crisis",…}`, `{"kind":"event",…}` (zdarzenie ekipy z §6).
 
@@ -189,11 +203,11 @@ Wgrywane **przed kryzysem**. Nie zawierają żadnych danych osobowych.
 {
   "version": 1,
   "meters": [{
-    "meterId": "25120042",
+    "meterId": "25120005",
     "medium": "woda_zimna",
     "manufacturer": "APA",
     "deviceType": 7,
-    "aesKey": "0123456789ABCDEF0123456789ABCDEF",
+    "aesKey": "60BA513691C7AE7074E915F9A4DFDD9D",
     "buildingId": "A", "staircase": 1, "floor": 1, "apartment": "5",
     "riserId": "A-1-P1",
     "hasDailyHistory": true,
@@ -202,7 +216,7 @@ Wgrywane **przed kryzysem**. Nie zawierają żadnych danych osobowych.
   }]
 }
 ```
-`medium` ∈ `woda_zimna`, `woda_ciepla`, `podzielnik`. `riserId` to pion, czyli te same mieszkania na kolejnych piętrach jednej klatki. W demo klucze są jawne. Docelowo plik jest szyfrowany, a klucze odblokowuje włączenie trybu kryzysowego.
+`medium` ∈ `woda_zimna`, `woda_ciepla`, `podzielnik`. `riserId` to pion, czyli te same mieszkania na kolejnych piętrach jednej klatki. Numeracja w demo: `2512NNNN` w kolejności budynek → klatka → piętro → mieszkanie (480 liczników, A m.5 = 25120005). Mieszkania numerowane w klatce od parteru: klatka 1 ma m. 1–40, klatka 2 m. 41–80, 4 na piętrze. Klucze demo to pierwsze 16 B SHA-256 z `hb-demo-key-<meterId>`. W demo klucze są jawne. Docelowo plik jest szyfrowany, a klucze odblokowuje włączenie trybu kryzysowego.
 
 ### 4.2. `data/mops.json`
 
@@ -217,7 +231,11 @@ Wgrywane **przed kryzysem**. Nie zawierają żadnych danych osobowych.
 |---|---|---|
 | `osiedle.geojson` | Polygon na każdy budynek | `buildingId`, `label` („Blok A”), `staircases`, `floors`, `aptsPerFloor` |
 | `strefa.geojson` | Polygon | `zoneId`, `name` („Strefa ewakuacji – zalew”), `evacuationOrderedAt` |
-| `trasa.geojson` | LineString (zamknięta pętla) | `name`, `speedKmh` (domyślnie 20), `depot` [lon, lat]: postój między przejazdami, poza zasięgiem |
+| `trasa.geojson` | LineString (zamknięta pętla) | `name`, `speedKmh` (30), `depot` [lon, lat]: postój między przejazdami, poza zasięgiem, `schedule` (godziny startu przejazdów ISO: 08:00, 10:00, 12:00), `repeatEveryMin` (kolejne przejazdy po liście, 120) |
+
+**Przejazd** numer `n` trwa od `schedule[n-1]` przez `długość / prędkość` (2280 m przy 30 km/h to ok. 274 s czasu symulacji). W tym czasie wóz jedzie po pętli ze stałą prędkością, a poza nim stoi w `depot`. Ta sama reguła obowiązuje w symulowanym GPS (B3): klasa `Route` w `osiedle/src/route.ts` (`positionAt(t)`, `passAt(t)`).
+
+Generator (`npm run gen:osiedle`) tworzy te pliki tylko, jeśli ich brakuje (`--force-geo` nadpisuje). `meters.json` zawsze powstaje z budynków w `osiedle.geojson`.
 
 Pozycja licznika to środek budynku. Eter (§2.3) liczy odległość do niego.
 

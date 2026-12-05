@@ -1,0 +1,47 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            21.005015,
+            52.217934
+          ],
+          [
+            21.005015,
+            52.222066
+          ],
+          [
+            21.014985,
+            52.222066
+          ],
+          [
+            21.014985,
+            52.217934
+          ],
+          [
+            21.005015,
+            52.217934
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Pętla patrolu – osiedle",
+        "speedKmh": 30,
+        "depot": [
+          20.996803,
+          52.217934
+        ],
+        "schedule": [
+          "2026-12-06T08:00:00Z",
+          "2026-12-06T10:00:00Z",
+          "2026-12-06T12:00:00Z"
+        ],
+        "repeatEveryMin": 120
+      }
+    }
+  ]
+}

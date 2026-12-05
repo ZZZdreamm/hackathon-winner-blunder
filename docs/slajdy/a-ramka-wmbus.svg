@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<rect width="1920" height="1080" fill="#0b0f14"/>
+<text x="60" y="60" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="bold" fill="#f2f5f8" text-anchor="start" dominant-baseline="central">Co nadaje wodomierz: ramka Wireless M-Bus</text>
+<text x="60" y="112" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#a9b4c2" text-anchor="start" dominant-baseline="central">EN 13757-4 · tryb T1 · 868,95 MHz · jednokierunkowo · wektor testowy z repozytorium</text>
+<text x="60" y="190" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="bold" fill="#4cc2ff" text-anchor="start" dominant-baseline="central">JAWNE: każdy odbiornik widzi, który licznik nadaje</text>
+<rect x="60" y="220" width="90" height="180" rx="12" fill="#1f3b5c"/>
+<text x="105" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">L</text>
+<text x="105" y="312" font-family="DejaVu Sans Mono, monospace" font-size="24" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">3E</text>
+<text x="105" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">długość</text>
+<text x="105" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">62 B</text>
+<rect x="160" y="220" width="90" height="180" rx="12" fill="#1f3b5c"/>
+<text x="205" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">C</text>
+<text x="205" y="312" font-family="DejaVu Sans Mono, monospace" font-size="24" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">44</text>
+<text x="205" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">nadaje</text>
+<text x="205" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">sam</text>
+<rect x="260" y="220" width="170" height="180" rx="12" fill="#1f3b5c"/>
+<text x="345" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Producent</text>
+<text x="345" y="312" font-family="DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">01 06</text>
+<text x="345" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">APA</text>
+<text x="345" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">(Apator)</text>
+<rect x="440" y="220" width="260" height="180" rx="12" fill="#8a6d00"/>
+<text x="570" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Numer licznika</text>
+<text x="570" y="312" font-family="DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">42 00 12 25</text>
+<text x="570" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">25120042</text>
+<text x="570" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">→ adres z bazy</text>
+<rect x="710" y="220" width="110" height="180" rx="12" fill="#1f3b5c"/>
+<text x="765" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Wersja</text>
+<text x="765" y="312" font-family="DejaVu Sans Mono, monospace" font-size="24" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">01</text>
+<text x="765" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">format</text>
+<text x="765" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">ramki</text>
+<rect x="830" y="220" width="110" height="180" rx="12" fill="#1f3b5c"/>
+<text x="885" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Typ</text>
+<text x="885" y="312" font-family="DejaVu Sans Mono, monospace" font-size="24" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">07</text>
+<text x="885" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">07 =</text>
+<text x="885" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">woda</text>
+<rect x="950" y="220" width="90" height="180" rx="12" fill="#1f3b5c"/>
+<text x="995" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">CI</text>
+<text x="995" y="312" font-family="DejaVu Sans Mono, monospace" font-size="24" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">7A</text>
+<text x="995" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">krótki</text>
+<text x="995" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">nagłówek</text>
+<rect x="1050" y="220" width="100" height="180" rx="12" fill="#1f3b5c"/>
+<text x="1100" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">ACC</text>
+<text x="1100" y="312" font-family="DejaVu Sans Mono, monospace" font-size="24" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">1C</text>
+<text x="1100" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">licznik</text>
+<text x="1100" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">ramek</text>
+<rect x="1160" y="220" width="110" height="180" rx="12" fill="#1f3b5c"/>
+<text x="1215" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Status</text>
+<text x="1215" y="312" font-family="DejaVu Sans Mono, monospace" font-size="24" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">00</text>
+<text x="1215" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">bateria</text>
+<text x="1215" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">OK</text>
+<rect x="1280" y="220" width="200" height="180" rx="12" fill="#1f3b5c"/>
+<text x="1380" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Konfiguracja</text>
+<text x="1380" y="312" font-family="DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">30 05</text>
+<text x="1380" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">AES tryb 5</text>
+<text x="1380" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">3 bloki × 16 B</text>
+<rect x="1490" y="220" width="370" height="180" rx="12" fill="#7a1f24"/>
+<text x="1675" y="250" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Dane zaszyfrowane (AES-128)</text>
+<text x="1675" y="312" font-family="DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">51 74 DE E2 … 48 B</text>
+<text x="1675" y="352" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">stan widzi tylko</text>
+<text x="1675" y="376" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">posiadacz klucza</text>
+<line x1="1675" y1="408" x2="1675" y2="520" stroke="#4cc2ff" stroke-width="5"/>
+<polygon points="1661,500 1689,500 1675,520" fill="#4cc2ff"/>
+<text x="1651" y="462" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="bold" fill="#4cc2ff" text-anchor="end" dominant-baseline="central">klucz z bazy wodociągów, tylko w trybie kryzysowym</text>
+<text x="60" y="500" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="bold" fill="#2fbf71" text-anchor="start" dominant-baseline="central">PO ODSZYFROWANIU: rekordy danych (litry)</text>
+<rect x="60" y="530" width="130" height="200" rx="12" fill="#2b3440"/>
+<text x="125" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">Start</text>
+<text x="125" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">2F 2F</text>
+<text x="125" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">2F 2F =</text>
+<text x="125" y="706" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">klucz OK</text>
+<rect x="200" y="530" width="250" height="200" rx="12" fill="#1d4733"/>
+<text x="325" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Czas licznika</text>
+<text x="325" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">04 6D 1E 15 45 3C</text>
+<text x="325" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">05.12.2026</text>
+<text x="325" y="706" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">21:30</text>
+<rect x="460" y="530" width="260" height="200" rx="12" fill="#1d4733" stroke="#2fbf71" stroke-width="4"/>
+<text x="590" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">STAN BIEŻĄCY</text>
+<text x="590" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">04 13 40 E2 01 00</text>
+<text x="590" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">123 456 l</text>
+<rect x="730" y="530" width="200" height="200" rx="12" fill="#1d4733"/>
+<text x="830" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Data dobowa</text>
+<text x="830" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">42 6C 45 3C</text>
+<text x="830" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">05.12.2026</text>
+<rect x="940" y="530" width="280" height="200" rx="12" fill="#1d4733" stroke="#2fbf71" stroke-width="4"/>
+<text x="1080" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">STAN O PÓŁNOCY</text>
+<text x="1080" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">44 13 FF E1 01 00</text>
+<text x="1080" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">123 391 l</text>
+<text x="1080" y="706" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">(1 przejazd wystarcza)</text>
+<rect x="1230" y="530" width="200" height="200" rx="12" fill="#1d4733"/>
+<text x="1330" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Przepływ</text>
+<text x="1330" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">02 3B 00 00</text>
+<text x="1330" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">0 l/h</text>
+<rect x="1440" y="530" width="250" height="200" rx="12" fill="#1d4733"/>
+<text x="1565" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">Alarmy</text>
+<text x="1565" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">02 FD 17 00 00</text>
+<text x="1565" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">wyciek, sucho,</text>
+<text x="1565" y="706" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">magnes…</text>
+<rect x="1700" y="530" width="160" height="200" rx="12" fill="#2b3440"/>
+<text x="1780" y="560" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">Wypełnienie</text>
+<text x="1780" y="632" font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">2F × 15</text>
+<text x="1780" y="682" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">do pełnych</text>
+<text x="1780" y="706" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">bloków AES</text>
+<rect x="60" y="790" width="1800" height="230" rx="12" fill="#151b23"/>
+<text x="240" y="850" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">63 bajty</text>
+<text x="240" y="895" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">cała ramka</text>
+<text x="600" y="850" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">ok. 8 ms</text>
+<text x="600" y="895" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">w eterze</text>
+<text x="960" y="850" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">co 10–120 s</text>
+<text x="960" y="895" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">nadaje sam</text>
+<text x="1320" y="850" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">do ~300 m</text>
+<text x="1320" y="895" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">zasięg</text>
+<text x="1680" y="850" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="bold" fill="#f2f5f8" text-anchor="middle" dominant-baseline="central">10–12 lat</text>
+<text x="1680" y="895" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#a9b4c2" text-anchor="middle" dominant-baseline="central">na baterii</text>
+<text x="960" y="970" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="bold" fill="#2fbf71" text-anchor="middle" dominant-baseline="central">Przyrost STANU między przejazdami = ktoś jest w mieszkaniu. Licznik nadaje też w blackoucie.</text>
+</svg>

@@ -1,0 +1,27 @@
+{
+  "name": "heartbeat-waterdown",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared/wmbus",
+    "osiedle"
+  ],
+  "scripts": {
+    "gen:osiedle": "tsx osiedle/src/gen-osiedle.ts",
+    "osiedle": "tsx osiedle/src/main.ts",
+    "listen": "tsx osiedle/src/listen.ts",
+    "bridge": "tsx osiedle/src/bridge.ts",
+    "ctl": "tsx osiedle/src/ctl.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsx --test shared/wmbus/test/*.test.ts osiedle/test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@types/ws": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

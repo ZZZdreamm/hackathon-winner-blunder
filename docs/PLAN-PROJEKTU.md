@@ -123,7 +123,7 @@ Osiedle: 6 bloków × 2 klatki × 10 pięter × 4 mieszkania = **480 wodomierzy*
 | 08:00 | szef sztabu włącza **tryb kryzysowy** dla obszaru (wygasa automatycznie po 72 h) | baner „TRYB KRYZYSOWY – wygasa za 72:00” |
 | 08:00–08:15 | **przejazd 1** | wóz jedzie po trasie, budynki zmieniają kolor w miarę odbioru. Liczniki z rekordem dobowym mają status od razu. Pozostałe dostają „CZEKA NA 2. PRZEJAZD” |
 | 08:15–10:00 | w panelu reżysera prowadzący klika **„odkręć wodę: blok A, m. 5”** | – |
-| 10:00–10:15 | **przejazd 2** | **czerwone kropki**: 3 mieszkania w strefie z przyrostem („KTOŚ ZOSTAŁ”). **Fioletowy**: senior z listy MOPS w bloku E, cisza od 14 h. **Żółty**: blok B m. 17, stały przepływ 12 l/h, wyciek, nie człowiek (alarm odsiany). **Szary**: 2 liczniki bez odbioru („przejedź bliżej”) |
+| 10:00–10:15 | **przejazd 2** | **czerwone kropki**: 3 mieszkania w strefie z przyrostem („KTOŚ ZOSTAŁ”). **Fioletowy**: senior z listy MOPS w bloku E, cisza od 14 h. **Żółty**: blok B m. 17, stały przepływ 12 l/h, wyciek, nie człowiek (alarm odsiany). **Szary**: 2 liczniki bez odbioru (F m. 7 i F m. 58 nadają tylko w dni robocze, a jest niedziela) |
 | 10:15 | kolejka wizyt: P1 MOPS, P1 blok A m. 5, … | ekipa na telefonie dostaje zadanie i klika „POMOC” |
 | 10:20 | **konflikt:** dwie ekipy offline odwiedzają to samo mieszkanie. Jedna zgłasza „NIKOGO”, druga „KARETKA” | po synchronizacji wygrywa zgłoszenie ważniejsze (KARETKA), oba zostają w historii z oznaczeniem „sprzeczne raporty” |
 | 12:00 | **przejazd 3** | potwierdzenie: blok A m. 5 bez zmian po ewakuacji (zielony ✓ „zabrany”) |
@@ -159,17 +159,20 @@ Kolejność w grupie: najpierw lista MOPS, potem najdłuższy czas od ostatniej 
 
 Każda osoba ma swój kontrakt i może pracować na makietach, nie czekając na pozostałych. Wektor testowy z `tools/wmbus_test_vector.py` jest już gotowy.
 
-### Osoba A: „Radio i osiedle” (komputer A)
+### Osoba A: „Radio i osiedle” (komputer A): **zrobione 5.12 wieczorem**
 
-| # | Zadanie | Gotowe, gdy |
-|---|---|---|
-| A1 | `shared/wmbus`: koder i dekoder ramki (nagłówek, AES-CBC tryb 5, rekordy DIF/VIF) | test jednostkowy daje **dokładnie** hex z KONTRAKT.md §1.6 |
-| A2 | `tools/gen-osiedle`: generator `data/meters.json` (480 liczników, adresy, piony, klucze AES, okna nadawania) i `data/mops.json` | B i C używają tych plików |
-| A3 | modele zużycia: `PUSTE` (Δ=0), `OSOBA` (losowe pobory 3–60 l w ciągu dnia, cisza w nocy), `SENIOR_CISZA`, `WYCIEK` (stałe 12 l/h + flaga), `BUDYNEK_BEZ_WODY` | wykres zużycia w panelu wygląda wiarygodnie |
-| A4 | eter `ws://:8080/air`: zasięg 300 m, RSSI z odległości, straty pakietów, zegar symulacji | odbiornik w zasięgu dostaje ramki, poza zasięgiem nie dostaje |
-| A5 | panel reżysera: przyciski scenariusza („odkręć wodę: m. 5”, „przewiń do przejazdu”, prędkość zegara) | da się poprowadzić całe demo z §5 bez terminala |
-| A6 *(opcja)* | most sprzętowy: `wmbusmeters --logtelegrams` / `rtl_wmbus` → ingest w B | prawdziwa ramka z RTL-SDR pojawia się na mapie |
-| A7 | 2 slajdy: protokół (ramka wM-Bus z kolorowymi polami) i sprzęt | |
+Instrukcja uruchomienia: [osiedle/README.md](../osiedle/README.md). Testy: `npm test` (47 testów, w tym wektory z KONTRAKT §1.6 i test na prawdziwym WebSocket).
+
+| # | Zadanie | Gdzie | Status |
+|---|---|---|---|
+| A1 | kodek ramki wM-Bus: nagłówek, AES-CBC tryb 5, rekordy DIF/VIF, CRC formatu A | `shared/wmbus` (pakiet `@hb/wmbus`) | ✅ hex zgodny bajt w bajt z `tools/wmbus_test_vector.py` |
+| A2 | generator `data/meters.json` (480 liczników, piony, klucze, okna nadawania), `data/mops.json` i startowych GeoJSON | `npm run gen:osiedle` | ✅ |
+| A3 | modele zużycia: `OSOBA` (pobór co godzinę w dzień, 2–30 l), `PUSTE`, `WYCIEK` (12 l/h, flaga po 60 min), `BEZ_WODY` (flaga SUCHO) i role scenariusza | `osiedle/src/models.ts`, `scenario-config.ts` | ✅ |
+| A4 | eter `ws://:8080/air`: zasięg 300 m, RSSI, straty sygnału, kolizje ALOHA, okna nadawania, zegar symulacji | `osiedle/src/air.ts`, `world.ts` | ✅ |
+| A5 | panel reżysera `http://:8080/`: mapa, przekroje bloków z pędzlem, szybkie akcje, prędkość zegara, przewijanie, reset, statystyki odbiorników | `osiedle/panel/`, `npm run ctl` | ✅ |
+| A6 | most sprzętowy: `wmbusmeters` / `rtl_wmbus` → eter (ramki) albo stdout (`Reading` z JSON) | `npm run bridge` | ✅ (bez testu na prawdziwym RTL-SDR) |
+| A7 | 2 slajdy: ramka wM-Bus z kolorowymi polami, tor odbiorczy ze sprzętem | [docs/slajdy/](slajdy/A-protokol-i-sprzet.md) | ✅ |
+| extra | odbiornik testowy: jedzie po trasie, dekoduje, drukuje podsumowanie przejazdu; wzorzec dla B1–B3 | `npm run listen` | ✅ |
 
 ### Osoba B: „Odbiornik i analiza” (komputer B, backend)
 
