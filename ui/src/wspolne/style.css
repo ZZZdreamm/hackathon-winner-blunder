@@ -1,0 +1,134 @@
+/* System wizualny (C6): ciemne tło, kontrast ≥ 7:1, czcionki ≥ 18 px, kolor zawsze z kształtem/tekstem.
+ * Kolory muszą być zgodne z src/wspolne/paleta.ts (sprawdzane testem). */
+:root {
+  --tlo: #0b0f14;
+  --tlo-panelu: #151b23;
+  --tlo-karty: #1d2530;
+  --tekst: #ffffff;
+  --tekst-drugi: #c4c9d1;
+  --czerwony: #ff9999;
+  --zielony: #5ee07a;
+  --zolty: #ffd84d;
+  --fiolet: #d6a6ff;
+  --szary: #c4c9d1;
+  --niebieski: #7cc4ff;
+  --pomarancz: #ffb36b;
+  --obrys: #6b7480;
+  --promien: 10px;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  font-size: 20px;
+  line-height: 1.4;
+  background: var(--tlo);
+  color: var(--tekst);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--tlo);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 1.3rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 4px solid var(--zolty);
+  outline-offset: 2px;
+}
+
+.ikona {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.przycisk {
+  min-height: 48px;
+  padding: 0.4rem 1rem;
+  border-radius: var(--promien);
+  border: 3px solid var(--tekst-drugi);
+  background: var(--tlo-karty);
+  color: var(--tekst);
+  font-weight: 700;
+  cursor: pointer;
+}
+.przycisk:hover:not(:disabled) {
+  background: #2a3442;
+}
+.przycisk:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.przycisk-glowny {
+  border-color: var(--niebieski);
+  background: #0f2a40;
+}
+.przycisk-niebezpieczny {
+  border-color: var(--czerwony);
+  background: #3a1414;
+}
+.przycisk-drugi {
+  border-color: var(--obrys);
+}
+
+.plakietka {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 2px solid var(--tekst-drugi);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.plakietka-szara {
+  border-color: var(--szary);
+  color: var(--szary);
+}
+.plakietka-otwarte {
+  border-color: var(--niebieski);
+  color: var(--niebieski);
+}
+.plakietka-konflikt {
+  border-color: var(--zolty);
+  color: var(--zolty);
+}
+
+.blad {
+  color: var(--czerwony);
+  font-weight: 700;
+  margin: 0.4rem 0 0;
+}
+
+.blad-krytyczny {
+  padding: 2rem;
+  color: var(--czerwony);
+  font-size: 1.2rem;
+}
+
+.pusto {
+  color: var(--tekst-drugi);
+}

@@ -1,0 +1,45 @@
+{
+  "name": "heartbeat-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "HeartBeat Waterdown: widok wozu i sztabu oraz PWA ekipy (osoba C)",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host",
+    "mock": "tsx mock-server/server.ts",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test && vite build"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "leaflet": "^1.9.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^18.19.130",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7",
+    "ws": "^8.23.1"
+  }
+}

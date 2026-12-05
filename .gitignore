@@ -141,5 +141,7 @@ node_modules/
 # Ruff
 .ruff_cache/
 
-# Node
+# Node / frontend
 node_modules/
+*.tsbuildinfo
+ui/test-results/
