@@ -6,6 +6,14 @@
  * Użycie: npx tsx tools/gen-mapa.ts   (z katalogu ui/)
  */
 import { writeFileSync } from "node:fs";
+
+// Mapa demo to teraz prawdziwy fragment Warszawy: python3 tools/gen_mapa_warszawa.py (KONTRAKT §4.3).
+// Ten generator zostaje jako zapas (osiedle syntetyczne) i nadpisuje data/ tylko z flagą --syntetyczna.
+if (!process.argv.includes("--syntetyczna")) {
+  console.error("Użyj: python3 tools/gen_mapa_warszawa.py (mapa Warszawy z OSM).");
+  console.error("Syntetyczne osiedle: npx tsx tools/gen-mapa.ts --syntetyczna (nadpisze data/*.geojson).");
+  process.exit(1);
+}
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -59,7 +67,7 @@ const strefa = {
       properties: {
         zoneId: "Z1",
         name: "Strefa ewakuacji – zalew",
-        evacuationOrderedAt: "2026-12-06T05:00:00Z",
+        evacuationOrderedAt: "2026-12-06T06:00:00Z",
       },
       geometry: {
         type: "Polygon",
@@ -78,8 +86,11 @@ const trasa = {
       type: "Feature",
       properties: {
         name: "Pętla wokół Osiedla Przykładowego",
-        speedKmh: 20,
+        speedKmh: 30,
         depot: pkt(-650, -115),
+        // Wymagane przez osiedle (A) i odbiornik (B): KONTRAKT §4.3.
+        schedule: ["2026-12-06T08:00:00Z", "2026-12-06T10:00:00Z", "2026-12-06T12:00:00Z"],
+        repeatEveryMin: 120,
       },
       geometry: {
         type: "LineString",

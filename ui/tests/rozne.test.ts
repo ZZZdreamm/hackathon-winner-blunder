@@ -22,9 +22,10 @@ describe("adresy odbiornika", () => {
   });
 });
 
-describe("czas (Europe/Warsaw)", () => {
-  it("formatuje godzinę w strefie warszawskiej", () => {
-    expect(godzina("2026-12-06T07:00:00Z")).toBe("08:00");
+describe("czas symulacji (UTC, KONTRAKT §2.2)", () => {
+  it("formatuje godzinę bez przeliczania stref", () => {
+    expect(godzina("2026-12-06T08:00:00Z")).toBe("08:00");
+    expect(godzina("2026-12-06T23:30:00Z")).toBe("23:30");
     expect(godzina(null)).toBe("–");
     expect(godzina("zła data")).toBe("–");
   });

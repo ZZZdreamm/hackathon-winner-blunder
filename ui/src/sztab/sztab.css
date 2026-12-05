@@ -144,6 +144,37 @@
   font-weight: 700;
   box-shadow: none;
 }
+.leaflet-tooltip.podpis-ulicy,
+.leaflet-tooltip.podpis-wody {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.leaflet-tooltip.podpis-ulicy {
+  color: #b9c2cf;
+  text-shadow: 0 0 3px var(--tlo), 0 0 6px var(--tlo);
+}
+.leaflet-tooltip.podpis-wody {
+  color: #9cc8f0;
+  font-style: italic;
+  font-size: 22px;
+  letter-spacing: 0.2em;
+}
+.leaflet-tooltip.podpis-ulicy::before,
+.leaflet-tooltip.podpis-wody::before {
+  display: none;
+}
+.leaflet-control-attribution.leaflet-control {
+  background: rgba(11, 15, 20, 0.85);
+  color: #b9c2cf;
+  font-size: 18px;
+  padding: 2px 8px;
+}
 .leaflet-tooltip.podpis-strefy::before {
   border-top-color: var(--pomarancz);
 }

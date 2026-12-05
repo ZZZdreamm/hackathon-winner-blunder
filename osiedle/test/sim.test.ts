@@ -31,11 +31,17 @@ describe('dane osiedla (A2)', () => {
     assert.equal(data.meters.filter((m) => m.hasDailyHistory).length, 240);
   });
 
-  it('trasa: ok. 2280 m, przejazd przy 30 km/h trwa ok. 274 s, baza poza zasięgiem osiedla', () => {
+  it('trasa: czas przejazdu = długość / prędkość, każdy blok w zasięgu trasy, baza poza zasięgiem', () => {
     const r = data.route;
-    assert.ok(Math.abs(r.lengthM - 2280) < 5, `długość ${r.lengthM}`);
-    assert.ok(Math.abs(r.passDurationMs - 273_600) < 1000, `czas ${r.passDurationMs}`);
-    for (const b of data.buildings.values()) assert.ok(distanceM(r.depot, b.center) > 400);
+    assert.ok(r.lengthM > 500 && r.lengthM < 5000, `długość ${r.lengthM}`);
+    assert.equal(r.passDurationMs, Math.round((r.pathLengthM / (r.speedKmh / 3.6)) * 1000));
+    assert.ok(r.pathLengthM > r.lengthM, 'ścieżka przejazdu obejmuje dojazd z bazy i powrót');
+    assert.ok(r.passDurationMs > 120_000, 'przejazd krótszy niż 2 min psuje harmonogram testów');
+    for (const b of data.buildings.values()) {
+      assert.ok(distanceM(r.depot, b.center) > 350, `baza w promieniu przejazdu odbiornika (350 m) od bloku ${b.buildingId}`);
+      const nearest = Math.min(...r.points.map((p) => distanceM(p, b.center)));
+      assert.ok(nearest < 250, `blok ${b.buildingId} ${Math.round(nearest)} m od trasy`);
+    }
   });
 
   it('harmonogram: 08:00, 10:00, 12:00, potem co 2 h; pozycja w bazie między przejazdami', () => {
@@ -49,7 +55,9 @@ describe('dane osiedla (A2)', () => {
     assert.equal(idle.inPass, false);
     assert.equal(idle.lat, r.depot.lat);
     const start = r.positionAt(T('08:00'));
-    assert.ok(distanceM(start, r.points[0]!) < 1);
+    assert.ok(distanceM(start, r.depot) < 1, 'przejazd zaczyna się w bazie (jak GPS odbiornika)');
+    const half = r.positionAt(T('08:00') + r.passDurationMs / 2);
+    assert.ok(Math.min(...r.points.map((p) => distanceM(p, half))) < 5, 'w połowie przejazdu wóz jest na pętli');
   });
 });
 
@@ -215,9 +223,27 @@ describe('świat: zegar, przejazdy, akcje (A4/A5)', () => {
     world.tick();
     assert.equal(world.clock.now(), T('08:00'));
     assert.equal(world.clock.speed, 5);
-    advance(60_000); // +300 s → 08:05, przejazd kończy się ok. 08:04:34
+    advance(30_000); // w trakcie przejazdu zegar zostaje na ×5
+    world.tick();
+    assert.equal(world.clock.speed, 5);
+    advance(Math.ceil(data.route.passDurationMs / 5)); // dojazd + pętla + powrót do bazy
     world.tick();
     assert.equal(world.clock.speed, 60);
+  });
+
+  it('w trakcie przejazdu zegar nie przyspieszy powyżej ×5 (kliknięcie ani inna zmiana)', () => {
+    const { world, advance } = fakeWorld();
+    world.jumpToNextPass();
+    advance(10_000); // 07:59:40 + 50 s → przejazd trwa
+    world.tick();
+    assert.ok(world.passInfo().current, 'przejazd powinien trwać');
+    assert.equal(world.setSpeed(60), 5);
+    assert.equal(world.clock.speed, 5);
+    assert.equal(world.setSpeed(0), 0, 'pauza w trakcie przejazdu jest dozwolona');
+    world.clock.setSpeed(600); // zmiana z pominięciem setSpeed
+    advance(10);
+    world.tick();
+    assert.equal(world.clock.speed, 5);
   });
 
   it('„następny przejazd” ustawia 20 s przed startem i ×5', () => {

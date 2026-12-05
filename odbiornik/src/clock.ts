@@ -24,7 +24,8 @@ export class SimClock {
     }
     this.baseSim = t;
     this.baseReal = this.realNow();
-    if (speed !== undefined && Number.isFinite(speed) && speed > 0) this.speedValue = speed;
+    // speed 0 = pauza na osiedlu (A): zegar stoi, a nie ekstrapoluje ze starą prędkością.
+    if (speed !== undefined && Number.isFinite(speed) && speed >= 0) this.speedValue = speed;
   }
 
   get speed(): number {

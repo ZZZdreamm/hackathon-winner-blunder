@@ -129,6 +129,6 @@ describe("makieta odbiornika end-to-end", () => {
     await czekaj(() => !stan.kryzys.active && Object.keys(stan.liczniki).length === 0, "usunięcie danych");
     expect(stan.zadania).toEqual([]);
     expect(stan.pojazd).toMatchObject({ passId: 0, inPass: false });
-    expect(stan.simTime).toBe("2026-12-06T06:55:00.000Z"); // kolejne demo znów od początku
+    expect(stan.simTime).toBe("2026-12-06T07:55:00.000Z"); // kolejne demo znów od początku
   });
 });

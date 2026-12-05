@@ -69,8 +69,11 @@ test("ws /ui: snapshot po połączeniu, potem zdarzenia", async () => {
 
   rx.onPosition({ lat: 52.2201, lon: 21.0102 });
   await waitFor(() => msgs.some((m) => m["type"] === "pass"));
+  // Północ 7.12 jest już po nakazie ewakuacji strefy (6.12 06:00), więc przyrost od niej dowodzi obecności.
+  // Stan o północy sprzed nakazu nie wystarcza (zużycie mogło być przed wyjściem) — patrz analysis.test.ts.
+  clock.set("2026-12-07T08:00:00Z");
   const frame = encodeFrame(
-    { meterId: "25120042", acc: 1, totalL: 1000, midnightL: 990, midnightDate: new Date("2026-12-06T00:00:00Z"), flowLph: 0, meterTime: new Date(clock.ms) },
+    { meterId: "25120042", acc: 1, totalL: 1000, midnightL: 990, midnightDate: new Date("2026-12-07T00:00:00Z"), flowLph: 0, meterTime: new Date(clock.ms) },
     DEMO_KEY,
   ).toString("hex");
   assert.equal(rx.ingestFrame(frame, -70, clock.nowIso()), "ok");

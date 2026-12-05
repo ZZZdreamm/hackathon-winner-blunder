@@ -1,13 +1,16 @@
-/** Formatowanie czasu. Wszystkie godziny pokazujemy w strefie Europe/Warsaw. */
+/**
+ * Formatowanie czasu. Czas symulacji jest w UTC i wyświetlany bez przeliczania stref
+ * (KONTRAKT §2.2), tak samo jak w panelu osiedla (A) — oba ekrany demo pokazują te same godziny.
+ */
 
 const fmtGodzina = new Intl.DateTimeFormat("pl-PL", {
-  timeZone: "Europe/Warsaw",
+  timeZone: "UTC",
   hour: "2-digit",
   minute: "2-digit",
 });
 
 const fmtGodzinaSek = new Intl.DateTimeFormat("pl-PL", {
-  timeZone: "Europe/Warsaw",
+  timeZone: "UTC",
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
@@ -22,6 +25,14 @@ function data(iso: string | null | undefined): Date | null {
 export function godzina(iso: string | null | undefined): string {
   const d = data(iso);
   return d ? fmtGodzina.format(d) : "–";
+}
+
+const fmtGodzinaLokalna = new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", minute: "2-digit" });
+
+/** Godzina z zegara urządzenia (czas rzeczywisty, strefa telefonu) — np. ostatnia synchronizacja. */
+export function godzinaLokalna(iso: string | null | undefined): string {
+  const d = data(iso);
+  return d ? fmtGodzinaLokalna.format(d) : "–";
 }
 
 export function godzinaZSekundami(iso: string | null | undefined): string {

@@ -1,5 +1,6 @@
 /**
  * Mapa offline (C2): Leaflet bez kafelków — tylko lokalne warstwy GeoJSON z data/.
+ * Pod spodem podkład z OpenStreetMap (Saska Kępa: ulice, budynki, Wisła), też wkompilowany w paczkę.
  * Budynki kolorowane wg najważniejszego statusu, etykiety z liczbą liczników w każdym statusie,
  * pozycja wozu z okręgiem zasięgu 300 m.
  */
@@ -10,6 +11,7 @@ import type { Pojazd } from "../wspolne/kontrakt";
 import type { PodsumowanieBudynku } from "../wspolne/statusy";
 import { ID_KRESKOWANIA, svgKsztaltu } from "../wspolne/ksztalty";
 import { KOLOR } from "../wspolne/paleta";
+import { ograniczPodpisy, podpisyUlic, wczytajPodklad, wybierzPodpisy, type ObiektPodkladu, type Podklad } from "../wspolne/podklad";
 
 export const ZASIEG_M = 300;
 
@@ -30,6 +32,54 @@ interface Warstwy {
 }
 
 const ll = ([lon, lat]: [number, number]): L.LatLngTuple => [lat, lon];
+
+let podkladPamiec: Podklad | null = null;
+function podklad(): Podklad {
+  podkladPamiec ??= wczytajPodklad();
+  return podkladPamiec;
+}
+
+function stylPodkladu(o: ObiektPodkladu): L.PathOptions {
+  switch (o.rodzaj) {
+    case "water":
+      return { stroke: false, fillColor: "#173a5e", fillOpacity: 1 };
+    case "park":
+      return { stroke: false, fillColor: "#16261c", fillOpacity: 1 };
+    case "building":
+      return { color: "#2f3946", weight: 1, fillColor: "#1d242d", fillOpacity: 1 };
+    case "road": {
+      const k = o.klasa ?? "";
+      const szer = k.startsWith("primary") ? 7 : k.startsWith("secondary") ? 6 : k.startsWith("tertiary") ? 5 : k === "service" ? 1.5 : 3;
+      return { color: k === "service" ? "#2a323d" : "#3d4756", weight: szer, lineCap: "round", lineJoin: "round" };
+    }
+  }
+}
+
+function dodajPodklad(m: L.Map, granice: L.LatLngBounds, bloki: [number, number][]): void {
+  const p = podklad();
+  m.createPane("podklad");
+  m.getPane("podklad")!.style.zIndex = "250"; // pod strefą, trasą i blokami (overlayPane = 400)
+  const renderer = L.canvas({ pane: "podklad", padding: 0.5 });
+  const kolejnosc: ObiektPodkladu["rodzaj"][] = ["water", "park", "building", "road"];
+  for (const rodzaj of kolejnosc) {
+    for (const o of p.obiekty) {
+      if (o.rodzaj !== rodzaj) continue;
+      const opcje = { ...stylPodkladu(o), renderer, interactive: false, pane: "podklad" };
+      if (rodzaj === "road") L.polyline(o.wspolrzedne[0]!.map(ll), opcje).addTo(m);
+      else L.polygon(o.wspolrzedne.map((r) => r.map(ll)), opcje).addTo(m);
+      if (rodzaj === "water" && o.nazwa) {
+        const srodek = L.latLngBounds(o.wspolrzedne[0]!.map(ll)).getCenter();
+        L.tooltip({ permanent: true, direction: "center", className: "podpis-wody" }).setLatLng(srodek).setContent(o.nazwa).addTo(m);
+      }
+    }
+  }
+  const zasiegPodpisow = granice.pad(-0.03); // podpisy w całości w kadrze, bez ucinania przy krawędzi
+  const wWidoku = ograniczPodpisy(podpisyUlic(p), (pt) => zasiegPodpisow.contains(ll(pt)));
+  for (const { nazwa, punkt } of wybierzPodpisy(wWidoku, bloki)) {
+    L.tooltip({ permanent: true, direction: "center", className: "podpis-ulicy" }).setLatLng(ll(punkt)).setContent(nazwa).addTo(m);
+  }
+  L.control.attribution({ prefix: false, position: "bottomright" }).addAttribution(p.atrybucja).addTo(m);
+}
 
 function htmlEtykiety(label: string, p: PodsumowanieBudynku | undefined, wybrany: boolean): string {
   const litera = label.replace(/^Blok\s+/i, "");
@@ -84,6 +134,9 @@ export function MapaOsiedla({ mapa, podsumowania, pojazd, wybranyBudynek, naWybi
       zoomControl: true,
       preferCanvas: false,
     });
+
+    const granice = L.latLngBounds([...mapa.trasa.linia.map(ll), ll(mapa.trasa.depot)]);
+    dodajPodklad(m, granice, mapa.budynki.map((b) => b.srodek));
 
     for (const s of mapa.strefy) {
       L.polygon(s.obrys.map(ll), {
@@ -147,7 +200,6 @@ export function MapaOsiedla({ mapa, podsumowania, pojazd, wybranyBudynek, naWybi
       icon: L.divIcon({ className: "", html: `<div class="znacznik-woz" title="Wóz">WÓZ</div>`, iconSize: [64, 32], iconAnchor: [32, 16] }),
     }).addTo(m);
 
-    const granice = L.latLngBounds([...mapa.trasa.linia.map(ll), ll(mapa.trasa.depot)]);
     m.fitBounds(granice, { padding: [40, 40] });
 
     warstwy.current = { mapa: m, budynki, etykiety, woz, zasieg };

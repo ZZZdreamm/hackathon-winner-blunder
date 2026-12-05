@@ -112,8 +112,14 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       switch (msg.cmd) {
         case 'speed':
           if (typeof msg.speed !== 'number') throw new Error('speed musi być liczbą');
-          world.setSpeed(msg.speed);
-          ack(true, msg.speed === 0 ? 'Pauza' : `Prędkość ×${msg.speed}`);
+          {
+            const set = world.setSpeed(msg.speed);
+            if (set !== msg.speed) {
+              ack(true, `W trakcie przejazdu zegar najwyżej ×${set}: inaczej liczniki nie zdążą nadać`);
+            } else {
+              ack(true, set === 0 ? 'Pauza' : `Prędkość ×${set}`);
+            }
+          }
           break;
         case 'jump':
           ack(true, `Przewinięto do przejazdu ${world.jumpToNextPass()}`);
@@ -158,6 +164,17 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       if (req.method !== 'GET') return sendJson(res, 405, { error: 'tylko GET' });
       if (url.pathname === '/api/state') return sendJson(res, 200, stateMessage());
       if (url.pathname === '/api/init') return sendJson(res, 200, initMessage());
+      if (url.pathname === '/data/warszawa-osm.geojson') {
+        // Podkład mapy z OpenStreetMap (opcjonalny): ulice, budynki, Wisła.
+        try {
+          const body = await readFile(join(data.dir, 'warszawa-osm.geojson'));
+          res.writeHead(200, { 'content-type': 'application/geo+json; charset=utf-8', 'cache-control': 'max-age=3600' });
+          res.end(body);
+        } catch {
+          sendJson(res, 404, { error: 'brak data/warszawa-osm.geojson' });
+        }
+        return;
+      }
       const st = STATIC[url.pathname];
       if (!st) return sendJson(res, 404, { error: 'nie ma takiej ścieżki' });
       try {

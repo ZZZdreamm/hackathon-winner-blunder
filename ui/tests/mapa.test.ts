@@ -30,7 +30,7 @@ describe("pliki mapy z data/ (C1, KONTRAKT §4.3)", () => {
 
   it("trasa jest zamkniętą pętlą, a każdy blok jest w zasięgu 300 m z trasy", () => {
     expect(domkniety(mapa.trasa.linia)).toBe(true);
-    expect(mapa.trasa.speedKmh).toBe(20);
+    expect(mapa.trasa.speedKmh).toBe(30);
     expect(dlugoscM(mapa.trasa.linia)).toBeGreaterThan(500);
     for (const b of mapa.budynki) expect(odlegloscOdLiniiM(b.srodek, mapa.trasa.linia)).toBeLessThan(ZASIEG_M);
   });
@@ -39,11 +39,20 @@ describe("pliki mapy z data/ (C1, KONTRAKT §4.3)", () => {
     for (const b of mapa.budynki) expect(odlegloscM(mapa.trasa.depot, b.srodek)).toBeGreaterThan(ZASIEG_M);
   });
 
-  it("obrysy bloków mają realny rozmiar (ok. 60 × 14 m)", () => {
+  it("obrysy bloków to prawdziwe budynki z OSM o realnym rozmiarze (30–120 m)", () => {
     for (const b of mapa.budynki) {
-      const [p0, p1, p2] = b.obrys;
-      expect(odlegloscM(p0!, p1!)).toBeCloseTo(60, 0);
-      expect(odlegloscM(p1!, p2!)).toBeCloseTo(14, 0);
+      let najdluzszy = 0;
+      for (const p of b.obrys) for (const q of b.obrys) najdluzszy = Math.max(najdluzszy, odlegloscM(p, q));
+      expect(najdluzszy).toBeGreaterThan(30);
+      expect(najdluzszy).toBeLessThan(120);
+    }
+  });
+
+  it("bloki stoją co najmniej 80 m od siebie (etykiety na mapie się nie nakładają)", () => {
+    for (const a of mapa.budynki) {
+      for (const b of mapa.budynki) {
+        if (a.buildingId < b.buildingId) expect(odlegloscM(a.srodek, b.srodek)).toBeGreaterThan(80);
+      }
     }
   });
 });

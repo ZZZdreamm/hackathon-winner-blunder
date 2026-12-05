@@ -70,6 +70,11 @@ h2 { font-size: 1rem; color: var(--muted); margin: 18px 0 8px; font-weight: 600;
 .map-wrap { margin: 0; background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 8px; }
 .map-wrap figcaption { color: var(--muted); font-size: 0.85rem; padding: 4px 6px 0; }
 #map { width: 100%; height: auto; display: block; }
+#map .osm-water { fill: #173a5e; }
+#map .osm-park { fill: #16261c; }
+#map .osm-building { fill: #1d242d; stroke: #2f3946; stroke-width: 1; }
+#map .osm-road { fill: none; stroke: #3d4756; stroke-linecap: round; stroke-linejoin: round; }
+#map .osm-road.minor { stroke: #2a323d; }
 #map .zone { fill: rgba(43, 108, 176, 0.25); stroke: var(--zone); stroke-width: 3; stroke-dasharray: 10 6; }
 #map .bld { fill: #4a5563; stroke: #cfd8e3; stroke-width: 2; }
 #map .bld.zone-in { fill: #3b5a80; }

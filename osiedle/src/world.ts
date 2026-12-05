@@ -123,6 +123,10 @@ export class World {
     }
     const wasInPass = route.passAt(prev) !== null;
     const inPass = route.passAt(t) !== null;
+    if (inPass && this.clock.speed > this.opts.passSpeed) {
+      // Zegar przyspieszony w trakcie przejazdu (np. kliknięciem): wracamy do prędkości przejazdu.
+      this.clock.setSpeed(this.opts.passSpeed);
+    }
     if (wasInPass && !inPass && t > prev && this.clock.speed === this.opts.passSpeed) {
       this.clock.setSpeed(this.opts.afterPassSpeed);
     }
@@ -150,9 +154,17 @@ export class World {
     return next.passId;
   }
 
-  setSpeed(speed: number): void {
-    this.clock.setSpeed(speed);
+  /**
+   * Zmiana prędkości zegara. W trakcie przejazdu najwyżej passSpeed: przy szybszym zegarze wóz mija
+   * blok, zanim licznik zdąży nadać ramkę (nadają co 2–4 s czasu rzeczywistego), i przejazd gubi
+   * liczniki. Zwraca prędkość faktycznie ustawioną.
+   */
+  setSpeed(speed: number): number {
+    const inPass = this.data.route.passAt(this.clock.now()) !== null;
+    const effective = inPass && speed > this.opts.passSpeed ? this.opts.passSpeed : speed;
+    this.clock.setSpeed(effective);
     this.lastTickSim = this.clock.now();
+    return effective;
   }
 
   reset(): void {

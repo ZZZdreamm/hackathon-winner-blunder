@@ -230,6 +230,9 @@ function buildMap() {
   const map = $('#map');
   map.setAttribute('viewBox', `0 0 1000 ${H}`);
   map.replaceChildren();
+  const base = svgEl('g', { id: 'base' });
+  map.append(base);
+  loadBasemap(base, pt);
 
   for (const f of geo.strefa.features) {
     map.append(svgEl('polygon', { class: 'zone', points: f.geometry.coordinates[0].map(pt).join(' ') }));
@@ -248,6 +251,34 @@ function buildMap() {
     }
   }
   map.append(svgEl('g', { id: 'dyn' }));
+}
+
+/** Podkład z OpenStreetMap (data/warszawa-osm.geojson); bez niego mapa działa jak dotąd. */
+let basemapCache = null;
+async function loadBasemap(group, pt) {
+  try {
+    basemapCache ??= await (await fetch('/data/warszawa-osm.geojson')).json();
+  } catch {
+    return;
+  }
+  const order = ['water', 'park', 'building', 'road'];
+  for (const kind of order) {
+    for (const f of basemapCache.features) {
+      if (f.properties.kind !== kind) continue;
+      const g = f.geometry;
+      if (kind === 'road') {
+        const cls = f.properties.class || '';
+        const w = cls.startsWith('primary') ? 7 : cls.startsWith('secondary') ? 6 : cls.startsWith('tertiary') ? 5 : cls === 'service' ? 1.5 : 3;
+        group.append(svgEl('polyline', { class: `osm-road${cls === 'service' ? ' minor' : ''}`, 'stroke-width': w, points: g.coordinates.map(pt).join(' ') }));
+      } else {
+        const d = g.coordinates.map((ring) => `M${ring.map(pt).join('L')}Z`).join('');
+        group.append(svgEl('path', { class: `osm-${kind}`, d }));
+      }
+    }
+  }
+  if (basemapCache.attribution) {
+    $('#osm-attribution').textContent = basemapCache.attribution;
+  }
 }
 
 function renderMap(state) {

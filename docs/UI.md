@@ -6,7 +6,7 @@ Kod: [`ui/`](../ui) · Dane mapy: [`data/`](../data) · Kontrakt: [KONTRAKT.md](
 
 | Zadanie | Gdzie | Stan |
 |---|---|---|
-| C1 dane mapy | `data/osiedle.geojson`, `data/strefa.geojson`, `data/trasa.geojson` (generator: `ui/tools/gen-mapa.ts`) | ✅ 6 bloków A–F (2 klatki × 10 pięter × 4 lokale = 480), A–C w strefie, pętla ok. 1,5 km, baza ok. 540 m od osiedla (poza zasięgiem 300 m) |
+| C1 dane mapy | `data/osiedle.geojson`, `data/strefa.geojson`, `data/trasa.geojson`, podkład `data/warszawa-osm.geojson` (generator: `python3 tools/gen_mapa_warszawa.py` lub `just ui-gen-mapa`) | ✅ **prawdziwy fragment Warszawy (Saska Kępa) z OpenStreetMap**: 6 prawdziwych bloków A–F (al. Stanów Zjednoczonych 16 i 20, Lotaryńska 48, Saska 10 i 6, Afrykańska 7; model 2 klatki × 10 pięter × 4 lokale = 480), A–C w strefie zalewu od Wisły, pętla 2,05 km po prawdziwych ulicach, baza ok. 400 m od osiedla. Podkład (ulice z podpisami, budynki, Wisła) jest wkompilowany w paczkę, a atrybucja OSM jest na mapie. Stary generator `ui/tools/gen-mapa.ts` tworzy osiedle syntetyczne tylko z flagą `--syntetyczna`. |
 | C2 widok wozu i sztabu | `ui/src/sztab/` → `http://<komputer-B>:5173/` | ✅ mapa offline (Leaflet bez kafelków), wóz z okręgiem zasięgu, budynki: kolor + kształt + liczby, legenda, zegar symulacji, numer i etap przejazdu (dojazd do trasy / w trakcie / zakończony) |
 | C3 przekrój bloku | `ui/src/sztab/Przekroj.tsx` | ✅ klik w blok → siatka piętro × lokal (klatki obok siebie), klik w lokal → szczegóły (Δ, ostatnia aktywność, MOPS…) |
 | C4 lista wizyt + baner | `ListaWizyt.tsx`, `Baner.tsx` | ✅ P1/P2/P3, konflikty na górze z przyciskami rozstrzygnięcia (zdarzenie `SZTAB` + `resolve`), baner z odliczaniem w czasie symulacji, włączanie/kończenie kryzysu z PIN-em |
@@ -60,7 +60,7 @@ Zmienne makiety: `PORT` (3000), `PIN` (1234), `SPEED` (5, przyspieszenie zegara)
 
 1. **Numeracja lokali.** `MeterStatus` nie ma pola klatki, więc przekrój wylicza położenie z numeru lokalu: numeracja ciągła przez klatki, piętra od 0 (parter), `numer = (klatka−1)·piętra·lokale + piętro·lokale + pozycja`. Zgadza się z przykładem z KONTRAKT §4.1 (A, kl. 1, piętro 1, m. 5). **Osoba A (generator `meters.json`) musi numerować tak samo.** Lokale spoza układu przekrój wypisuje pod siatką.
 2. **`tasks` przez ws** traktujemy jako **pełną listę** zadań (zastępuje poprzednią).
-3. **Czas:** odliczanie, „ile temu” i wygaśnięcie kryzysu liczymy z `simTime` (KONTRAKT §2.2). Godziny wyświetlamy w strefie Europe/Warsaw (`2026-12-06T07:00:00Z` → 08:00).
+3. **Czas:** odliczanie, „ile temu” i wygaśnięcie kryzysu liczymy z `simTime` (KONTRAKT §2.2). Czas symulacji wyświetlamy **w UTC, bez przeliczania** (`2026-12-06T08:00:00Z` → 08:00), tak jak panel osiedla (A) i harmonogram odbiornika (B), więc oba ekrany demo pokazują te same godziny. Czasem lokalnym urządzenia jest tylko „ostatnia synchronizacja” w aplikacji ekipy.
 4. Rozstrzygnięcie konfliktu ze sztabu idzie przez `POST /api/sync` z `deviceId: "SZTAB"`, `resolve: true` (KONTRAKT §6.3 pkt 3).
 5. **Reguły §6.3 w kodzie:** `ui/mock-server/logika/rozstrzyganie.ts` (czysta funkcja z testami). Osoba B może ją przenieść do odbiornika. Remis po `deviceTime` rozstrzyga `deviceId` w kolejności alfabetycznej (wygrywa wcześniejszy).
 

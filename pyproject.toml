@@ -53,3 +53,5 @@ addopts = "-ra --strict-markers"
 [tool.ruff.lint.per-file-ignores]
 # teksty slajdów celowo używają polskiej typografii (×, –, ≈)
 "tools/gen_slajdy_a.py" = ["RUF001"]
+# nazwy z kontraktu i z OSM zawierają polską typografię ("Strefa ewakuacji – zalew")
+"tools/gen_mapa_warszawa.py" = ["RUF001", "RUF002", "RUF003"]

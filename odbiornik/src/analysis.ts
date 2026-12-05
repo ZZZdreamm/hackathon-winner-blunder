@@ -63,6 +63,12 @@ export function evaluateMeter(
   isMops: boolean,
   /** Czas wizyty, po której osoba opuściła lokal (POMOC/KARETKA): oceniamy tylko późniejsze odczyty. */
   visitAtMs: number | null = null,
+  /**
+   * Nakaz ewakuacji strefy (ms): odczyty i stan o północy sprzed niego są pomijane, bo zużycie przed
+   * ewakuacją nie świadczy o tym, że ktoś został (inaczej każdy licznik z historią dobową w strefie
+   * dawałby po 1. przejeździe fałszywe „KTOŚ ZOSTAŁ”).
+   */
+  evacuatedAtMs: number | null = null,
 ): MeterEval {
   const last = allReadings.at(-1);
   const passes = [...new Set(allReadings.map((r) => r.passId))].sort((a, b) => a - b);
@@ -91,10 +97,27 @@ export function evaluateMeter(
 
   const afterVisit = visitAtMs === null ? [] : allReadings.filter((r) => ms(r.rxTime) > visitAtMs);
   const sinceVisit = afterVisit.length > 0;
-  const readings = sinceVisit ? afterVisit : allReadings;
-  const waiting = sinceVisit ? "po wizycie: czeka na kolejne odczyty" : "czeka na 2. przejazd";
+  const evacCut = sinceVisit ? null : evacuatedAtMs;
+  const readings = sinceVisit
+    ? afterVisit
+    : evacCut === null
+      ? allReadings
+      : allReadings.filter((r) => ms(r.rxTime) >= evacCut);
+  const waiting = sinceVisit
+    ? "po wizycie: czeka na kolejne odczyty"
+    : evacCut !== null
+      ? "strefa ewakuacji: czeka na 2. przejazd po nakazie ewakuacji"
+      : "czeka na 2. przejazd";
+  if (readings.length === 0) return { ...base, status: "CZEKA", confidence: "SREDNIA", note: waiting };
+  /**
+   * Stan o północy sprzed nakazu ewakuacji nie dowodzi obecności (przyrost mógł być przed wyjściem),
+   * ale brak przyrostu od takiej północy dowodzi ciszy także od ewakuacji (licznik nie maleje).
+   */
+  const midnightUsable = (date: string, total: number, midnightL: number): boolean =>
+    !sinceVisit &&
+    (evacCut === null || ms(`${date}T00:00:00Z`) >= evacCut || total - midnightL < cfg.activityMinL);
 
-  const cur = last;
+  const cur = readings.at(-1)!;
   const curT = ms(cur.rxTime);
   const prev = readings.filter((r) => r.passId < cur.passId).at(-1) ?? null;
 
@@ -103,13 +126,32 @@ export function evaluateMeter(
   if (prev) {
     baseT = ms(prev.rxTime);
     baseTotal = prev.totalL;
-  } else if (!sinceVisit && cur.midnightL !== null && cur.midnightDate !== null) {
+  } else if (
+    cur.midnightL !== null &&
+    cur.midnightDate !== null &&
+    midnightUsable(cur.midnightDate, cur.totalL, cur.midnightL)
+  ) {
     baseT = ms(`${cur.midnightDate}T00:00:00Z`);
     baseTotal = cur.midnightL;
   } else if (sinceVisit && readings.length >= 2) {
     baseT = ms(readings[0]!.rxTime);
     baseTotal = readings[0]!.totalL;
   } else {
+    // Bez punktu odniesienia nie ocenimy przyrostu, ale flaga wycieku z licznika wystarcza,
+    // żeby nie liczyć tego lokalu jako „ktoś jest” (np. strefa ewakuacji po 1. przejeździe).
+    const nowFlows = readings
+      .filter((r) => r.passId === cur.passId)
+      .map((r) => r.flowLph)
+      .filter((f): f is number => f !== null);
+    if (readings.some((r) => r.passId === cur.passId && r.flags.includes("WYCIEK"))) {
+      const flow = nowFlows.length ? round1(median(nowFlows)) : null;
+      return {
+        ...base,
+        status: "WYCIEK",
+        confidence: "WYSOKA",
+        note: `flaga wycieku z licznika${flow !== null ? ` (przepływ ${flow} l/h)` : ""}: wyciek, nie człowiek`,
+      };
+    }
     return { ...base, status: "CZEKA", confidence: "SREDNIA", note: waiting };
   }
   const deltaH = (curT - baseT) / HOUR;
@@ -254,7 +296,10 @@ export function analyze(
   for (const m of db.meters.values()) {
     const v = visits.get(m.meterId);
     const visitAt = v && LEFT_HOME.has(v.outcome) ? ms(v.closedAt) : null;
-    evals.set(m.meterId, evaluateMeter(readingsByMeter.get(m.meterId) ?? [], ps, cfg, m.mops !== null, visitAt));
+    evals.set(
+      m.meterId,
+      evaluateMeter(readingsByMeter.get(m.meterId) ?? [], ps, cfg, m.mops !== null, visitAt, m.evacuatedAtMs),
+    );
   }
 
   const buildings = new Map<string, BuildingStatus>();

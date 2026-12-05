@@ -23,6 +23,8 @@ export interface MeterConfig {
 export interface MeterInfo extends MeterConfig {
   key: Buffer;
   inEvacZone: boolean;
+  /** Chwila nakazu ewakuacji strefy (ms) albo null poza strefą. Zużycie sprzed niej nie świadczy o obecności. */
+  evacuatedAtMs: number | null;
   mops: MopsCategory | null;
   center: LatLon | null;
 }
@@ -32,6 +34,7 @@ export interface BuildingInfo {
   label: string;
   center: LatLon;
   inEvacZone: boolean;
+  evacuatedAtMs: number | null;
   meterIds: string[];
 }
 
@@ -88,8 +91,15 @@ export function loadDatabase(dataDir: string): Database {
   const mopsByApt = new Map(mopsList.map((m) => [`${m.buildingId}|${String(m.apartment)}`, m.category]));
 
   const zonePath = join(dataDir, "strefa.geojson");
-  const zones = existsSync(zonePath) ? features(readJson(zonePath)).flatMap(polygons) : [];
-  const inZone = (p: LatLon | null): boolean => p !== null && zones.some((poly) => pointInPolygon(p, poly));
+  const zones = existsSync(zonePath)
+    ? features(readJson(zonePath)).map((f) => {
+        const evac = Date.parse(String(f.properties?.["evacuationOrderedAt"] ?? ""));
+        return { polys: polygons(f), evacuatedAtMs: Number.isFinite(evac) ? evac : null };
+      })
+    : [];
+  const zoneOf = (p: LatLon | null) =>
+    p === null ? undefined : zones.find((z) => z.polys.some((poly) => pointInPolygon(p, poly)));
+  const inZone = (p: LatLon | null): boolean => zoneOf(p) !== undefined;
 
   const buildings = new Map<string, BuildingInfo>();
   const osiedlePath = join(dataDir, "osiedle.geojson");
@@ -104,6 +114,7 @@ export function loadDatabase(dataDir: string): Database {
         label: typeof f.properties?.["label"] === "string" ? (f.properties["label"] as string) : `Blok ${id}`,
         center,
         inEvacZone: inZone(center),
+        evacuatedAtMs: zoneOf(center)?.evacuatedAtMs ?? null,
         meterIds: [],
       });
     }
@@ -122,6 +133,7 @@ export function loadDatabase(dataDir: string): Database {
         label: `Blok ${m.buildingId}`,
         center: { lat: 0, lon: 0 },
         inEvacZone: false,
+        evacuatedAtMs: null,
         meterIds: [m.meterId],
       });
     meters.set(m.meterId, {
@@ -129,6 +141,7 @@ export function loadDatabase(dataDir: string): Database {
       apartment,
       key: Buffer.from(m.aesKey, "hex"),
       inEvacZone: b?.inEvacZone ?? false,
+      evacuatedAtMs: b?.evacuatedAtMs ?? null,
       mops: mopsByApt.get(`${m.buildingId}|${apartment}`) ?? null,
       center: b?.center ?? null,
     });

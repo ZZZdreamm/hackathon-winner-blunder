@@ -3,41 +3,38 @@
   "features": [
     {
       "type": "Feature",
-      "properties": {
-        "zoneId": "Z1",
-        "name": "Strefa ewakuacji – zalew",
-        "evacuationOrderedAt": "2026-12-06T05:00:00Z"
-      },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              21.0084339,
-              52.2206976
+              21.0445,
+              52.2235
             ],
             [
-              21.0135661,
-              52.2206976
+              21.064815,
+              52.2235
             ],
             [
-              21.013786,
-              52.2213534
+              21.064815,
+              52.23
             ],
             [
-              21.0118798,
-              52.2217127
+              21.0445,
+              52.23
             ],
             [
-              21.008214,
-              52.2214881
-            ],
-            [
-              21.0084339,
-              52.2206976
+              21.0445,
+              52.2235
             ]
           ]
         ]
+      },
+      "properties": {
+        "zoneId": "Z1",
+        "name": "Strefa ewakuacji – zalew",
+        "evacuationOrderedAt": "2026-12-06T06:00:00Z",
+        "description": "Polder Saskiej Kępy od Wisły do ul. Saskiej"
       }
     }
   ]

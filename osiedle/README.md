@@ -19,7 +19,7 @@ Serwer wypisuje adresy w sieci LAN. Komputer B łączy się z `ws://<IP-komputer
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
 | `PORT` | 8080 | port HTTP i WebSocket |
-| `PASS_SPEED` | 5 | prędkość zegara w trakcie przejazdu (przejazd trwa ok. 55 s) |
+| `PASS_SPEED` | 5 | prędkość zegara w trakcie przejazdu (przejazd baza → pętla → baza trwa ok. 74 s) |
 | `AFTER_PASS_SPEED` | 60 | prędkość po zakończeniu przejazdu |
 | `TX_MIN_MS`, `TX_MAX_MS` | 2000, 4000 | odstęp między ramkami jednego licznika (czas rzeczywisty) |
 | `RANGE_M` | 300 | zasięg licznika |
@@ -29,7 +29,7 @@ Serwer wypisuje adresy w sieci LAN. Komputer B łączy się z `ws://<IP-komputer
 
 ## Prowadzenie demo (PLAN-PROJEKTU §5)
 
-1. Panel: **⏭ Następny przejazd**. Zegar skacze na 07:59:40 i jedzie ×5, a wóz objeżdża osiedle w ok. 55 s. Potem zegar sam przyspiesza do ×60.
+1. Panel: **⏭ Następny przejazd**. Zegar skacze na 07:59:40 i jedzie ×5, a wóz wyjeżdża z bazy, objeżdża osiedle (Saska Kępa, pętla 2,05 km) i wraca w ok. 74 s. Potem zegar sam przyspiesza do ×60.
 2. Szybka akcja **„Odkręć wodę: blok A, m. 5”**.
 3. **⏭ Następny przejazd** (10:00): na mapie B pojawiają się trzy przyrosty w strefie (A m.5, B m.22, C m.63), wyciek w B m.17 i cisza u seniora E m.12.
 4. Opcjonalnie: **„Ewakuowano: blok A, m. 5”** i **„Odetnij wodę: blok D”**, potem przejazd 3 (12:00).

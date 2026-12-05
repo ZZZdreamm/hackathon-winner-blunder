@@ -171,3 +171,43 @@ test("cały pion w CISZY obniża pewność do SREDNIA", () => {
     assert.equal(meters.get(id)!.confidence, "SREDNIA");
   }
 });
+
+test("strefa ewakuacji: zużycie sprzed nakazu nie daje fałszywego „KTOŚ ZOSTAŁ”", () => {
+  const evac = Date.parse("2026-12-06T06:00:00Z");
+  // Rekord dobowy z północy jest sprzed ewakuacji: 50 l zużyte o świcie, przed wyjściem.
+  const pass1 = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1050, midnightL: 1000, midnightDate: "2026-12-06", passId: 1 })];
+  assert.equal(evaluateMeter(pass1, afterPass1, cfg, false).status, "AKTYWNOSC", "poza strefą bez zmian");
+  const zone1 = evaluateMeter(pass1, afterPass1, cfg, false, null, evac);
+  assert.equal(zone1.status, "CZEKA");
+  assert.match(zone1.note, /po nakazie ewakuacji/);
+
+  // Ewakuowany: brak przyrostu po nakazie → nie AKTYWNOSC.
+  const evacuated = [...pass1, reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1050, midnightL: 1000, midnightDate: "2026-12-06", passId: 2 })];
+  assert.notEqual(evaluateMeter(evacuated, afterPass2, cfg, false, null, evac).status, "AKTYWNOSC");
+
+  // Został: przyrost między przejazdami po nakazie → AKTYWNOSC.
+  const stayed = [...pass1, reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1080, midnightL: 1000, midnightDate: "2026-12-06", passId: 2 })];
+  const e = evaluateMeter(stayed, afterPass2, cfg, false, null, evac);
+  assert.equal(e.status, "AKTYWNOSC");
+  assert.equal(e.deltaL, 30);
+
+  // Odczyty wyłącznie sprzed nakazu: czekamy.
+  const early = [reading({ rxTime: "2026-12-06T05:30:00Z", totalL: 1040, passId: 1 })];
+  assert.equal(evaluateMeter(early, afterPass1, cfg, false, null, evac).status, "CZEKA");
+});
+
+test("flaga wycieku bez punktu odniesienia (strefa po 1. przejeździe) daje WYCIEK, a nie CZEKA", () => {
+  const evac = Date.parse("2026-12-06T06:00:00Z");
+  const rs = [
+    reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1100, midnightL: 1000, midnightDate: "2026-12-06", flowLph: 12, flags: ["WYCIEK"], passId: 1 }),
+  ];
+  const e = evaluateMeter(rs, afterPass1, cfg, false, null, evac);
+  assert.equal(e.status, "WYCIEK");
+  assert.match(e.note, /12 l\/h/);
+});
+
+test("strefa ewakuacji: brak zużycia od północy (sprzed nakazu) to od razu CISZA", () => {
+  const evac = Date.parse("2026-12-06T06:00:00Z");
+  const rs = [reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, midnightL: 1000, midnightDate: "2026-12-06", passId: 1 })];
+  assert.equal(evaluateMeter(rs, afterPass1, cfg, false, null, evac).status, "CISZA");
+});

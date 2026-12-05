@@ -145,3 +145,6 @@ node_modules/
 node_modules/
 *.tsbuildinfo
 ui/test-results/
+
+# Pamięć podręczna danych OSM (tools/gen_mapa_warszawa.py)
+tools/.osm-cache/

@@ -3,6 +3,7 @@ import { after, before, describe, it } from 'node:test';
 import { WebSocket } from 'ws';
 import { decodeTelegram, parseKey } from '@hb/wmbus';
 import { loadData } from '../src/data';
+import { distanceM } from '../src/geo';
 import { startServer, type RunningServer } from '../src/server';
 
 const data = loadData();
@@ -41,7 +42,7 @@ describe('serwer osiedla przez prawdziwy WebSocket', () => {
     await server.close();
   });
 
-  it('odbiornik pod blokiem A dostaje zegar i ramki tylko z A i B (w zasięgu 300 m)', async () => {
+  it('odbiornik pod blokiem A dostaje zegar i ramki tylko z bloków w zasięgu 300 m', async () => {
     const { ws, messages } = await open(`ws://127.0.0.1:${server.port}/air`);
     const clock = await until(() => messages.find((m) => m.type === 'clock'));
     assert.equal(clock.simTime, '2026-12-06T07:55:00Z');
@@ -61,7 +62,12 @@ describe('serwer osiedla przez prawdziwy WebSocket', () => {
       seen.add(building.get(id) ?? '?');
       assert.ok(typeof f.rssi === 'number' && f.rssi <= -36 && f.rssi >= -106);
     }
-    assert.deepEqual([...seen].sort(), ['A', 'B']);
+    const inRange = [...data.buildings.values()]
+      .filter((b) => distanceM(b.center, a) <= 300)
+      .map((b) => b.buildingId)
+      .sort();
+    assert.ok(inRange.length >= 2, 'w zasięgu powinien być co najmniej jeden sąsiedni blok');
+    assert.deepEqual([...seen].sort(), inRange);
   });
 
   it('panel: init, state, polecenia i błędy', async () => {

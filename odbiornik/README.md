@@ -61,3 +61,5 @@ podmienić; testy w `test/wmbus.test.ts` pilnują zgodności.
 - W trakcie przejazdu licznik jeszcze nieodebrany zachowuje stan z poprzedniego przejazdu.
   `BRAK_DANYCH` pojawia się dopiero po zakończeniu przejazdu.
 - Konflikt §6.3 porównuje ostatnie zgłoszenie każdego urządzenia (po `seq`).
+- **Strefa ewakuacji:** odczyty i stan o północy sprzed `evacuationOrderedAt` nie dowodzą obecności (woda mogła być zużyta przed wyjściem). Licznik z historią dobową w strefie po 1. przejeździe dostaje więc `CZEKA` („czeka na 2. przejazd po nakazie ewakuacji”), a `AKTYWNOSC` dopiero z przyrostu po nakazie. Brak przyrostu od takiej północy nadal daje `CISZA`, a flaga wycieku z licznika daje `WYCIEK` także bez punktu odniesienia. Bez tej reguły każdy licznik z historią w strefie dawał po 1. przejeździe fałszywe „KTOŚ ZOSTAŁ” (ok. 75 zadań P1 w demo).
+- **Pauza eteru:** wiadomość `clock` z `speed: 0` zatrzymuje zegar odbiornika (wcześniej był ekstrapolowany ze starą prędkością i co sekundę skakał).

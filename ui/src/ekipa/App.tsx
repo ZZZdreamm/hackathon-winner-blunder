@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { WYNIKI, type Wynik, type Zadanie } from "../wspolne/kontrakt";
 import { OPIS_POWODU, WYNIK_UI } from "../wspolne/statusy";
 import { nazwaPietra } from "../wspolne/lokale";
-import { godzina } from "../wspolne/czas";
+import { godzinaLokalna } from "../wspolne/czas";
 import { OKNO_COFANIA_MS, type SilnikSynchronizacji, type Widok } from "./silnik";
 
 interface Ostatnie {
@@ -75,7 +75,7 @@ export function App({ silnik }: { silnik: SilnikSynchronizacji }) {
         {widok.wysylanie
           ? "synchronizuję…"
           : widok.ostatniaSynchronizacja
-            ? `ostatnia synchronizacja: ${godzina(widok.ostatniaSynchronizacja)}`
+            ? `ostatnia synchronizacja: ${godzinaLokalna(widok.ostatniaSynchronizacja)}`
             : "jeszcze nie zsynchronizowano"}
         {widok.blad && widok.online ? ` · błąd: ${widok.blad} (ponowię)` : ""}
       </p>

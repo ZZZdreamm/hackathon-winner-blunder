@@ -31,8 +31,8 @@ const ZASIEG_M = 300;
 const INTERWAL_NADAWANIA_S = 16;
 const PAUZA_MS = Number(process.env.PAUSE_MS ?? 8000);
 const TICK_MS = 500;
-/** Czasy startu przejazdów (UTC) — 08:00, 10:00, 12:00 czasu warszawskiego (PLAN §5). */
-const STARTY_PRZEJAZDOW = ["2026-12-06T07:00:00Z", "2026-12-06T09:00:00Z", "2026-12-06T11:00:00Z"];
+/** Czasy startu przejazdów: 08:00, 10:00, 12:00 czasu symulacji (UTC, jak osiedle i odbiornik; PLAN §5). */
+const STARTY_PRZEJAZDOW = ["2026-12-06T08:00:00Z", "2026-12-06T10:00:00Z", "2026-12-06T12:00:00Z"];
 
 const wczytaj = (plik: string): unknown =>
   JSON.parse(readFileSync(fileURLToPath(new URL(`../../data/${plik}`, import.meta.url)), "utf8"));
@@ -43,7 +43,7 @@ const dlugoscTrasy = dlugoscM(mapa.trasa.linia);
 
 // ---------- stan makiety ----------
 type Faza = "baza" | "dojazd" | "przejazd" | "powrot";
-const SIM_START_MS = Date.parse("2026-12-06T06:55:00Z");
+const SIM_START_MS = Date.parse("2026-12-06T07:55:00Z");
 let simMs = SIM_START_MS;
 let kryzys: { active: boolean; area?: string; expiresAt?: string | null } = { active: false };
 let faza: Faza = "baza";

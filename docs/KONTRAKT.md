@@ -233,9 +233,11 @@ Wgrywane **przed kryzysem**. Nie zawierają żadnych danych osobowych.
 | `strefa.geojson` | Polygon | `zoneId`, `name` („Strefa ewakuacji – zalew”), `evacuationOrderedAt` |
 | `trasa.geojson` | LineString (zamknięta pętla) | `name`, `speedKmh` (30), `depot` [lon, lat]: postój między przejazdami, poza zasięgiem, `schedule` (godziny startu przejazdów ISO: 08:00, 10:00, 12:00), `repeatEveryMin` (kolejne przejazdy po liście, 120) |
 
-**Przejazd** numer `n` trwa od `schedule[n-1]` przez `długość / prędkość` (2280 m przy 30 km/h to ok. 274 s czasu symulacji). W tym czasie wóz jedzie po pętli ze stałą prędkością, a poza nim stoi w `depot`. Ta sama reguła obowiązuje w symulowanym GPS (B3): klasa `Route` w `osiedle/src/route.ts` (`positionAt(t)`, `passAt(t)`).
+**Przejazd** numer `n` zaczyna się o `schedule[n-1]` w `depot`. Wóz jedzie stałą prędkością po ścieżce baza → pętla (od pierwszego do ostatniego punktu) → baza. Przejazd trwa `długość ścieżki / prędkość` (dla Saskiej Kępy: 2050 m pętli + 1043 m dojazdu i powrotu przy 30 km/h, czyli ok. 371 s czasu symulacji). Poza przejazdem wóz stoi w `depot`. Tak samo działa symulowany GPS odbiornika (`odbiornik/src/gps.ts`) i klasa `Route` w `osiedle/src/route.ts` (`positionAt(t)`, `passAt(t)`). Baza musi stać dalej niż promień przejazdu odbiornika (`PASS_RADIUS_M`, 350 m) od każdego bloku.
 
-Generator (`npm run gen:osiedle`) tworzy te pliki tylko, jeśli ich brakuje (`--force-geo` nadpisuje). `meters.json` zawsze powstaje z budynków w `osiedle.geojson`.
+**Mapa demo to prawdziwy fragment Warszawy (Saska Kępa) z OpenStreetMap.** Generator `python3 tools/gen_mapa_warszawa.py` tworzy `osiedle.geojson` (6 prawdziwych obrysów bloków: al. Stanów Zjednoczonych 16 i 20, Lotaryńska 48, Saska 10 i 6, Afrykańska 7, z polami `address` i `osmId`), `strefa.geojson` (od Wisły do granicy między blokami C i D), `trasa.geojson` (pętla wyznaczona po prawdziwych ulicach) oraz podkład **`warszawa-osm.geojson`**: obiekty z `properties.kind` ∈ `road` (z `class` i opcjonalnie `name`), `building`, `water` (w tym Wisła) i `park`, plus `attribution`. Podkład jest wkompilowany w UI i serwowany przez panel osiedla (`GET /data/warszawa-osm.geojson`), więc mapa działa offline. Dane: © OpenStreetMap contributors (ODbL), atrybucja jest widoczna na mapie. Model bloku (2 klatki × 10 pięter × 4 lokale) jest umowny: numeracja liczników się nie zmienia.
+
+Generator A (`npm run gen:osiedle`) tworzy pliki GeoJSON tylko, jeśli ich brakuje (`--force-geo` nadpisuje wersją syntetyczną). `meters.json` zawsze powstaje z budynków w `osiedle.geojson`.
 
 Pozycja licznika to środek budynku. Eter (§2.3) liczy odległość do niego.
 

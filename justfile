@@ -85,4 +85,4 @@ ui-preview:
 
 # regenerate data/*.geojson (map files, contract §4.3)
 ui-gen-mapa:
-    cd ui && npx tsx tools/gen-mapa.ts
+    python3 tools/gen_mapa_warszawa.py && npm run gen:osiedle
