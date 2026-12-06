@@ -3,9 +3,9 @@
 const MODEL_OF_CODE = { O: 'OSOBA', P: 'PUSTE', W: 'WYCIEK', S: 'BEZ_WODY' };
 const CODE_OF_MODEL = { OSOBA: 'O', PUSTE: 'P', WYCIEK: 'W', BEZ_WODY: 'S' };
 const MODEL_LABEL = {
-  OSOBA: 'Osoba: odkręć wodę',
-  PUSTE: 'Puste / ewakuowane',
-  WYCIEK: 'Wyciek 12 l/h',
+  OSOBA: 'Osoba',
+  PUSTE: 'Puste',
+  WYCIEK: 'Wyciek',
   BEZ_WODY: 'Bez wody',
 };
 const DAYS = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'];

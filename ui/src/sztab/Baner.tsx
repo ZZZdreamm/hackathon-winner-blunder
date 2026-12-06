@@ -1,5 +1,5 @@
-/** Baner trybu kryzysowego z odliczaniem (C4) oraz włączanie i kończenie kryzysu (KONTRAKT §5.2). */
-import { useState, type FormEvent } from "react";
+/** Stan trybu kryzysowego z odliczaniem (C4) oraz włączanie i kończenie kryzysu (KONTRAKT §5.2). */
+import { useEffect, useState, type FormEvent } from "react";
 import type { Kryzys } from "../wspolne/kontrakt";
 import { pozostalo } from "../wspolne/czas";
 
@@ -28,6 +28,24 @@ export function BanerKryzysu({ kryzys, simTime, domyslnyObszar, naWlacz, naZakon
   const wygasl = czyWygasl(kryzys, simTime);
   const aktywny = kryzys.active && !wygasl;
 
+  const anuluj = (): void => {
+    setTryb("brak");
+    setBlad(null);
+    setPin("");
+  };
+
+  useEffect(() => {
+    if (tryb === "brak") return;
+    const naKlawisz = (e: KeyboardEvent): void => {
+      if (e.key !== "Escape") return;
+      setTryb("brak");
+      setBlad(null);
+      setPin("");
+    };
+    window.addEventListener("keydown", naKlawisz);
+    return () => window.removeEventListener("keydown", naKlawisz);
+  }, [tryb]);
+
   const wyslij = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     setWysylanie(true);
@@ -45,82 +63,94 @@ export function BanerKryzysu({ kryzys, simTime, domyslnyObszar, naWlacz, naZakon
   };
 
   return (
-    <div className={`baner ${aktywny ? "baner-aktywny" : "baner-nieaktywny"}`} role="status" aria-live="polite">
-      <div className="baner-tekst">
+    <div className={`kryzys ${aktywny ? "kryzys-aktywny" : wygasl ? "kryzys-wygasl" : "kryzys-wylaczony"}`}>
+      <div
+        className="kryzys-stan"
+        role="status"
+        aria-live="polite"
+        title={
+          aktywny
+            ? (kryzys.area ?? domyslnyObszar)
+            : wygasl
+              ? "Nowe ramki nie są dekodowane"
+              : "Odbiornik nie używa kluczy liczników"
+        }
+      >
         {aktywny ? (
           <>
-            <strong>TRYB KRYZYSOWY</strong>
-            <span>{kryzys.area ?? domyslnyObszar}</span>
-            <span className="baner-odliczanie">
-              wygasa za <b>{pozostalo(simTime, kryzys.expiresAt)}</b>
+            <span className="kryzys-kropka" aria-hidden="true" />
+            <strong>Kryzys</strong>
+            <span className="kryzys-odliczanie">
+              <b>{pozostalo(simTime, kryzys.expiresAt)}</b>
             </span>
           </>
         ) : wygasl ? (
-          <>
-            <strong>TRYB KRYZYSOWY WYGASŁ</strong>
-            <span>nowe ramki nie są dekodowane</span>
-          </>
+          <strong>Wygasł</strong>
         ) : (
-          <>
-            <strong>Tryb kryzysowy wyłączony</strong>
-            <span>odbiornik nie używa kluczy liczników</span>
-          </>
+          <strong>Wyłączony</strong>
         )}
       </div>
-      {tryb === "brak" ? (
-        aktywny || wygasl ? (
-          <button type="button" className="przycisk przycisk-niebezpieczny" onClick={() => setTryb("konczenie")}>
-            Zakończ kryzys, usuń dane
-          </button>
-        ) : (
-          <button type="button" className="przycisk przycisk-glowny" onClick={() => setTryb("wlaczanie")}>
-            Włącz tryb kryzysowy
-          </button>
-        )
+      {aktywny || wygasl ? (
+        <button type="button" className="przycisk przycisk-niebezpieczny" onClick={() => setTryb("konczenie")}>
+          Zakończ
+        </button>
       ) : (
-        <form className="baner-formularz" onSubmit={(e) => void wyslij(e)}>
-          {tryb === "wlaczanie" && (
-            <label>
-              Obszar
-              <input value={obszar} onChange={(e) => setObszar(e.target.value)} required />
-            </label>
-          )}
-          <label>
-            PIN
-            <input
-              type="password"
-              inputMode="numeric"
-              autoComplete="off"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              required
-              autoFocus
-            />
-          </label>
-          <button
-            type="submit"
-            className={`przycisk ${tryb === "konczenie" ? "przycisk-niebezpieczny" : "przycisk-glowny"}`}
-            disabled={wysylanie}
+        <button type="button" className="przycisk przycisk-glowny" onClick={() => setTryb("wlaczanie")}>
+          Włącz kryzys
+        </button>
+      )}
+      {tryb !== "brak" && (
+        <div className="dialog-tlo" onMouseDown={(e) => e.target === e.currentTarget && anuluj()}>
+          <form
+            className="dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dialog-kryzys-tytul"
+            onSubmit={(e) => void wyslij(e)}
           >
-            {tryb === "konczenie" ? "Potwierdź: usuń dane" : "Włącz na 72 h"}
-          </button>
-          <button
-            type="button"
-            className="przycisk przycisk-drugi"
-            onClick={() => {
-              setTryb("brak");
-              setBlad(null);
-              setPin("");
-            }}
-          >
-            Anuluj
-          </button>
-          {blad && (
-            <p className="blad" role="alert">
-              {blad}
+            <h2 id="dialog-kryzys-tytul">{tryb === "konczenie" ? "Zakończyć kryzys?" : "Włącz tryb kryzysowy"}</h2>
+            <p className="dialog-opis">
+              {tryb === "konczenie"
+                ? "Dziennik odczytów i wyniki wizyt zostaną usunięte. Zapisz wcześniej raport dla sztabu."
+                : "Odbiornik zacznie dekodować ramki liczników z obszaru przez 72 h."}
             </p>
-          )}
-        </form>
+            {tryb === "wlaczanie" && (
+              <label className="pole">
+                <span>Obszar</span>
+                <input value={obszar} onChange={(e) => setObszar(e.target.value)} required />
+              </label>
+            )}
+            <label className="pole">
+              <span>PIN</span>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                required
+                autoFocus
+              />
+            </label>
+            {blad && (
+              <p className="blad" role="alert">
+                {blad}
+              </p>
+            )}
+            <div className="dialog-przyciski">
+              <button type="button" className="przycisk przycisk-tekstowy" onClick={anuluj}>
+                Anuluj
+              </button>
+              <button
+                type="submit"
+                className={`przycisk ${tryb === "konczenie" ? "przycisk-niebezpieczny-pelny" : "przycisk-glowny"}`}
+                disabled={wysylanie}
+              >
+                {tryb === "konczenie" ? "Usuń dane i zakończ" : "Włącz na 72 h"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

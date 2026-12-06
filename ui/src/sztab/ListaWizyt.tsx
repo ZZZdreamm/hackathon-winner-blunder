@@ -20,9 +20,9 @@ interface Props {
 }
 
 const OPIS_PRIORYTETU: Record<1 | 2 | 3, string> = {
-  1: "P1 – natychmiast",
-  2: "P2 – pilne",
-  3: "P3 – informacja",
+  1: "Natychmiast",
+  2: "Pilne",
+  3: "Informacja",
 };
 
 export function adresZadania(z: Pick<Zadanie, "buildingId" | "staircase" | "floor" | "apartment">): string {
@@ -35,15 +35,28 @@ export function ListaWizyt({ zadania, wybraneZadanie, naWybierz, naRozstrzygnij,
   const otwarte = zadania.filter((z) => z.state !== "ZAMKNIETE").length;
   return (
     <section className="lista-wizyt" aria-label="Mieszkania do sprawdzenia">
-      <h2>
-        Mieszkania do sprawdzenia{" "}
-        <span className="licznik-wizyt">{otwarte} {odmiana(otwarte, "otwarte", "otwarte", "otwartych")}</span>
+      <h2 className="lista-naglowek">
+        Do sprawdzenia
+        <span className="licznik-wizyt" title={`${otwarte} ${odmiana(otwarte, "otwarte", "otwarte", "otwartych")}`}>
+          {otwarte}
+        </span>
       </h2>
-      {zadania.length === 0 && <p className="pusto">Brak mieszkań do sprawdzenia. Pojawią się po analizie przejazdu.</p>}
+      {zadania.length === 0 && (
+        <div className="pusto pusta-lista">
+          <span className="pusta-ikona" aria-hidden="true">
+            ✓
+          </span>
+          <p>Brak mieszkań do sprawdzenia. Pojawią się po analizie przejazdu.</p>
+        </div>
+      )}
       {([1, 2, 3] as const).map((p) =>
         grupy[p].length === 0 ? null : (
           <div key={p} className={`grupa-wizyt grupa-p${p}`}>
-            <h3>{OPIS_PRIORYTETU[p]}</h3>
+            <h3>
+              <span className="grupa-kropka" aria-hidden="true" />
+              {OPIS_PRIORYTETU[p]}
+              <span className="grupa-liczba">{grupy[p].length}</span>
+            </h3>
             <ol>
               {grupy[p].map((z) => (
                 <li key={z.taskId}>
@@ -93,19 +106,34 @@ function KartaZadania({
   };
   return (
     <div className={`karta-zadania stan-${z.state.toLowerCase()}${wybrane ? " wybrana" : ""}`}>
-      <button type="button" className="karta-zadania-glowna" onClick={() => naWybierz(z)} aria-pressed={wybrane}>
-        <span className="karta-adres">{adresZadania(z)}</span>
-        <span className="karta-powod">{OPIS_POWODU[z.reason]}</span>
+      <button
+        type="button"
+        className="karta-zadania-glowna"
+        onClick={() => naWybierz(z)}
+        aria-pressed={wybrane}
+        aria-label={adresZadania(z)}
+      >
+        <span className="karta-tytul">
+          <span className="karta-adres">
+            {z.buildingId} · m.&nbsp;{z.apartment}
+          </span>
+          {z.state === "OTWARTE" && <span className="karta-czas">{godzina(z.createdAt)}</span>}
+        </span>
+        <span className="karta-meta">
+          <span className="karta-polozenie">
+            kl.&nbsp;{z.staircase} · {nazwaPietra(z.floor)}
+          </span>
+          <span className="karta-powod">{OPIS_POWODU[z.reason]}</span>
+        </span>
         <span className="karta-stan">
-          {z.state === "OTWARTE" && <span className="plakietka plakietka-otwarte">OTWARTE · od {godzina(z.createdAt)}</span>}
           {z.state === "ZAMKNIETE" && wynik && (
-            <span className="plakietka" style={{ borderColor: wynik.kolor, color: wynik.kolor }}>
-              {wynik.symbol} {wynik.etykieta} – {wynik.opis}
+            <span className="plakietka plakietka-wynik" style={{ ["--kolor" as string]: wynik.kolor }}>
+              {wynik.symbol} {wynik.etykieta}
             </span>
           )}
-          {z.state === "ZAMKNIETE" && !wynik && <span className="plakietka plakietka-szara">ZAMKNIĘTE</span>}
-          {z.state === "KONFLIKT" && <span className="plakietka plakietka-konflikt">⚠ SPRZECZNE RAPORTY</span>}
-          {z.conflict && z.state !== "KONFLIKT" && <span className="plakietka plakietka-szara">były sprzeczne raporty</span>}
+          {z.state === "ZAMKNIETE" && !wynik && <span className="plakietka plakietka-szara">Zamknięte</span>}
+          {z.state === "KONFLIKT" && <span className="plakietka plakietka-konflikt">Sprzeczne raporty</span>}
+          {z.conflict && z.state !== "KONFLIKT" && <span className="plakietka plakietka-szara">Był konflikt</span>}
         </span>
       </button>
       {z.history.length > 0 && (
@@ -126,8 +154,8 @@ function KartaZadania({
               <button
                 key={w}
                 type="button"
-                className="przycisk"
-                style={{ borderColor: WYNIK_UI[w].kolor }}
+                className="przycisk wynik-przycisk"
+                style={{ ["--kolor" as string]: WYNIK_UI[w].kolor }}
                 disabled={wysylanie}
                 onClick={() => void wyslij(w, naRozstrzygnij)}
               >
@@ -139,21 +167,21 @@ function KartaZadania({
       )}
       {z.state !== "KONFLIKT" && (z.state === "OTWARTE" || wybrane) && (
         <div className="wynik-wizyty">
-          <p>{z.state === "OTWARTE" ? "Wynik wizyty:" : "Popraw wynik wizyty:"}</p>
+          <p>{z.state === "OTWARTE" ? "Wynik wizyty" : "Popraw wynik wizyty"}</p>
           <div className="wynik-wizyty-przyciski">
             {WYNIKI.map((w) => (
               <button
                 key={w}
                 type="button"
                 className={`przycisk wynik-przycisk${z.outcome === w ? " aktywny" : ""}`}
-                style={{ borderColor: WYNIK_UI[w].kolor }}
+                style={{ ["--kolor" as string]: WYNIK_UI[w].kolor }}
                 title={WYNIK_UI[w].opis}
                 disabled={wysylanie}
                 onClick={() => void wyslij(w, naZapiszWynik)}
               >
-                <span aria-hidden="true" style={{ color: WYNIK_UI[w].kolor }}>
+                <span className="wynik-symbol" aria-hidden="true">
                   {WYNIK_UI[w].symbol}
-                </span>{" "}
+                </span>
                 {WYNIK_UI[w].etykieta}
               </button>
             ))}

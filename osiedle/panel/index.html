@@ -3,29 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>Osiedle · panel reżysera · HeartBeat Waterdown</title>
   <link rel="stylesheet" href="/panel.css">
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <strong>HeartBeat Waterdown</strong>
-      <span>Osiedle · panel reżysera (komputer A)</span>
+      <span class="brand-mark" aria-hidden="true">HB</span>
+      <div class="brand-text">
+        <strong>HeartBeat</strong>
+        <span>Osiedle · reżyser</span>
+      </div>
     </div>
     <div class="clock">
       <div id="clock" class="clock-time">--:--:--</div>
       <div id="clock-date" class="clock-date">łączenie…</div>
     </div>
-    <div class="speeds" role="group" aria-label="Prędkość zegara">
-      <button data-speed="0" title="Pauza: liczniki milkną">⏸ Pauza</button>
-      <button data-speed="1">×1</button>
-      <button data-speed="5">×5</button>
-      <button data-speed="60">×60</button>
-      <button data-speed="600">×600</button>
-    </div>
-    <div class="main-actions">
-      <button id="jump" class="primary">⏭ Następny przejazd</button>
-      <button id="reset" class="danger">↺ Reset</button>
+    <div class="top-actions">
+      <div class="speeds" role="group" aria-label="Prędkość zegara">
+        <button data-speed="0" title="Pauza: liczniki milkną">Pauza</button>
+        <button data-speed="1">×1</button>
+        <button data-speed="5">×5</button>
+        <button data-speed="60">×60</button>
+        <button data-speed="600">×600</button>
+      </div>
+      <div class="main-actions">
+        <button id="jump" class="primary">Następny przejazd</button>
+        <button id="reset" class="danger">Reset</button>
+      </div>
     </div>
   </header>
 
@@ -38,32 +44,54 @@
     <aside class="left">
       <figure class="map-wrap">
         <svg id="map" viewBox="0 0 1000 600" role="img" aria-label="Mapa osiedla"></svg>
-        <figcaption>Kółko: zasięg odbiornika <span id="range-label">300 m</span>. Niebieskie: strefa ewakuacji. <span id="osm-attribution"></span></figcaption>
+        <figcaption>
+          Zasięg odbiornika <span id="range-label">300 m</span>
+          · niebieskie: strefa ewakuacji
+          <span id="osm-attribution"></span>
+        </figcaption>
       </figure>
 
-      <h2>Szybkie akcje scenariusza</h2>
-      <div id="actions" class="actions"></div>
+      <section class="panel-sec">
+        <h2>Scenariusz</h2>
+        <div id="actions" class="actions"></div>
+      </section>
 
-      <h2>Pędzel: kliknięcie w mieszkanie ustawia model</h2>
-      <div id="brushes" class="brushes" role="radiogroup"></div>
+      <section class="panel-sec">
+        <h2>Pędzel</h2>
+        <p class="hint">Klik w mieszkanie ustawia wybrany model.</p>
+        <div id="brushes" class="brushes" role="radiogroup"></div>
+      </section>
 
-      <h2>Odbiorniki w eterze</h2>
-      <table class="rx">
-        <thead><tr><th>Odbiornik</th><th>Odebrane</th><th>Poza zasięgiem</th><th>Słaby sygnał</th><th>Kolizje</th><th>Obciążenie</th></tr></thead>
-        <tbody id="rx-body"><tr><td colspan="6">brak połączonych odbiorników</td></tr></tbody>
-      </table>
-      <p class="muted">Nadane ramki: <span id="tx-total">0</span></p>
+      <section class="panel-sec">
+        <h2>Eter</h2>
+        <table class="rx">
+          <thead>
+            <tr>
+              <th>Odbiornik</th>
+              <th>Odebrane</th>
+              <th>Poza zasięgiem</th>
+              <th>Słaby sygnał</th>
+              <th>Kolizje</th>
+              <th>Obciążenie</th>
+            </tr>
+          </thead>
+          <tbody id="rx-body">
+            <tr><td colspan="6">brak połączonych odbiorników</td></tr>
+          </tbody>
+        </table>
+        <p class="muted meta-line">Nadane ramki: <span id="tx-total">0</span></p>
+      </section>
     </aside>
 
     <section class="right">
-      <div class="legend">
-        <span class="sw m-O"></span>osoba (woda płynie okresowo)
-        <span class="sw m-P"></span>puste / ewakuowane
-        <span class="sw m-W"></span>wyciek 12 l/h
-        <span class="sw m-S"></span>bez wody
-        <span class="sw flow-demo"></span>pobór w tej chwili
-        <span class="sw silent-demo">✕</span>poza oknem nadawania
-        <span class="star">★</span>rola w scenariuszu
+      <div class="legend" aria-label="Legenda modeli">
+        <span><span class="sw m-O"></span>osoba</span>
+        <span><span class="sw m-P"></span>puste</span>
+        <span><span class="sw m-W"></span>wyciek</span>
+        <span><span class="sw m-S"></span>bez wody</span>
+        <span><span class="sw flow-demo"></span>pobór teraz</span>
+        <span><span class="sw silent-demo">✕</span>cisza TX</span>
+        <span><span class="star">★</span>rola</span>
       </div>
       <div id="blocks" class="blocks"></div>
     </section>

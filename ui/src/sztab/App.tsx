@@ -23,9 +23,9 @@ import { Legenda } from "./Legenda";
 const OBSZAR = "Osiedle Przykładowe";
 
 const OPIS_POLACZENIA = {
-  laczenie: "łączenie z odbiornikiem…",
-  polaczono: "odbiornik połączony",
-  rozlaczono: "brak połączenia z odbiornikiem – ponawiam",
+  laczenie: "Łączenie…",
+  polaczono: "Odbiornik",
+  rozlaczono: "Brak odbiornika – ponawiam",
 } as const;
 
 export function App({ mapa }: { mapa: Mapa }) {
@@ -102,55 +102,58 @@ export function App({ mapa }: { mapa: Mapa }) {
   return (
     <div className="ekran-sztabu ekran-wozu">
       <DefinicjeSvg />
-      <BanerKryzysu
-        kryzys={stan.kryzys}
-        simTime={stan.simTime}
-        domyslnyObszar={OBSZAR}
-        naWlacz={async (obszar, pin) => {
-          await wlaczKryzys(adresy.api, obszar, pin);
-        }}
-        naZakoncz={async (pin) => {
-          await zakonczKryzys(adresy.api, pin);
-          zamknijPrzekroj();
-          setKomunikat("Kryzys zakończony, dziennik odczytów usunięty.");
-        }}
-      />
-      <div className="pasek-stanu">
-        <span className="pasek-woz">Wóz · laptop</span>
-        <span className="pasek-zegar" aria-label="Czas symulacji">
-          {godzinaZSekundami(stan.simTime)}
-        </span>
-        <span className="pasek-przejazd">
-          {przejazd.tekst}
-        </span>
-        <span className={`pasek-polaczenie polaczenie-${stan.polaczenie}`}>
-          <span aria-hidden="true">{stan.polaczenie === "polaczono" ? "●" : "○"}</span> {OPIS_POLACZENIA[stan.polaczenie]}
-        </span>
-        <button
-          type="button"
-          className="przycisk przycisk-drugi"
-          disabled={przejazd.wTrakcie}
-          onClick={() => {
-            rozpocznijPrzejazd(adresy.api)
-              .then(() => setKomunikat("Rozpoczęto przejazd."))
-              .catch((e: unknown) => setKomunikat(`Nie udało się: ${e instanceof Error ? e.message : String(e)}`));
-          }}
-        >
-          Rozpocznij przejazd
-        </button>
-        <button
-          type="button"
-          className="przycisk przycisk-glowny"
-          title="Zapisz plik z wynikami do przekazania w sztabie po powrocie (w trasie nie ma połączenia)"
-          disabled={stan.zadania.length === 0 && Object.keys(stan.liczniki).length === 0}
-          onClick={() => {
-            pobierzRaport(raportDlaSztabu(stan));
-            setKomunikat("Zapisano raport dla sztabu. Przekaż plik po powrocie do bazy.");
-          }}
-        >
-          Raport dla sztabu
-        </button>
-      </div>
+      <header className="pasek-gorny">
+        <div className="marka">
+          <span className="marka-znak" aria-hidden="true">
+            HB
+          </span>
+          <div className="marka-tekst">
+            <span className="marka-nazwa">HeartBeat</span>
+            <span className="marka-urzadzenie">Wóz</span>
+          </div>
+        </div>
+        <div className="pasek-czas">
+          <span className="pasek-zegar" aria-label="Czas symulacji">
+            {godzinaZSekundami(stan.simTime)}
+          </span>
+          <span className={`pasek-przejazd${przejazd.wTrakcie ? " w-trakcie" : ""}`}>{przejazd.tekst}</span>
+        </div>
+        <div className="pasek-akcje">
+          <button
+            type="button"
+            className="przycisk przycisk-drugi przycisk-maly"
+            disabled={przejazd.wTrakcie}
+            title="Wyślij wóz w trasę poza harmonogramem"
+            onClick={() => {
+              rozpocznijPrzejazd(adresy.api)
+                .then(() => setKomunikat("Rozpoczęto przejazd."))
+                .catch((e: unknown) => setKomunikat(`Nie udało się: ${e instanceof Error ? e.message : String(e)}`));
+            }}
+          >
+            Nowy przejazd
+          </button>
+          <span
+            className={`pasek-polaczenie polaczenie-${stan.polaczenie}`}
+            title={stan.polaczenie === "polaczono" ? "Odbiornik połączony" : OPIS_POLACZENIA[stan.polaczenie]}
+          >
+            <span className="kropka" aria-hidden="true" />
+            <span className="pasek-polaczenie-tekst">{OPIS_POLACZENIA[stan.polaczenie]}</span>
+          </span>
+          <BanerKryzysu
+            kryzys={stan.kryzys}
+            simTime={stan.simTime}
+            domyslnyObszar={OBSZAR}
+            naWlacz={async (obszar, pin) => {
+              await wlaczKryzys(adresy.api, obszar, pin);
+            }}
+            naZakoncz={async (pin) => {
+              await zakonczKryzys(adresy.api, pin);
+              zamknijPrzekroj();
+              setKomunikat("Kryzys zakończony, dziennik odczytów usunięty.");
+            }}
+          />
+        </div>
+      </header>
       <main className="uklad">
         <div className="obszar-mapy">
           <MapaOsiedla
@@ -160,6 +163,7 @@ export function App({ mapa }: { mapa: Mapa }) {
             wybranyBudynek={wybranyBudynek}
             naWybierzBudynek={wybierzBudynek}
           />
+          <Legenda />
           {budynek && (
             <Przekroj
               budynek={budynek}
@@ -180,7 +184,20 @@ export function App({ mapa }: { mapa: Mapa }) {
             naRozstrzygnij={naRozstrzygnij}
             naZapiszWynik={naZapiszWynik}
           />
-          <Legenda />
+          <div className="panel-stopka">
+            <button
+              type="button"
+              className="przycisk przycisk-tonalny"
+              disabled={stan.zadania.length === 0 && Object.keys(stan.liczniki).length === 0}
+              title="Plik przekazuje się w bazie – w trasie nie ma połączenia"
+              onClick={() => {
+                pobierzRaport(raportDlaSztabu(stan));
+                setKomunikat("Zapisano raport dla sztabu. Przekaż plik po powrocie do bazy.");
+              }}
+            >
+              Raport dla sztabu
+            </button>
+          </div>
         </aside>
       </main>
       {komunikat && (
