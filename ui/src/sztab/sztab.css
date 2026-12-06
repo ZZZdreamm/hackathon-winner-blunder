@@ -118,11 +118,6 @@
 .polaczenie-rozlaczono .kropka {
   background: var(--zolty);
 }
-.przycisk-maly {
-  min-height: 40px;
-  padding: 0.2rem 1rem;
-  font-weight: 500;
-}
 .obszar-mapy:has(.przekroj) .legenda {
   display: none;
 }

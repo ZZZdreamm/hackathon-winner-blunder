@@ -24,10 +24,6 @@ export function zakonczKryzys(api: string, pin: string): Promise<unknown> {
   return post(api, "/crisis/end", { pin, purge: true });
 }
 
-export function rozpocznijPrzejazd(api: string): Promise<unknown> {
-  return post(api, "/pass/start", {});
-}
-
 /** Identyfikator laptopa w wozie jako „urządzenia” zgłaszającego wyniki wizyt (KONTRAKT §6). */
 export const URZADZENIE_WOZU = "WOZ-LAPTOP";
 

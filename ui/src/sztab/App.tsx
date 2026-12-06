@@ -12,7 +12,7 @@ import { adresyOdbiornika } from "../wspolne/adresy";
 import { DefinicjeSvg } from "../wspolne/Ikona";
 import { licznikiBudynku, opisPrzejazdu, reduktor, STAN_POCZATKOWY } from "./stan";
 import { polacz } from "./polaczenie";
-import { rozpocznijPrzejazd, rozstrzygnij, wlaczKryzys, zakonczKryzys, zapiszWynik } from "./api";
+import { rozstrzygnij, wlaczKryzys, zakonczKryzys, zapiszWynik } from "./api";
 import { pobierzRaport, raportDlaSztabu } from "./raport";
 import { MapaOsiedla } from "./Mapa";
 import { Przekroj } from "./Przekroj";
@@ -119,19 +119,6 @@ export function App({ mapa }: { mapa: Mapa }) {
           <span className={`pasek-przejazd${przejazd.wTrakcie ? " w-trakcie" : ""}`}>{przejazd.tekst}</span>
         </div>
         <div className="pasek-akcje">
-          <button
-            type="button"
-            className="przycisk przycisk-drugi przycisk-maly"
-            disabled={przejazd.wTrakcie}
-            title="Wyślij wóz w trasę poza harmonogramem"
-            onClick={() => {
-              rozpocznijPrzejazd(adresy.api)
-                .then(() => setKomunikat("Rozpoczęto przejazd."))
-                .catch((e: unknown) => setKomunikat(`Nie udało się: ${e instanceof Error ? e.message : String(e)}`));
-            }}
-          >
-            Nowy przejazd
-          </button>
           <span
             className={`pasek-polaczenie polaczenie-${stan.polaczenie}`}
             title={stan.polaczenie === "polaczono" ? "Odbiornik połączony" : OPIS_POLACZENIA[stan.polaczenie]}
