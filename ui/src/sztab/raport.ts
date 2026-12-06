@@ -2,10 +2,10 @@
  * Raport dla sztabu: plik zapisywany na laptopie w wozie po przejeździe i przekazywany w sztabie
  * po powrocie (pendrive albo sieć w bazie). W trasie nie ma połączenia ze sztabem ani internetu.
  */
-import type { MeterStatus, Status, Zadanie } from "../wspolne/kontrakt";
+import type { MeterStatus, Status, Wynik, Zadanie } from "../wspolne/kontrakt";
 import type { StanSztabu } from "./stan";
 import { adresZadania } from "./ListaWizyt";
-import { OPIS_POWODU } from "../wspolne/statusy";
+import { OPIS_POWODU, WYNIK_UI } from "../wspolne/statusy";
 import { URZADZENIE_WOZU } from "./api";
 
 export interface RaportWozu {
@@ -18,8 +18,13 @@ export interface RaportWozu {
   przejazd: number | null;
   podsumowanie: Record<Status, number>;
   budynkiBezWody: string[];
+  /** Mieszkania wymagające uwagi, których ekipa jeszcze nie sprawdziła (albo po wizycie jest nowe zadanie). */
   mieszkaniaZProblemami: Array<
     Pick<MeterStatus, "meterId" | "buildingId" | "apartment" | "floor" | "status" | "inEvacZone" | "deltaL" | "lastActivity" | "lastSeen">
+  >;
+  /** Mieszkania sprawdzone na miejscu: wynik ostatniej zamkniętej wizyty i brak otwartego zadania. */
+  mieszkaniaSprawdzone: Array<
+    Pick<MeterStatus, "meterId" | "buildingId" | "apartment" | "floor" | "status" | "inEvacZone"> & WynikWizyty
   >;
   wizyty: Array<{
     taskId: string;
@@ -32,6 +37,37 @@ export interface RaportWozu {
   }>;
 }
 
+export interface WynikWizyty {
+  taskId: string;
+  wynik: Wynik;
+  /** np. „Osoba bezpieczna”, „Zagrożenie życia” */
+  opisWyniku: string;
+  /** czas ostatniego zgłoszenia w tej wizycie (zegar urządzenia ekipy) */
+  czasWizyty: string | null;
+}
+
+/**
+ * Wynik wizyty w mieszkaniu, jeśli jest już sprawdzone: ostatnie zamknięte zadanie dla licznika
+ * i żadnego zadania otwartego ani w konflikcie (np. „aktywność po wizycie” znów wymaga uwagi).
+ */
+export function wizytaWMieszkaniu(meterId: string, zadania: readonly Zadanie[]): WynikWizyty | null {
+  const dlaLicznika = zadania.filter((z) => z.meterId === meterId);
+  if (dlaLicznika.some((z) => z.state !== "ZAMKNIETE")) return null;
+  const zamkniete = dlaLicznika.filter((z): z is Zadanie & { outcome: Wynik } => z.outcome !== null);
+  const czas = (z: Zadanie): string | null => z.history.at(-1)?.deviceTime ?? null;
+  const ostatnie = zamkniete
+    .slice()
+    .sort((a, b) => (czas(a) ?? a.createdAt).localeCompare(czas(b) ?? b.createdAt) || a.taskId.localeCompare(b.taskId))
+    .at(-1);
+  if (!ostatnie) return null;
+  return {
+    taskId: ostatnie.taskId,
+    wynik: ostatnie.outcome,
+    opisWyniku: WYNIK_UI[ostatnie.outcome].opis,
+    czasWizyty: czas(ostatnie),
+  };
+}
+
 /** Mieszkanie wymaga uwagi sztabu: ktoś w strefie, wyciek albo brak odczytu. */
 export function maProblem(m: MeterStatus): boolean {
   return (m.status === "AKTYWNOSC" && m.inEvacZone) || m.status === "WYCIEK" || m.status === "BRAK_DANYCH";
@@ -39,6 +75,14 @@ export function maProblem(m: MeterStatus): boolean {
 
 export function raportDlaSztabu(stan: StanSztabu): RaportWozu {
   const liczniki = Object.values(stan.liczniki);
+  const posortowane = liczniki
+    .slice()
+    .sort((a, b) => a.buildingId.localeCompare(b.buildingId) || Number(a.apartment) - Number(b.apartment));
+  const wizyty = new Map<string, WynikWizyty>();
+  for (const m of liczniki) {
+    const w = wizytaWMieszkaniu(m.meterId, stan.zadania);
+    if (w) wizyty.set(m.meterId, w);
+  }
   const podsumowanie: Record<Status, number> = {
     AKTYWNOSC: 0,
     WYCIEK: 0,
@@ -60,9 +104,8 @@ export function raportDlaSztabu(stan: StanSztabu): RaportWozu {
       .filter(([, s]) => s === "BUDYNEK_BEZ_WODY")
       .map(([b]) => b)
       .sort(),
-    mieszkaniaZProblemami: liczniki
-      .filter(maProblem)
-      .sort((a, b) => a.buildingId.localeCompare(b.buildingId) || Number(a.apartment) - Number(b.apartment))
+    mieszkaniaZProblemami: posortowane
+      .filter((m) => maProblem(m) && !wizyty.has(m.meterId))
       .map(({ meterId, buildingId, apartment, floor, status, inEvacZone, deltaL, lastActivity, lastSeen }) => ({
         meterId,
         buildingId,
@@ -73,6 +116,17 @@ export function raportDlaSztabu(stan: StanSztabu): RaportWozu {
         deltaL,
         lastActivity,
         lastSeen,
+      })),
+    mieszkaniaSprawdzone: posortowane
+      .filter((m) => wizyty.has(m.meterId))
+      .map(({ meterId, buildingId, apartment, floor, status, inEvacZone }) => ({
+        meterId,
+        buildingId,
+        apartment,
+        floor,
+        status,
+        inEvacZone,
+        ...wizyty.get(meterId)!,
       })),
     wizyty: stan.zadania.map((z) => ({
       taskId: z.taskId,
