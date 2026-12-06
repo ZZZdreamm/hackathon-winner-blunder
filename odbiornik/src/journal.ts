@@ -2,7 +2,6 @@ import {
   closeSync,
   existsSync,
   fsyncSync,
-  ftruncateSync,
   mkdirSync,
   openSync,
   readFileSync,
@@ -61,10 +60,21 @@ export class Journal {
     this.dirty = false;
   }
 
-  /** Kasuje całą zawartość (koniec kryzysu z usunięciem danych). */
+  /**
+   * Kasuje całą zawartość (koniec kryzysu z usunięciem danych).
+   * Nie używamy ftruncate na deskryptorze "a+": na Windowsie taki deskryptor ma tylko prawo
+   * dopisywania (bez FILE_WRITE_DATA) i obcięcie kończy się EPERM. Dlatego zamykamy plik,
+   * obcinamy go przez otwarcie w trybie "w" i otwieramy ponownie do dopisywania.
+   */
   purge(): void {
-    ftruncateSync(this.fd, 0);
-    fsyncSync(this.fd);
+    closeSync(this.fd);
+    const fd = openSync(this.path, "w");
+    try {
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+    this.fd = openSync(this.path, "a+");
     this.dirty = false;
   }
 

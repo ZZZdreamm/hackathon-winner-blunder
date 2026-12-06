@@ -33,3 +33,22 @@ test("purge kasuje dziennik, a dopisywanie działa dalej", () => {
   assert.equal(j.readAll().lines.length, 1);
   j.close();
 });
+
+test("purge można powtarzać, a po nim flush i close działają (nowy deskryptor)", () => {
+  const path = tmpJournalPath();
+  const j = new Journal(path, 0);
+  for (let i = 0; i < 3; i++) {
+    j.append(reading({ rxTime: "2026-12-06T08:00:00Z", totalL: i }));
+    j.flush();
+    j.purge();
+    assert.equal(readFileSync(path, "utf8"), "");
+  }
+  j.append(reading({ rxTime: "2026-12-06T08:00:00Z", totalL: 9 }));
+  j.close();
+  const j2 = new Journal(path, 0);
+  assert.deepEqual(
+    j2.readAll().lines.map((l) => (l.kind === "reading" ? l.totalL : null)),
+    [9],
+  );
+  j2.close();
+});
