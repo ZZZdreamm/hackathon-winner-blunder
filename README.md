@@ -27,6 +27,12 @@ just ui-demo        # makieta odbiornika :3000 + UI :5173
 - `just ui-check`: typy, lint, testy (w tym end-to-end) i build
 
 Szczegóły, scenariusz demo i praca offline: [docs/UI.md](docs/UI.md).
+## Uruchomienie symulacji
+```bash
+just install-all     # zależności 
+just demo        # aplikacja sztabu oraz aplikacja symulacji
+```
+
 
 ## Narzędzia Pythona (szkielet startowy)
 
