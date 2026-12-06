@@ -136,21 +136,8 @@ export function evaluateMeter(
     baseT = ms(readings[0]!.rxTime);
     baseTotal = readings[0]!.totalL;
   } else {
-    // Bez punktu odniesienia nie ocenimy przyrostu, ale flaga wycieku z licznika wystarcza,
-    // żeby nie liczyć tego lokalu jako „ktoś jest” (np. strefa ewakuacji po 1. przejeździe).
-    const nowFlows = readings
-      .filter((r) => r.passId === cur.passId)
-      .map((r) => r.flowLph)
-      .filter((f): f is number => f !== null);
-    if (readings.some((r) => r.passId === cur.passId && r.flags.includes("WYCIEK"))) {
-      const flow = nowFlows.length ? round1(median(nowFlows)) : null;
-      return {
-        ...base,
-        status: "WYCIEK",
-        confidence: "WYSOKA",
-        note: `flaga wycieku z licznika${flow !== null ? ` (przepływ ${flow} l/h)` : ""}: wyciek, nie człowiek`,
-      };
-    }
+    // Bez punktu odniesienia (np. strefa ewakuacji po 1. przejeździe) niczego nie oceniamy, także
+    // wycieku: licznik nadaje flagę wycieku w każdej ramce, więc 2. przejazd i tak ją zobaczy.
     return { ...base, status: "CZEKA", confidence: "SREDNIA", note: waiting };
   }
   const deltaH = (curT - baseT) / HOUR;

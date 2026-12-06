@@ -195,14 +195,23 @@ test("strefa ewakuacji: zużycie sprzed nakazu nie daje fałszywego „KTOŚ ZOS
   assert.equal(evaluateMeter(early, afterPass1, cfg, null, evac).status, "CZEKA");
 });
 
-test("flaga wycieku bez punktu odniesienia (strefa po 1. przejeździe) daje WYCIEK, a nie CZEKA", () => {
+test("strefa po 1. przejeździe: flaga wycieku nie daje jeszcze statusu, wyciek ocenia dopiero 2. przejazd", () => {
   const evac = Date.parse("2026-12-06T06:00:00Z");
-  const rs = [
+  const pass1 = [
     reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1100, midnightL: 1000, midnightDate: "2026-12-06", flowLph: 12, flags: ["WYCIEK"], passId: 1 }),
   ];
-  const e = evaluateMeter(rs, afterPass1, cfg, null, evac);
-  assert.equal(e.status, "WYCIEK");
-  assert.match(e.note, /12 l\/h/);
+  const e1 = evaluateMeter(pass1, afterPass1, cfg, null, evac);
+  assert.equal(e1.status, "CZEKA");
+  assert.match(e1.note, /po nakazie ewakuacji/);
+
+  // 2. przejazd: licznik nadal zgłasza wyciek (stały przepływ 12 l/h przez 2 h = 24 l).
+  const pass2 = [
+    ...pass1,
+    reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1124, midnightL: 1000, midnightDate: "2026-12-06", flowLph: 12, flags: ["WYCIEK"], passId: 2 }),
+  ];
+  const e2 = evaluateMeter(pass2, afterPass2, cfg, null, evac);
+  assert.equal(e2.status, "WYCIEK");
+  assert.match(e2.note, /12 l\/h/);
 });
 
 test("strefa ewakuacji: brak zużycia od północy (sprzed nakazu) to od razu CISZA", () => {
