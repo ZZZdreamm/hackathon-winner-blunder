@@ -42,6 +42,9 @@ export interface Route {
   speedKmh: number;
   depot: LatLon;
   points: LatLon[];
+  /** Początki pierwszych przejazdów (ms, z `schedule`); potem co `repeatEveryMin` bez końca. */
+  scheduleMs: number[];
+  repeatEveryMin: number;
 }
 
 export interface Database {
@@ -151,11 +154,20 @@ export function loadDatabase(dataDir: string): Database {
       const coords = f.geometry.coordinates as [number, number][];
       const depot = f.properties?.["depot"] as [number, number] | undefined;
       const speed = Number(f.properties?.["speedKmh"] ?? 20);
+      const schedule = f.properties?.["schedule"];
+      const scheduleMs = (Array.isArray(schedule) ? schedule : [])
+        .map((s) => Date.parse(String(s)))
+        .filter((ms) => Number.isFinite(ms))
+        .sort((a, b) => a - b);
+      const repeat = Number(f.properties?.["repeatEveryMin"] ?? 120);
       route = {
         name: String(f.properties?.["name"] ?? "trasa"),
         speedKmh: Number.isFinite(speed) && speed > 0 ? speed : 20,
         depot: depot ? { lon: depot[0], lat: depot[1] } : { lon: coords[0]![0], lat: coords[0]![1] },
         points: coords.map(([lon, lat]) => ({ lat, lon })),
+        scheduleMs,
+        // Tak samo jak osiedle (osiedle/src/route.ts): brak albo zła wartość → co 120 min.
+        repeatEveryMin: Number.isFinite(repeat) && repeat > 0 ? repeat : 120,
       };
     }
   }

@@ -7,7 +7,7 @@ import { SimClock } from "./clock.js";
 import { loadDatabase } from "./db.js";
 import { EtherClient } from "./eter.js";
 import { distanceM } from "./geo.js";
-import { parseSchedule, SimulatedGps } from "./gps.js";
+import { dailySchedule, parseSchedule, routeSchedule, SimulatedGps } from "./gps.js";
 import { Journal } from "./journal.js";
 import { Receiver } from "./receiver.js";
 import { createApiServer } from "./server.js";
@@ -40,7 +40,7 @@ if (args.help) {
   --gps <sim|none>   symulowany GPS po trasa.geojson albo brak (przejazdy ręcznie)
   --rx-id <id>       identyfikator odbiornika w eterze
 
-Zmienne: CRISIS_PIN (1234), SILENCE_HOURS (6), PASS_SCHEDULE ("08:00,10:00,12:00"),
+Zmienne: CRISIS_PIN (1234), SILENCE_HOURS (6), PASS_SCHEDULE (nadpisuje harmonogram z trasa.geojson, np. "08:00,10:00"),
 PASS_RADIUS_M (350), GPS_MAX_SPEEDUP (60)`);
   process.exit(0);
 }
@@ -86,8 +86,13 @@ if (args.gps === "sim") {
   if (!db.route) {
     console.warn("[gps] brak trasa.geojson: symulowany GPS wyłączony, przejazdy przez POST /api/pass/start");
   } else {
-    gps = new SimulatedGps(db.route, parseSchedule(env["PASS_SCHEDULE"] ?? "08:00,10:00,12:00"), num("GPS_MAX_SPEEDUP", 60));
+    // Domyślnie ten sam harmonogram co osiedle (trasa.geojson); PASS_SCHEDULE tylko jako ręczne nadpisanie.
+    const schedule = env["PASS_SCHEDULE"]
+      ? dailySchedule(parseSchedule(env["PASS_SCHEDULE"]))
+      : routeSchedule(db.route.scheduleMs, db.route.repeatEveryMin);
+    gps = new SimulatedGps(db.route, schedule, num("GPS_MAX_SPEEDUP", 60));
     console.log(`[gps] trasa „${db.route.name}”, ${Math.round(gps.lengthM)} m z dojazdem, ${db.route.speedKmh} km/h`);
+    console.log(`[gps] przejazdy: ${schedule.description}`);
   }
 }
 

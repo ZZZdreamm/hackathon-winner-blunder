@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crossesSchedule, parseSchedule, SimulatedGps } from "../src/gps.js";
+import { crossesSchedule, dailySchedule, parseSchedule, routeSchedule, SimulatedGps } from "../src/gps.js";
 import { PassTracker } from "../src/passes.js";
 import type { PassLine } from "../src/types.js";
 import { fixtureDb } from "./helpers.js";
@@ -18,8 +18,29 @@ test("harmonogram przejazdów", () => {
   assert.throws(() => parseSchedule("8"));
 });
 
+test("harmonogram z trasa.geojson: lista, potem co 2 h bez końca (jak osiedle)", () => {
+  const s = routeSchedule([T("2026-12-06T10:00:00Z"), T("2026-12-06T08:00:00Z"), T("2026-12-06T12:00:00Z")], 120);
+  const at = (from: string, to: string): boolean => s.crosses(T(from), T(to));
+  assert.equal(at("2026-12-06T07:55:00Z", "2026-12-06T08:00:00Z"), true, "pierwszy z listy");
+  assert.equal(at("2026-12-06T08:00:00Z", "2026-12-06T09:59:00Z"), false, "między przejazdami");
+  assert.equal(at("2026-12-06T12:00:00Z", "2026-12-06T13:59:59Z"), false);
+  assert.equal(at("2026-12-06T13:59:00Z", "2026-12-06T14:00:00Z"), true, "pierwsze powtórzenie");
+  assert.equal(at("2026-12-06T21:59:00Z", "2026-12-06T22:00:00Z"), true);
+  assert.equal(at("2026-12-06T23:59:00Z", "2026-12-07T00:00:00Z"), true, "po północy dalej co 2 h");
+  assert.equal(at("2026-12-09T05:00:00Z", "2026-12-09T05:59:00Z"), false, "kilka dni później: 05:00–05:59 bez startu");
+  assert.equal(at("2026-12-09T05:59:00Z", "2026-12-09T06:00:00Z"), true, "kilka dni później: 06:00");
+  assert.equal(at("2026-12-06T07:00:00Z", "2026-12-06T07:59:00Z"), false, "przed pierwszym nie ma przejazdu");
+  assert.equal(at("2026-12-06T14:30:00Z", "2026-12-06T14:00:00Z"), false, "cofnięcie zegara");
+  assert.equal(routeSchedule([], 120).crosses(0, Number.MAX_SAFE_INTEGER), false, "pusta lista: tylko ręcznie");
+  assert.match(s.description, /08:00, 10:00, 12:00, potem co 120 min/);
+});
+
+test("trasa z danych ma harmonogram osiedla", () => {
+  assert.ok(db.route!.repeatEveryMin > 0);
+});
+
 test("wóz rusza o godzinie z harmonogramu, a przejazd 1/2/3 rozpoznaje się sam", () => {
-  const gps = new SimulatedGps(db.route!, parseSchedule("08:00,10:00,12:00"), 20);
+  const gps = new SimulatedGps(db.route!, dailySchedule(parseSchedule("08:00,10:00,12:00")), 20);
   const passes = new PassTracker([...db.buildings.values()].map((b) => b.center), 350);
   const lines: PassLine[] = [];
   let sim = T("2026-12-06T07:58:00Z");
@@ -48,7 +69,7 @@ test("wóz rusza o godzinie z harmonogramu, a przejazd 1/2/3 rozpoznaje się sam
 });
 
 test("przy zegarze ×600 wóz nie przeskakuje osiedla", () => {
-  const gps = new SimulatedGps(db.route!, [], 20);
+  const gps = new SimulatedGps(db.route!, dailySchedule([]), 20);
   gps.dispatch();
   gps.tick(0, 0, 1);
   let real = 0;

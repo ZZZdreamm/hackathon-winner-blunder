@@ -17,7 +17,7 @@ Bez komputera A i plików z `data/` (A2, C1): `npm run mock-eter` w jednym termi
 Makieta eteru przyjmuje komendy: `curl -X POST localhost:8080/ctl -d '{"speed":600}'`,
 `-d '{"jumpTo":"2026-12-06T09:59:00Z"}'`, `-d '{"model":{"buildingId":"A","apartment":"5","model":"OSOBA_AKTYWNA"}}'`.
 
-Zmienne: `CRISIS_PIN` (1234), `SILENCE_HOURS` (6), `PASS_SCHEDULE` ("08:00,10:00,12:00"),
+Zmienne: `CRISIS_PIN` (1234), `SILENCE_HOURS` (6), `PASS_SCHEDULE` (domyślnie brak: harmonogram jak w osiedlu z `data/trasa.geojson`, czyli `schedule` i potem co `repeatEveryMin` bez końca; zmienna, np. "08:00,10:00", tylko nadpisuje go stałymi godzinami),
 `PASS_RADIUS_M` (350), `GPS_MAX_SPEEDUP` (60).
 
 ## Co jest zrobione

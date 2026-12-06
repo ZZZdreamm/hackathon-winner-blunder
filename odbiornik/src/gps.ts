@@ -32,6 +32,48 @@ export function crossesSchedule(fromMs: number, toMs: number, schedule: number[]
   return false;
 }
 
+/** Kiedy wóz ma ruszyć: czy między `fromMs` (wyłącznie) a `toMs` (włącznie) wypada start przejazdu. */
+export interface PassSchedule {
+  crosses(fromMs: number, toMs: number): boolean;
+  /** opis do logu, np. „08:00, 10:00, 12:00, potem co 120 min” */
+  readonly description: string;
+}
+
+const hhmm = (ms: number): string => new Date(ms).toISOString().slice(11, 16);
+
+/** Stałe godziny każdego dnia (nadpisanie przez PASS_SCHEDULE). */
+export function dailySchedule(minutes: number[]): PassSchedule {
+  return {
+    crosses: (fromMs, toMs) => crossesSchedule(fromMs, toMs, minutes),
+    description: minutes.length
+      ? `codziennie ${minutes.map((m) => hhmm(m * 60_000)).join(", ")} (PASS_SCHEDULE)`
+      : "brak (przejazdy tylko ręcznie)",
+  };
+}
+
+/**
+ * Harmonogram z trasa.geojson, liczony tak samo jak w osiedlu (osiedle/src/route.ts): przejazdy
+ * o godzinach z `schedule`, potem co `repeatEveryMin` bez końca. Dzięki temu wóz rusza dokładnie
+ * wtedy, gdy osiedle zwalnia zegar na przejazd.
+ */
+export function routeSchedule(startsMs: readonly number[], repeatEveryMin: number): PassSchedule {
+  const starts = [...startsMs].sort((a, b) => a - b);
+  const repeatMs = repeatEveryMin * 60_000;
+  return {
+    crosses(fromMs, toMs) {
+      if (toMs <= fromMs || starts.length === 0) return false;
+      if (starts.some((t) => t > fromMs && t <= toMs)) return true;
+      const last = starts.at(-1)!;
+      // pierwszy powtórzony start po fromMs: last + k·repeat, k ≥ 1
+      const k = Math.max(1, Math.floor((fromMs - last) / repeatMs) + 1);
+      return last + k * repeatMs <= toMs;
+    },
+    description: starts.length
+      ? `${starts.map(hhmm).join(", ")}, potem co ${repeatEveryMin} min bez końca (trasa.geojson)`
+      : "brak schedule w trasa.geojson (przejazdy tylko ręcznie)",
+  };
+}
+
 /**
  * Symulowany GPS (B3): wóz stoi w bazie (poza zasięgiem), a o godzinach z harmonogramu albo na
  * żądanie objeżdża pętlę `trasa.geojson` i wraca. Ruch liczony jest z czasu symulacji, ale
@@ -49,7 +91,7 @@ export class SimulatedGps {
 
   constructor(
     private readonly route: Route,
-    private readonly schedule: number[],
+    private readonly schedule: PassSchedule,
     private readonly maxSpeedup: number,
   ) {
     const loop = [...route.points];
@@ -86,7 +128,7 @@ export class SimulatedGps {
     }
     const dSim = Math.max(0, simMs - this.lastSim);
     const dReal = Math.max(0, realMs - this.lastReal);
-    if (this.distance === null && crossesSchedule(this.lastSim, simMs, this.schedule)) this.distance = 0;
+    if (this.distance === null && this.schedule.crosses(this.lastSim, simMs)) this.distance = 0;
     this.lastSim = simMs;
     this.lastReal = realMs;
 

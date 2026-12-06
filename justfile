@@ -88,10 +88,9 @@ ui-gen-mapa:
 
 # ---------- Cały system: osiedle (A) + odbiornik (B) + UI (C), Node >= 20 ----------
 
-# Harmonogram GPS odbiornika (osiedle i tak dokłada przejazdy co 2 h po 12:00).
-# `export` przekazuje zmienną do każdego przepisu i działa także w Windowsie (cmd.exe nie zna składni VAR=x cmd).
-# Nadpisanie w każdym systemie: just PASS_SCHEDULE=08:00,09:00,10:00 demo
-export PASS_SCHEDULE := env_var_or_default("PASS_SCHEDULE", "08:00,10:00,12:00,14:00,16:00,18:00,20:00,22:00")
+# Harmonogram przejazdów jest w jednym miejscu: data/trasa.geojson (`schedule`, potem co `repeatEveryMin`
+# bez końca, domyślnie co 120 min). Czytają go i osiedle, i odbiornik, więc wóz rusza zawsze wtedy,
+# gdy osiedle zwalnia zegar na przejazd.
 
 # install Node dependencies of A, B and C
 install-all:
