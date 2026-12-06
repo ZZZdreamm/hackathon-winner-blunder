@@ -3,8 +3,8 @@ import { Ikona } from "../wspolne/Ikona";
 
 export function Legenda() {
   return (
-    <section className="legenda" aria-label="Legenda">
-      <h2>Legenda</h2>
+    <details className="legenda" aria-label="Legenda">
+      <summary>Legenda</summary>
       <ul>
         {Object.values(WYGLADY).map((w) => (
           <li key={w.klucz}>
@@ -14,13 +14,13 @@ export function Legenda() {
         ))}
         <li>
           <span className="legenda-woz">WÓZ</span>
-          <span>wóz z odbiornikiem, okrąg = zasięg 300 m</span>
+          <span>zasięg odbiornika 300 m</span>
         </li>
         <li>
           <span className="legenda-strefa" />
           <span>strefa ewakuacji</span>
         </li>
       </ul>
-    </section>
+    </details>
   );
 }

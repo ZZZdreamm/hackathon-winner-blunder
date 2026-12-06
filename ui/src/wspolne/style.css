@@ -1,9 +1,11 @@
 /* System wizualny (C6): ciemne tło, kontrast ≥ 7:1, czcionki ≥ 18 px, kolor zawsze z kształtem/tekstem.
- * Kolory muszą być zgodne z src/wspolne/paleta.ts (sprawdzane testem). */
+ * Kolory muszą być zgodne z src/wspolne/paleta.ts (sprawdzane testem).
+ * Styl: Material 3 (ciemny) — powierzchnie różnią się jasnością i cieniem, nie grubymi ramkami. */
 :root {
   --tlo: #0b0f14;
   --tlo-panelu: #151b23;
   --tlo-karty: #1d2530;
+  --tlo-wyzej: #26303d;
   --tekst: #ffffff;
   --tekst-drugi: #c4c9d1;
   --czerwony: #ff9999;
@@ -14,13 +16,21 @@
   --niebieski: #7cc4ff;
   --pomarancz: #ffb36b;
   --obrys: #6b7480;
-  --promien: 10px;
+  --linia: rgba(255, 255, 255, 0.08);
+  --linia-mocna: rgba(255, 255, 255, 0.14);
+  --promien: 12px;
+  --promien-duzy: 20px;
+  --cien-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --cien-2: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --cien-3: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --przejscie: 140ms cubic-bezier(0.2, 0, 0, 1);
   color-scheme: dark;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  font-family: "IBM Plex Sans", "Segoe UI", "Noto Sans", sans-serif;
   font-size: 20px;
-  line-height: 1.4;
+  line-height: 1.45;
   background: var(--tlo);
   color: var(--tekst);
+  -webkit-font-smoothing: antialiased;
 }
 
 *,
@@ -40,13 +50,15 @@ h1,
 h2,
 h3 {
   margin: 0 0 0.5rem;
-  line-height: 1.2;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 h2 {
-  font-size: 1.3rem;
+  font-size: 1.15rem;
 }
 h3 {
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 button,
@@ -56,7 +68,7 @@ input {
 }
 
 :focus-visible {
-  outline: 4px solid var(--zolty);
+  outline: 2px solid var(--niebieski);
   outline-offset: 2px;
 }
 
@@ -66,60 +78,154 @@ input {
   flex: none;
 }
 
+/* Przyciski: zaokrąglone, ton powierzchni zamiast ramek. */
 .przycisk {
-  min-height: 48px;
-  padding: 0.4rem 1rem;
-  border-radius: var(--promien);
-  border: 3px solid var(--tekst-drugi);
-  background: var(--tlo-karty);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.35rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--tekst);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
+  transition:
+    background-color var(--przejscie),
+    box-shadow var(--przejscie),
+    border-color var(--przejscie),
+    color var(--przejscie);
 }
 .przycisk:hover:not(:disabled) {
-  background: #2a3442;
+  background: rgba(255, 255, 255, 0.06);
+}
+.przycisk:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
 }
 .przycisk:disabled {
-  opacity: 0.55;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 .przycisk-glowny {
-  border-color: var(--niebieski);
-  background: #0f2a40;
+  background: var(--niebieski);
+  color: var(--tlo);
+}
+.przycisk-glowny:hover:not(:disabled) {
+  background: #9dd3ff;
+  box-shadow: var(--cien-1);
+}
+.przycisk-tonalny {
+  background: #1c3a55;
+  color: var(--tekst);
+}
+.przycisk-tonalny:hover:not(:disabled) {
+  background: #24486a;
 }
 .przycisk-niebezpieczny {
-  border-color: var(--czerwony);
-  background: #3a1414;
+  background: #4a1c1c;
+  color: var(--tekst);
+}
+.przycisk-niebezpieczny:hover:not(:disabled) {
+  background: #5c2424;
+}
+.przycisk-niebezpieczny-pelny {
+  background: var(--czerwony);
+  color: var(--tlo);
+}
+.przycisk-niebezpieczny-pelny:hover:not(:disabled) {
+  background: #ffb3b3;
 }
 .przycisk-drugi {
+  border-color: var(--linia-mocna);
+  color: var(--tekst-drugi);
+}
+.przycisk-drugi:hover:not(:disabled) {
+  color: var(--tekst);
   border-color: var(--obrys);
+}
+.przycisk-tekstowy {
+  color: var(--niebieski);
+}
+
+.przycisk-ikona {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tekst-drugi);
+  cursor: pointer;
+  transition: background-color var(--przejscie);
+}
+.przycisk-ikona:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--tekst);
 }
 
 .plakietka {
-  display: inline-block;
-  padding: 0.05rem 0.5rem;
-  border: 2px solid var(--tekst-drugi);
-  border-radius: 6px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
   font-size: 0.9rem;
   white-space: nowrap;
+  background: var(--tlo-wyzej);
+  color: var(--tekst-drugi);
 }
 .plakietka-szara {
-  border-color: var(--szary);
   color: var(--szary);
 }
 .plakietka-otwarte {
-  border-color: var(--niebieski);
+  background: #1c3a55;
   color: var(--niebieski);
 }
 .plakietka-konflikt {
-  border-color: var(--zolty);
+  background: #3d3410;
   color: var(--zolty);
+}
+.plakietka-wynik {
+  background: color-mix(in srgb, var(--kolor) 16%, var(--tlo-karty));
+  color: var(--kolor);
+}
+
+/* Pola formularzy (outlined) */
+.pole {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.pole > span {
+  font-size: 0.9rem;
+  color: var(--tekst-drugi);
+  font-weight: 500;
+}
+.pole input {
+  min-height: 52px;
+  padding: 0.4rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--linia-mocna);
+  background: var(--tlo);
+  transition: border-color var(--przejscie);
+}
+.pole input:focus {
+  outline: none;
+  border: 2px solid var(--niebieski);
+  padding: calc(0.4rem - 1px) calc(0.95rem - 1px);
 }
 
 .blad {
   color: var(--czerwony);
-  font-weight: 700;
+  font-weight: 600;
   margin: 0.4rem 0 0;
 }
 

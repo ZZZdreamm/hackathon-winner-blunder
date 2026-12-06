@@ -51,8 +51,8 @@ export function Przekroj({ budynek, liczniki, statusBudynku, wybranyLokal, simTi
           {budynek.label}
           {statusBudynku === "BUDYNEK_BEZ_WODY" && <span className="plakietka plakietka-szara">BUDYNEK BEZ WODY</span>}
         </h2>
-        <button type="button" className="przycisk przycisk-drugi" onClick={naZamknij}>
-          Zamknij ✕
+        <button type="button" className="przycisk-ikona" onClick={naZamknij} aria-label="Zamknij przekrój" title="Zamknij (Esc)">
+          ✕
         </button>
       </header>
       <div
@@ -85,7 +85,7 @@ export function Przekroj({ budynek, liczniki, statusBudynku, wybranyLokal, simTi
                     type="button"
                     role="gridcell"
                     className={`lokal${wybrany ? " wybrany" : ""}${w ? "" : " lokal-pusty"}`}
-                    style={w ? { borderColor: w.kolor } : undefined}
+                    style={w ? { ["--kolor" as string]: w.kolor } : undefined}
                     onClick={() => naWybierzLokal(nr)}
                     aria-label={`Mieszkanie ${nr}, ${nazwaPietra(p)}: ${w ? w.etykieta : "brak odczytu"}`}
                     aria-pressed={wybrany}
@@ -106,7 +106,7 @@ export function Przekroj({ budynek, liczniki, statusBudynku, wybranyLokal, simTi
       )}
       <div className="przekroj-szczegoly" aria-live="polite">
         {wybranyLokal === null ? (
-          <p>Wybierz mieszkanie, aby zobaczyć szczegóły.</p>
+          <p className="przekroj-uwaga">Wybierz mieszkanie, aby zobaczyć szczegóły.</p>
         ) : wybrane.length === 0 ? (
           <p>
             <b>m. {wybranyLokal}</b> – brak odczytu z tego mieszkania.
