@@ -31,7 +31,7 @@ export const WYGLADY = {
     ksztalt: "kolo",
     etykieta: "KTOŚ MÓGŁ ZOSTAĆ (strefa ewakuacji)",
   },
-  aktywnosc: { klucz: "aktywnosc", kolor: KOLOR.zielony, ksztalt: "kolo", etykieta: "Zużycie wody – prawdopodobnie ktoś jest" },
+  aktywnosc: { klucz: "aktywnosc", kolor: KOLOR.zielony, ksztalt: "kolo", etykieta: "Poza strefą: zużycie wody (bez działań)" },
   wyciek: { klucz: "wyciek", kolor: KOLOR.zolty, ksztalt: "trojkat", etykieta: "Wyciek – nie człowiek" },
   cisza: { klucz: "cisza", kolor: KOLOR.szary, ksztalt: "obrys-kwadrat", etykieta: "Cisza (brak zużycia)" },
   bezWody: { klucz: "bezWody", kolor: KOLOR.szary, ksztalt: "kreskowanie", etykieta: "Budynek bez wody" },
