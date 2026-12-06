@@ -3,13 +3,16 @@ import { useEffect } from "react";
 import type { MeterStatus, Status } from "../wspolne/kontrakt";
 import type { Budynek } from "../wspolne/mapa";
 import { nazwaPietra, numerLokalu, polozenieLokalu } from "../wspolne/lokale";
-import { wygladStatusu } from "../wspolne/statusy";
+import { WYNIK_UI, wygladStatusu } from "../wspolne/statusy";
+import type { WynikWizyty } from "./raport";
 import { Ikona } from "../wspolne/Ikona";
 import { godzina, ileTemu } from "../wspolne/czas";
 
 interface Props {
   budynek: Budynek;
   liczniki: MeterStatus[];
+  /** mieszkania sprawdzone przez załogę (meterId → wynik wizyty) */
+  wizyty: ReadonlyMap<string, WynikWizyty>;
   statusBudynku: Status | null;
   wybranyLokal: string | null;
   simTime: string | null;
@@ -17,7 +20,7 @@ interface Props {
   naZamknij: () => void;
 }
 
-export function Przekroj({ budynek, liczniki, statusBudynku, wybranyLokal, simTime, naWybierzLokal, naZamknij }: Props) {
+export function Przekroj({ budynek, liczniki, wizyty, statusBudynku, wybranyLokal, simTime, naWybierzLokal, naZamknij }: Props) {
   useEffect(() => {
     const naKlawisz = (e: KeyboardEvent): void => {
       if (e.key === "Escape") naZamknij();
@@ -77,7 +80,7 @@ export function Przekroj({ budynek, liczniki, statusBudynku, wybranyLokal, simTi
                 const nr = String(numerLokalu(budynek, { staircase: k, floor: p, position: poz }));
                 const lista = wgLokalu.get(nr);
                 const m = lista ? najwazniejszy(lista) : null;
-                const w = m ? wygladStatusu(m) : null;
+                const w = m ? wygladStatusu(m, wizyty.get(m.meterId)?.wynik ?? null) : null;
                 const wybrany = nr === wybranyLokal;
                 return (
                   <button
@@ -112,7 +115,7 @@ export function Przekroj({ budynek, liczniki, statusBudynku, wybranyLokal, simTi
             <b>m. {wybranyLokal}</b> – brak odczytu z tego mieszkania.
           </p>
         ) : (
-          wybrane.map((m) => <SzczegolyLicznika key={m.meterId} m={m} simTime={simTime} />)
+          wybrane.map((m) => <SzczegolyLicznika key={m.meterId} m={m} wizyta={wizyty.get(m.meterId) ?? null} simTime={simTime} />)
         )}
       </div>
     </section>
@@ -131,8 +134,9 @@ function priorytetStatusu(m: MeterStatus): number {
   return kolejnosc[m.status];
 }
 
-function SzczegolyLicznika({ m, simTime }: { m: MeterStatus; simTime: string | null }) {
-  const w = wygladStatusu(m);
+function SzczegolyLicznika({ m, wizyta, simTime }: { m: MeterStatus; wizyta: WynikWizyty | null; simTime: string | null }) {
+  const w = wygladStatusu(m, wizyta?.wynik ?? null);
+  const odczyt = wygladStatusu(m);
   return (
     <div className="szczegoly-licznika">
       <p className="szczegoly-tytul">
@@ -143,6 +147,16 @@ function SzczegolyLicznika({ m, simTime }: { m: MeterStatus; simTime: string | n
         <span style={{ color: w.kolor }}>{w.etykieta}</span>
       </p>
       <dl>
+        {wizyta && (
+          <>
+            <dt>Wizyta załogi</dt>
+            <dd>
+              {WYNIK_UI[wizyta.wynik].etykieta} · {godzina(wizyta.czasWizyty)} ({wizyta.taskId})
+            </dd>
+            <dt>Odczyt radiowy</dt>
+            <dd>{odczyt.etykieta}</dd>
+          </>
+        )}
         <dt>Licznik</dt>
         <dd>{m.meterId}</dd>
         <dt>Pewność</dt>

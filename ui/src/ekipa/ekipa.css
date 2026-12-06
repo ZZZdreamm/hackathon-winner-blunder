@@ -115,7 +115,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  min-height: 128px;
+  min-height: 168px;
   padding: 0.55rem;
   border-radius: 18px;
   border: 1px solid var(--linia-mocna);
@@ -228,7 +228,7 @@
     font-size: 2rem;
   }
   .przycisk-wyniku {
-    min-height: 104px;
+    min-height: 136px;
   }
   .wynik-symbol {
     font-size: 1.8rem;
@@ -239,7 +239,7 @@
     padding: 0.3rem 0.15rem 0.45rem;
   }
   .przycisk-wyniku {
-    min-height: 84px;
+    min-height: 104px;
   }
   .wynik-opis {
     display: none;

@@ -33,6 +33,8 @@ export interface RaportWozu {
     powod: string;
     stan: Zadanie["state"];
     wynik: Zadanie["outcome"];
+    /** np. „Ktoś był w mieszkaniu, zajęliśmy się nim” */
+    opisWyniku: string | null;
     historia: Array<{ czas: string; urzadzenie: string; wynik: string }>;
   }>;
 }
@@ -68,6 +70,16 @@ export function wizytaWMieszkaniu(meterId: string, zadania: readonly Zadanie[]):
   };
 }
 
+/** Wyniki wizyt dla wszystkich sprawdzonych mieszkań: meterId → wynik (mapa, przekrój, raport). */
+export function wizytyWgLicznika(zadania: readonly Zadanie[]): Map<string, WynikWizyty> {
+  const wynik = new Map<string, WynikWizyty>();
+  for (const meterId of new Set(zadania.map((z) => z.meterId))) {
+    const w = wizytaWMieszkaniu(meterId, zadania);
+    if (w) wynik.set(meterId, w);
+  }
+  return wynik;
+}
+
 /** Mieszkanie wymaga uwagi sztabu: ktoś w strefie, wyciek albo brak odczytu. */
 export function maProblem(m: MeterStatus): boolean {
   return (m.status === "AKTYWNOSC" && m.inEvacZone) || m.status === "WYCIEK" || m.status === "BRAK_DANYCH";
@@ -78,11 +90,7 @@ export function raportDlaSztabu(stan: StanSztabu): RaportWozu {
   const posortowane = liczniki
     .slice()
     .sort((a, b) => a.buildingId.localeCompare(b.buildingId) || Number(a.apartment) - Number(b.apartment));
-  const wizyty = new Map<string, WynikWizyty>();
-  for (const m of liczniki) {
-    const w = wizytaWMieszkaniu(m.meterId, stan.zadania);
-    if (w) wizyty.set(m.meterId, w);
-  }
+  const wizyty = wizytyWgLicznika(stan.zadania);
   const podsumowanie: Record<Status, number> = {
     AKTYWNOSC: 0,
     WYCIEK: 0,
@@ -135,6 +143,7 @@ export function raportDlaSztabu(stan: StanSztabu): RaportWozu {
       powod: OPIS_POWODU[z.reason],
       stan: z.state,
       wynik: z.outcome,
+      opisWyniku: z.outcome ? WYNIK_UI[z.outcome].opis : null,
       historia: z.history.map((e) => ({ czas: e.deviceTime, urzadzenie: e.deviceId, wynik: e.outcome })),
     })),
   };

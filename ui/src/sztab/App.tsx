@@ -13,7 +13,7 @@ import { DefinicjeSvg } from "../wspolne/Ikona";
 import { licznikiBudynku, opisPrzejazdu, reduktor, STAN_POCZATKOWY } from "./stan";
 import { polacz } from "./polaczenie";
 import { rozstrzygnij, wlaczKryzys, zakonczKryzys, zapiszWynik } from "./api";
-import { pobierzRaport, raportDlaSztabu } from "./raport";
+import { pobierzRaport, raportDlaSztabu, wizytyWgLicznika } from "./raport";
 import { MapaOsiedla } from "./Mapa";
 import { Przekroj } from "./Przekroj";
 import { ListaWizyt } from "./ListaWizyt";
@@ -52,16 +52,19 @@ export function App({ mapa }: { mapa: Mapa }) {
     return () => clearTimeout(t);
   }, [komunikat]);
 
+  // Mieszkania sprawdzone przez załogę: wynik wizyty zastępuje na mapie odczyt radiowy.
+  const wizyty = useMemo(() => wizytyWgLicznika(stan.zadania), [stan.zadania]);
+
   const podsumowania = useMemo(() => {
     const wynik: Record<string, PodsumowanieBudynku> = {};
     for (const b of mapa.budynki) {
       wynik[b.buildingId] = podsumujBudynek(
-        licznikiBudynku(stan.liczniki, b.buildingId),
+        licznikiBudynku(stan.liczniki, b.buildingId).map((m) => ({ ...m, wizyta: wizyty.get(m.meterId)?.wynik ?? null })),
         stan.statusBudynkow[b.buildingId] ?? null,
       );
     }
     return wynik;
-  }, [mapa, stan.liczniki, stan.statusBudynkow]);
+  }, [mapa, stan.liczniki, stan.statusBudynkow, wizyty]);
 
   const wybierzBudynek = useCallback((id: string) => {
     setWybranyBudynek(id);
@@ -155,6 +158,7 @@ export function App({ mapa }: { mapa: Mapa }) {
             <Przekroj
               budynek={budynek}
               liczniki={licznikiBudynku(stan.liczniki, budynek.buildingId)}
+              wizyty={wizyty}
               statusBudynku={stan.statusBudynkow[budynek.buildingId] ?? null}
               wybranyLokal={wybranyLokal}
               simTime={stan.simTime}

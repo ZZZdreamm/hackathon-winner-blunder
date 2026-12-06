@@ -44,6 +44,14 @@ export type StanZadania = "OTWARTE" | "ZAMKNIETE" | "KONFLIKT";
 export const WYNIKI = ["OK", "POMOC", "KARETKA", "NIKOGO"] as const;
 export type Wynik = (typeof WYNIKI)[number];
 
+/**
+ * Wyniki, które UI pokazuje załodze: tylko „czy ktoś był w mieszkaniu”. Szczegóły (karetka, odmowa)
+ * idą radiem służbowym. Kody w kontrakcie bez zmian: POMOC = „osoba była” (odbiornik traktuje lokal
+ * jako opuszczony), NIKOGO = „puste / nikt nie otworzył” (późniejsze zużycie wody daje nowe zadanie).
+ * OK i KARETKA zostają w kontrakcie dla zgodności i historii, ale nie są do wyboru.
+ */
+export const WYNIKI_DO_WYBORU = ["POMOC", "NIKOGO"] as const satisfies readonly Wynik[];
+
 /** KONTRAKT §6.1 zdarzenie ekipy (+ pola sztabu z §6.3 pkt 3). */
 export interface Zdarzenie {
   eventId: string;

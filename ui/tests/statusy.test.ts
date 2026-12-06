@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { STATUSY, POWODY } from "../src/wspolne/kontrakt";
-import { OPIS_POWODU, podsumujBudynek, WYGLADY, wygladStatusu } from "../src/wspolne/statusy";
+import { STATUSY, POWODY, WYNIKI, WYNIKI_DO_WYBORU } from "../src/wspolne/kontrakt";
+import { OPIS_POWODU, podsumujBudynek, WYGLADY, WYNIK_UI, wygladStatusu, wygladWizyty } from "../src/wspolne/statusy";
 import { svgKsztaltu } from "../src/wspolne/ksztalty";
 import { licznik } from "./pomocnicze";
 
@@ -79,5 +79,43 @@ describe("podsumowanie budynku", () => {
     const p = podsumujBudynek([licznik({ status: "CISZA" })], "BUDYNEK_BEZ_WODY");
     expect(p.bezWody).toBe(true);
     expect(p.glowny).toBe(WYGLADY.bezWody);
+  });
+});
+
+describe("wyniki wizyty do wyboru (UI)", () => {
+  it("załoga wybiera tylko OSOBA BYŁA albo NIKOGO; kody kontraktu bez zmian", () => {
+    expect([...WYNIKI_DO_WYBORU]).toEqual(["POMOC", "NIKOGO"]);
+    for (const w of WYNIKI_DO_WYBORU) expect(WYNIKI).toContain(w);
+    expect(WYNIK_UI.POMOC.etykieta).toBe("OSOBA BYŁA");
+    expect(WYNIK_UI.NIKOGO.opis).toBe("Mieszkanie puste albo nikt nie otworzył");
+  });
+});
+
+describe("mieszkania sprawdzone przez załogę", () => {
+  it("wynik wizyty zastępuje odczyt radiowy: OSOBA BYŁA i NIKOGO mają własny wygląd", () => {
+    const czerwone = licznik({ status: "AKTYWNOSC", inEvacZone: true });
+    expect(wygladStatusu(czerwone)).toBe(WYGLADY.aktywnoscStrefa);
+    expect(wygladStatusu(czerwone, "POMOC")).toBe(WYGLADY.sprawdzoneOsoba);
+    expect(wygladStatusu(czerwone, "NIKOGO")).toBe(WYGLADY.sprawdzonePuste);
+    // stare kody z historii: każdy wynik poza NIKOGO znaczy, że ktoś był
+    expect(wygladWizyty("OK")).toBe(WYGLADY.sprawdzoneOsoba);
+    expect(wygladWizyty("KARETKA")).toBe(WYGLADY.sprawdzoneOsoba);
+  });
+
+  it("budynek przestaje świecić na czerwono, gdy jedyne mieszkanie „ktoś został” jest sprawdzone", () => {
+    const przed = podsumujBudynek(
+      [licznik({ status: "AKTYWNOSC", inEvacZone: true }), licznik({ status: "CZEKA", inEvacZone: true })],
+      null,
+    );
+    expect(przed.glowny).toBe(WYGLADY.aktywnoscStrefa);
+    const po = podsumujBudynek(
+      [{ ...licznik({ status: "AKTYWNOSC", inEvacZone: true }), wizyta: "POMOC" }, licznik({ status: "CZEKA", inEvacZone: true })],
+      null,
+    );
+    expect(po.glowny).toBe(WYGLADY.czeka);
+    expect(po.liczniki.map((l) => [l.wyglad.klucz, l.liczba])).toEqual([
+      ["czeka", 1],
+      ["sprawdzoneOsoba", 1],
+    ]);
   });
 });

@@ -12,7 +12,9 @@ export type Ksztalt =
   | "obrys-kwadrat"
   | "obrys-kolo"
   | "krzyzyk"
-  | "kreskowanie";
+  | "kreskowanie"
+  | "ptaszek"
+  | "ptaszek-kolo";
 
 export interface Wyglad {
   /** klucz używany w legendzie i w testach */
@@ -35,9 +37,31 @@ export const WYGLADY = {
   bezWody: { klucz: "bezWody", kolor: KOLOR.szary, ksztalt: "kreskowanie", etykieta: "Budynek bez wody" },
   czeka: { klucz: "czeka", kolor: KOLOR.bialy, ksztalt: "obrys-kolo", etykieta: "Czeka na 2. przejazd" },
   brakDanych: { klucz: "brakDanych", kolor: KOLOR.szary, ksztalt: "krzyzyk", etykieta: "Brak danych – przejedź bliżej" },
+  sprawdzoneOsoba: {
+    klucz: "sprawdzoneOsoba",
+    kolor: KOLOR.pomarancz,
+    ksztalt: "ptaszek",
+    etykieta: "Sprawdzone: osoba była",
+  },
+  sprawdzonePuste: {
+    klucz: "sprawdzonePuste",
+    kolor: KOLOR.niebieski,
+    ksztalt: "ptaszek-kolo",
+    etykieta: "Sprawdzone: nikogo",
+  },
 } as const satisfies Record<string, Wyglad>;
 
-export function wygladStatusu(m: Pick<MeterStatus, "status" | "inEvacZone">): Wyglad {
+/** Wynik zamkniętej wizyty → wygląd „sprawdzone”. Każdy wynik poza NIKOGO znaczy, że ktoś był. */
+export function wygladWizyty(wynik: Wynik): Wyglad {
+  return wynik === "NIKOGO" ? WYGLADY.sprawdzonePuste : WYGLADY.sprawdzoneOsoba;
+}
+
+/**
+ * Wygląd mieszkania na mapie i w przekroju. Gdy załoga sprawdziła mieszkanie (zamknięta wizyta bez
+ * nowego zadania), pokazujemy wynik wizyty zamiast odczytu radiowego, np. „Sprawdzone: osoba była”.
+ */
+export function wygladStatusu(m: Pick<MeterStatus, "status" | "inEvacZone">, wizyta: Wynik | null = null): Wyglad {
+  if (wizyta) return wygladWizyty(wizyta);
   switch (m.status) {
     case "AKTYWNOSC":
       return m.inEvacZone ? WYGLADY.aktywnoscStrefa : WYGLADY.aktywnosc;
@@ -63,6 +87,8 @@ export function wagaWygladu(w: Wyglad): number {
     czeka: 40,
     bezWody: 30,
     cisza: 20,
+    sprawdzoneOsoba: 15,
+    sprawdzonePuste: 15,
     aktywnosc: 10,
   };
   return wagi[w.klucz] ?? 0;
@@ -78,12 +104,12 @@ export interface PodsumowanieBudynku {
 }
 
 export function podsumujBudynek(
-  liczniki: Pick<MeterStatus, "status" | "inEvacZone">[],
+  liczniki: (Pick<MeterStatus, "status" | "inEvacZone"> & { wizyta?: Wynik | null })[],
   statusBudynku: Status | null,
 ): PodsumowanieBudynku {
   const mapa = new Map<string, { wyglad: Wyglad; liczba: number }>();
   for (const m of liczniki) {
-    const w = wygladStatusu(m);
+    const w = wygladStatusu(m, m.wizyta ?? null);
     const e = mapa.get(w.klucz);
     if (e) e.liczba += 1;
     else mapa.set(w.klucz, { wyglad: w, liczba: 1 });
@@ -113,7 +139,7 @@ export interface WygladWyniku {
 
 export const WYNIK_UI: Record<Wynik, WygladWyniku> = {
   OK: { etykieta: "OK", opis: "Osoba bezpieczna", kolor: KOLOR.zielony, symbol: "✓" },
-  POMOC: { etykieta: "POMOC", opis: "Potrzebuje ewakuacji lub zaopatrzenia", kolor: KOLOR.pomarancz, symbol: "!" },
+  POMOC: { etykieta: "OSOBA BYŁA", opis: "Ktoś był w mieszkaniu, zajęliśmy się nim", kolor: KOLOR.pomarancz, symbol: "●" },
   KARETKA: { etykieta: "KARETKA", opis: "Zagrożenie życia", kolor: KOLOR.czerwony, symbol: "✚" },
-  NIKOGO: { etykieta: "NIKOGO", opis: "Nikt nie otworzył", kolor: KOLOR.szary, symbol: "∅" },
+  NIKOGO: { etykieta: "NIKOGO", opis: "Mieszkanie puste albo nikt nie otworzył", kolor: KOLOR.szary, symbol: "∅" },
 };

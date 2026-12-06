@@ -53,7 +53,7 @@ describe("raport dla sztabu (zapisywany na laptopie w wozie)", () => {
         inEvacZone: true,
         taskId: "T-1",
         wynik: "POMOC",
-        opisWyniku: "Potrzebuje ewakuacji lub zaopatrzenia",
+        opisWyniku: "Ktoś był w mieszkaniu, zajęliśmy się nim",
         czasWizyty: "2026-12-06T10:20:00Z",
       },
     ]);
@@ -63,7 +63,7 @@ describe("raport dla sztabu (zapisywany na laptopie w wozie)", () => {
     expect(r.wizyty[0]!.historia).toEqual([{ czas: "2026-12-06T10:20:00Z", urzadzenie: "WOZ-LAPTOP", wynik: "POMOC" }]);
   });
 
-  it("wynik OK ekipy przenosi mieszkanie „ktoś został” z problemów do sprawdzonych (scenariusz B m.22)", () => {
+  it("wynik OSOBA BYŁA przenosi mieszkanie „ktoś został” z problemów do sprawdzonych (scenariusz B m.22)", () => {
     const stan: StanSztabu = {
       ...STAN_POCZATKOWY,
       liczniki: { "22": licznik({ meterId: "22", buildingId: "B", apartment: "22", floor: 5, status: "AKTYWNOSC", inEvacZone: true }) },
@@ -72,15 +72,16 @@ describe("raport dla sztabu (zapisywany na laptopie w wozie)", () => {
           taskId: "T-0002",
           meterId: "22",
           state: "ZAMKNIETE",
-          outcome: "OK",
-          history: [zdarzenie({ taskId: "T-0002", outcome: "OK", deviceTime: "2026-12-06T12:05:26Z" })],
+          outcome: "POMOC",
+          history: [zdarzenie({ taskId: "T-0002", outcome: "POMOC", deviceTime: "2026-12-06T12:05:26Z" })],
         }),
       ],
     };
     const r = raportDlaSztabu(stan);
     expect(r.mieszkaniaZProblemami).toEqual([]);
     expect(r.mieszkaniaSprawdzone).toHaveLength(1);
-    expect(r.mieszkaniaSprawdzone[0]).toMatchObject({ apartment: "22", wynik: "OK", opisWyniku: "Osoba bezpieczna", czasWizyty: "2026-12-06T12:05:26Z" });
+    expect(r.mieszkaniaSprawdzone[0]).toMatchObject({ apartment: "22", wynik: "POMOC", opisWyniku: "Ktoś był w mieszkaniu, zajęliśmy się nim", czasWizyty: "2026-12-06T12:05:26Z" });
+    expect(r.wizyty[0]).toMatchObject({ wynik: "POMOC", opisWyniku: "Ktoś był w mieszkaniu, zajęliśmy się nim" });
     // licznik nadal pokazuje to, co zmierzył radiem
     expect(r.podsumowanie.AKTYWNOSC).toBe(1);
   });

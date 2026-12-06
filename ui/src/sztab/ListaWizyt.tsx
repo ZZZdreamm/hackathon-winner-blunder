@@ -4,7 +4,7 @@
  * Konflikty (KONTRAKT §6.3) zostają obsłużone, gdyby zgłoszenia przyszły z kilku urządzeń.
  */
 import { useState } from "react";
-import { WYNIKI, type Wynik, type Zadanie } from "../wspolne/kontrakt";
+import { WYNIKI_DO_WYBORU, type Wynik, type Zadanie } from "../wspolne/kontrakt";
 import { OPIS_POWODU, WYNIK_UI } from "../wspolne/statusy";
 import { nazwaPietra } from "../wspolne/lokale";
 import { godzina } from "../wspolne/czas";
@@ -140,7 +140,7 @@ function KartaZadania({
         <ul className="historia" aria-label="Historia raportów">
           {z.history.map((e) => (
             <li key={e.eventId}>
-              {godzina(e.deviceTime)} · {e.deviceId}: <b style={{ color: WYNIK_UI[e.outcome].kolor }}>{e.outcome}</b>
+              {godzina(e.deviceTime)} · {e.deviceId}: <b style={{ color: WYNIK_UI[e.outcome].kolor }}>{WYNIK_UI[e.outcome].etykieta}</b>
               {e.resolve ? " (rozstrzygnięcie)" : ""}
             </li>
           ))}
@@ -150,7 +150,7 @@ function KartaZadania({
         <div className="rozstrzygniecie">
           <p>Rozstrzygnij jako szef sztabu:</p>
           <div className="rozstrzygniecie-przyciski">
-            {WYNIKI.map((w) => (
+            {WYNIKI_DO_WYBORU.map((w) => (
               <button
                 key={w}
                 type="button"
@@ -169,7 +169,7 @@ function KartaZadania({
         <div className="wynik-wizyty">
           <p>{z.state === "OTWARTE" ? "Wynik wizyty" : "Popraw wynik wizyty"}</p>
           <div className="wynik-wizyty-przyciski">
-            {WYNIKI.map((w) => (
+            {WYNIKI_DO_WYBORU.map((w) => (
               <button
                 key={w}
                 type="button"

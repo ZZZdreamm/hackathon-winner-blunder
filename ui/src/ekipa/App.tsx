@@ -3,7 +3,7 @@
  * licznik niewysłanych zgłoszeń. Jedno kliknięcie = raport; przez 5 s można go cofnąć.
  */
 import { useEffect, useState } from "react";
-import { WYNIKI, type Wynik, type Zadanie } from "../wspolne/kontrakt";
+import { WYNIKI_DO_WYBORU, type Wynik, type Zadanie } from "../wspolne/kontrakt";
 import { OPIS_POWODU, WYNIK_UI } from "../wspolne/statusy";
 import { nazwaPietra } from "../wspolne/lokale";
 import { godzinaLokalna } from "../wspolne/czas";
@@ -98,7 +98,7 @@ export function App({ silnik }: { silnik: SilnikSynchronizacji }) {
             </h1>
             <p className="ekipa-powod">{OPIS_POWODU[zadanie.reason]}</p>
             <div className="ekipa-przyciski">
-              {WYNIKI.map((w) => (
+              {WYNIKI_DO_WYBORU.map((w) => (
                 <button
                   key={w}
                   type="button"
@@ -133,7 +133,7 @@ export function App({ silnik }: { silnik: SilnikSynchronizacji }) {
       {ostatnie && zgloszenieWOutboxie && (
         <div className="ekipa-potwierdzenie" role="status">
           <span>
-            Zapisano: <b>{ostatnie.outcome}</b> · m. {ostatnie.zadanie.apartment}
+            Zapisano: <b>{WYNIK_UI[ostatnie.outcome].etykieta}</b> · m. {ostatnie.zadanie.apartment}
           </span>
           <button type="button" className="przycisk przycisk-drugi" onClick={() => void cofnij()}>
             Cofnij ({Math.max(0, Math.ceil((ostatnie.doMs - teraz) / 1000))} s)
