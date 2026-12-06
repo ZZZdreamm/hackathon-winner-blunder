@@ -89,8 +89,9 @@ ui-gen-mapa:
 # ---------- Cały system: osiedle (A) + odbiornik (B) + UI (C), Node >= 20 ----------
 
 # Harmonogram GPS odbiornika (osiedle i tak dokłada przejazdy co 2 h po 12:00).
-# Nadpisanie: PASS_SCHEDULE="08:00,09:00,10:00" just demo
-pass_schedule := env_var_or_default("PASS_SCHEDULE", "08:00,10:00,12:00,14:00,16:00,18:00,20:00,22:00")
+# `export` przekazuje zmienną do każdego przepisu i działa także w Windowsie (cmd.exe nie zna składni VAR=x cmd).
+# Nadpisanie w każdym systemie: just PASS_SCHEDULE=08:00,09:00,10:00 demo
+export PASS_SCHEDULE := env_var_or_default("PASS_SCHEDULE", "08:00,10:00,12:00,14:00,16:00,18:00,20:00,22:00")
 
 # install Node dependencies of A, B and C
 install-all:
@@ -104,11 +105,11 @@ osiedle:
 
 # B: receiver in the vehicle (API :3000); default ether ws://localhost:8080/air, e.g. just odbiornik --eter ws://192.168.1.10:8080/air
 odbiornik *args:
-    PASS_SCHEDULE="{{pass_schedule}}" npm --prefix odbiornik start -- {{args}}
+    npm --prefix odbiornik start -- {{args}}
 
 # A + B + C together (Ctrl+C stops all): panel :8080, sztab :5173, ekipa :5173/ekipa/
 demo:
-    PASS_SCHEDULE="{{pass_schedule}}" node tools/uruchom.mjs demo
+    node tools/uruchom.mjs demo
 
 # tests of A, B and C
 check-all:

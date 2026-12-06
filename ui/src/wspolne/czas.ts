@@ -9,13 +9,6 @@ const fmtGodzina = new Intl.DateTimeFormat("pl-PL", {
   minute: "2-digit",
 });
 
-const fmtGodzinaSek = new Intl.DateTimeFormat("pl-PL", {
-  timeZone: "UTC",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-});
-
 function data(iso: string | null | undefined): Date | null {
   if (!iso) return null;
   const d = new Date(iso);
@@ -33,11 +26,6 @@ const fmtGodzinaLokalna = new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", mi
 export function godzinaLokalna(iso: string | null | undefined): string {
   const d = data(iso);
   return d ? fmtGodzinaLokalna.format(d) : "–";
-}
-
-export function godzinaZSekundami(iso: string | null | undefined): string {
-  const d = data(iso);
-  return d ? fmtGodzinaSek.format(d) : "–";
 }
 
 /** „71:59” — godziny:minuty pozostałe do `doIso` liczone od `odIso`. Ujemne → „00:00”. */

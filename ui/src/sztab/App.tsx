@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import type { Mapa } from "../wspolne/mapa";
 import type { Wynik, Zadanie } from "../wspolne/kontrakt";
 import { podsumujBudynek, type PodsumowanieBudynku } from "../wspolne/statusy";
-import { godzinaZSekundami } from "../wspolne/czas";
+import { godzina } from "../wspolne/czas";
 import { adresyOdbiornika } from "../wspolne/adresy";
 import { DefinicjeSvg } from "../wspolne/Ikona";
 import { licznikiBudynku, opisPrzejazdu, reduktor, STAN_POCZATKOWY } from "./stan";
@@ -114,7 +114,7 @@ export function App({ mapa }: { mapa: Mapa }) {
         </div>
         <div className="pasek-czas">
           <span className="pasek-zegar" aria-label="Czas symulacji">
-            {godzinaZSekundami(stan.simTime)}
+            {godzina(stan.simTime)}
           </span>
           <span className={`pasek-przejazd${przejazd.wTrakcie ? " w-trakcie" : ""}`}>{przejazd.tekst}</span>
         </div>
