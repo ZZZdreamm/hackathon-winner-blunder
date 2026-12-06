@@ -8,7 +8,7 @@ Diagram (lewo → prawo):
 
 ```
 przejazd 1 (08:00)        przejazd 2 (10:00)            werdykt
-stan 1 000 l       ──Δ──▶  stan 1 038 l, przepływ 0/360   ● KTOŚ JEST (Δ = 38 l w 2 h)
+stan 1 000 l       ──Δ──▶  stan 1 038 l, przepływ 0/360   ● PRAWDOPODOBNIE KTOŚ JEST (Δ = 38 l w 2 h)
 stan 4 210 l       ──Δ──▶  stan 4 210 l                   ■ CISZA od 10 h (od północy)
 ```
 
@@ -32,7 +32,7 @@ Stopka: dekodujemy ramki sami (AES-128, EN 13757), kluczami wodociągu, tylko w 
 | Ekipa zabrała osobę, a licznik pokazuje zużycie sprzed wizyty | znowu czerwona kropka | ✓ **zabrany**: liczymy tylko zużycie po wizycie |
 | Ekipa: „NIKOGO”, potem woda dalej leci | sprawa zamknięta | nowe zadanie **AKTYWNOŚĆ PO WIZYCIE** |
 
-**Kolejka wizyt:** P1 = ktoś został w strefie ewakuacji (przyrost zużycia po nakazie); P3 = wyciek w strefie. Cisza i brak danych nie wysyłają ekipy.
+**Kolejka wizyt:** P1 = ktoś mógł zostać w strefie ewakuacji (przyrost zużycia po nakazie); P3 = wyciek w strefie. Cisza i brak danych nie wysyłają ekipy.
 
 **Dwie ekipy offline, sprzeczne raporty** (NIKOGO i KARETKA): wygrywa KARETKA, oba raporty zostają w historii, sztab widzi „sprzeczne raporty”.
 

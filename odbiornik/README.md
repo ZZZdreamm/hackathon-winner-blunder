@@ -51,8 +51,10 @@ podmienić; testy w `test/wmbus.test.ts` pilnują zgodności.
 
 ## Doprecyzowania reguł z PLAN §6
 
-- `CISZA` wymaga braku przyrostu (< 3 l) przez ≥ `SILENCE_HOURS`, liczonego z całej historii
-  (także stanu o północy). Krótsza cisza to `CZEKA` („za krótko, by ocenić”). Cisza nie tworzy zadań.
+- `CZEKA` tylko wtedy, gdy nie ma punktu odniesienia (pierwszy odczyt, w strefie: pierwszy po nakazie
+  ewakuacji, po wizycie: pierwszy po wizycie). Gdy jest z czym porównać, a przyrostu brak (< 3 l), status
+  to `CISZA`: z pewnością wysoką po ≥ `SILENCE_HOURS` ciszy (licząc całą historię, także stan o północy),
+  krócej ze średnią. Cisza nie tworzy zadań.
 - `BUDYNEK_BEZ_WODY` nie dotyczy budynków w strefie ewakuacji: tam cisza całego budynku to skutek
   ewakuacji, a nie brak wody.
 - Po wizycie zakończonej `POMOC`/`KARETKA` licznik jest oceniany tylko na odczytach po wizycie, więc

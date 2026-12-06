@@ -40,7 +40,7 @@ Vite przekazuje `/ui` (WebSocket) i `/api` do `ODBIORNIK` (domyślnie `localhost
 ### Scenariusz na makiecie
 
 1. Kliknij **Włącz tryb kryzysowy**, PIN `1234`. Po ok. 2 s wóz wyjeżdża z bazy (przejazd 1, 08:00).
-2. Przejazd 1: połowa liczników (z rekordem dobowym) od razu ma status, reszta dostaje ○ „Czeka na 2. przejazd”. Blok D jest kreskowany (bez wody).
+2. Przejazd 1: połowa liczników (z rekordem dobowym) od razu ma status, reszta dostaje ○ „Za mało danych – czeka na kolejny przejazd”. Blok D jest kreskowany (bez wody).
 3. Po powrocie do bazy i ok. 8 s przerwy rusza przejazd 2 (10:00). Pojawiają się ● czerwone A m. 5, B m. 23, C m. 61, ▲ wyciek B m. 17, ✕ brak danych F m. 79 i 80 oraz kolejka: P1 strefa ×3, P3 wyciek.
 4. Pracownik wraca do wozu i na laptopie klika wynik wizyty na karcie mieszkania: **OSOBA BYŁA** albo **NIKOGO**. Szczegóły (karetka, odmowa wyjścia) idą radiem służbowym. W kontrakcie to nadal kody `POMOC` i `NIKOGO`; `OK` i `KARETKA` zostają w kontrakcie, ale UI ich nie pokazuje. Wynik można poprawić, klikając kartę i inny przycisk. Mieszkanie z zamkniętą wizytą zmienia wygląd na mapie, w liczbach przy bloku i w przekroju: **✓ Sprawdzone: osoba była** (pomarańczowy ptaszek) albo **Sprawdzone: nikogo** (niebieski ptaszek w kółku). Odczyt radiowy nadal widać w szczegółach mieszkania. Gdy odbiornik otworzy dla mieszkania nowe zadanie (np. aktywność po wizycie „nikogo”), mieszkanie wraca do koloru z odczytu. Po przejazdach **Raport dla sztabu** zapisuje plik do przekazania w bazie.
 5. Przejazd 3 (12:00): A m. 5 bez aktywności.

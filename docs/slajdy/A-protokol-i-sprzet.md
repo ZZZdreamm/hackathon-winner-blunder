@@ -13,7 +13,7 @@ Grafiki 1920×1080 (PNG do Google Slides, SVG do PowerPoint/Keynote). Generator:
 - Część jawna (niebieska) mówi tylko, który licznik nadaje. Numer licznika zamieniamy na adres dzięki bazie wodociągów.
 - Stan licznika jest zaszyfrowany AES-128. Klucze ma wodociąg, a w naszym systemie odblokowuje je dopiero tryb kryzysowy.
 - Po odszyfrowaniu mamy stan w litrach, a część liczników podaje też stan o północy. Wtedy jeden przejazd wystarcza, żeby wiedzieć, czy dziś ktoś odkręcał wodę.
-- Przyrost stanu między przejazdami oznacza, że ktoś jest w mieszkaniu.
+- Przyrost stanu między przejazdami oznacza, że w mieszkaniu prawdopodobnie ktoś jest (sprawdza to ekipa).
 
 ## Slajd A2: „Tor odbiorczy”
 

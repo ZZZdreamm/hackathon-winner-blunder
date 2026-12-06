@@ -117,14 +117,17 @@ test("BRAK_DANYCH: licznik nieodebrany w ostatnim zakończonym przejeździe", ()
   assert.equal(evaluateMeter(seen2, during3, cfg).status, "AKTYWNOSC", "w trakcie przejazdu 3 liczy się stan z 2");
 });
 
-test("cisza krótsza niż próg: CZEKA („za krótko, by ocenić”)", () => {
+test("cisza krótsza niż próg: CISZA ze średnią pewnością (CZEKA tylko bez punktu odniesienia)", () => {
   const rs = [
     reading({ rxTime: "2026-12-06T08:00:00Z", totalL: 1000, passId: 1 }),
     reading({ rxTime: "2026-12-06T10:00:00Z", totalL: 1001, passId: 2 }),
   ];
   const e = evaluateMeter(rs, afterPass2, cfg);
-  assert.equal(e.status, "CZEKA");
-  assert.match(e.note, /za krótko/);
+  assert.equal(e.status, "CISZA");
+  assert.equal(e.confidence, "SREDNIA");
+  assert.match(e.note, /brak zużycia od 2 h.*pewność od 6 h/);
+  // jeden odczyt bez rekordu dobowego: nie ma z czym porównać
+  assert.equal(evaluateMeter(rs.slice(0, 1), afterPass1, cfg).status, "CZEKA");
 });
 
 test("czas ciszy liczony z całej historii (także z rekordu dobowego)", () => {
@@ -149,9 +152,9 @@ test("po wizycie POMOC/KARETKA liczy się tylko zużycie po wizycie", () => {
   assert.equal(evaluateMeter(before, afterPass2, cfg).status, "AKTYWNOSC", "bez wizyty: przyrost między przejazdami");
   const ps3: PassState = { lastEndedPass: 3, currentPass: 3, inPass: false };
   const e = evaluateMeter(before, ps3, cfg, visitAt);
-  assert.equal(e.status, "CZEKA");
+  assert.equal(e.status, "CISZA");
   assert.equal(e.deltaL, 0);
-  assert.match(e.note, /po wizycie bez zużycia/);
+  assert.match(e.note, /po wizycie brak zużycia/);
 
   const stillThere = [...before, reading({ rxTime: "2026-12-06T12:06:00Z", totalL: 1045, flowLph: 360, passId: 3 })];
   assert.equal(evaluateMeter(stillThere, ps3, cfg, visitAt).status, "AKTYWNOSC", "ktoś dalej jest w lokalu");

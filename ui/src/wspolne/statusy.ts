@@ -29,13 +29,13 @@ export const WYGLADY = {
     klucz: "aktywnoscStrefa",
     kolor: KOLOR.czerwony,
     ksztalt: "kolo",
-    etykieta: "KTOŚ ZOSTAŁ (strefa ewakuacji)",
+    etykieta: "KTOŚ MÓGŁ ZOSTAĆ (strefa ewakuacji)",
   },
-  aktywnosc: { klucz: "aktywnosc", kolor: KOLOR.zielony, ksztalt: "kolo", etykieta: "Aktywność – ktoś jest" },
+  aktywnosc: { klucz: "aktywnosc", kolor: KOLOR.zielony, ksztalt: "kolo", etykieta: "Zużycie wody – prawdopodobnie ktoś jest" },
   wyciek: { klucz: "wyciek", kolor: KOLOR.zolty, ksztalt: "trojkat", etykieta: "Wyciek – nie człowiek" },
   cisza: { klucz: "cisza", kolor: KOLOR.szary, ksztalt: "obrys-kwadrat", etykieta: "Cisza (brak zużycia)" },
   bezWody: { klucz: "bezWody", kolor: KOLOR.szary, ksztalt: "kreskowanie", etykieta: "Budynek bez wody" },
-  czeka: { klucz: "czeka", kolor: KOLOR.bialy, ksztalt: "obrys-kolo", etykieta: "Czeka na 2. przejazd" },
+  czeka: { klucz: "czeka", kolor: KOLOR.bialy, ksztalt: "obrys-kolo", etykieta: "Za mało danych – czeka na kolejny przejazd" },
   brakDanych: { klucz: "brakDanych", kolor: KOLOR.szary, ksztalt: "krzyzyk", etykieta: "Brak danych – przejedź bliżej" },
   sprawdzoneOsoba: {
     klucz: "sprawdzoneOsoba",
@@ -125,7 +125,7 @@ export function podsumujBudynek(
 }
 
 export const OPIS_POWODU: Record<Powod, string> = {
-  STREFA_AKTYWNOSC: "Ktoś został w strefie ewakuacji",
+  STREFA_AKTYWNOSC: "Zużycie wody po nakazie ewakuacji – ktoś mógł zostać",
   WYCIEK: "Wyciek w strefie (informacja dla wodociągów)",
   AKTYWNOSC_PO_WIZYCIE: "Aktywność po wizycie „nikogo”",
 };

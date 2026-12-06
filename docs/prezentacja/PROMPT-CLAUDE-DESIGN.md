@@ -7,7 +7,7 @@
 | # | Slajd | Czas | Jedno zdanie, które ma zostać w głowie jury |
 |---|---|---|---|
 | 1 | Problem | 0:40 | W kryzysie najbardziej zagrożeni są ci, którzy nie zadzwonią po pomoc. |
-| 2 | Rozwiązanie | 1:00 | Wodomierz radiowy nadaje sam, także w blackoucie. Przyrost zużycia oznacza, że ktoś jest w mieszkaniu. |
+| 2 | Rozwiązanie | 1:00 | Wodomierz radiowy nadaje sam, także w blackoucie. Przyrost zużycia oznacza, że w mieszkaniu prawdopodobnie ktoś jest. |
 | 3 | Sprzęt i kontrakt | 0:50 | Wszystko z półki za mniej niż 700 zł na pojazd, w otwartym standardzie Wireless M-Bus. |
 | 4 | Dlaczego to działa w kryzysie | 0:40 | Odsiew fałszywych alarmów, zero chmury, prywatność wbudowana w projekt. |
 | 5 | Demo (film) | 1:40 | 4 godziny kryzysu w 90 sekund. |
@@ -32,7 +32,7 @@ ZASADY
   Wszystko, co prelegent mówi, idzie do notatek prelegenta (podaję je niżej przy każdym slajdzie).
 - Nie wymyślaj liczb, statystyk, cytatów ani logo firm. Używaj tylko faktów z tego opisu.
 - Styl: ciemne tło #0b0f14, tekst #f2f5f8, akcent #4cc2ff. Kolory znaczeniowe, te same co w naszej
-  aplikacji: czerwony #ff5a5f = „ktoś został w strefie ewakuacji”,
+  aplikacji: czerwony #ff5a5f = „ktoś mógł zostać w strefie ewakuacji”,
   bursztynowy #ffb020 = „wyciek”, zielony #2fbf71 = „aktywność / OK”, szary #6f7f99 = „brak danych”.
 - Wysoki kontrast i duże fonty (tytuły ≥ 40 pt, tekst ≥ 24 pt): ma być czytelne z końca sali.
   Proste ikony liniowe, bez zdjęć stockowych. Spójny układ: tytuł zawsze w tym samym miejscu.
@@ -56,7 +56,7 @@ Diagram: 3 kroki poziomo ze strzałkami:
  1. „Licznik nadaje sam”: wodomierz radiowy nadaje stan na własnej baterii (10–12 lat),
     także w blackoucie.
  2. „Wóz przejeżdża”: straż, patrol albo autobus miejski z tanim odbiornikiem radiowym.
- 3. „Przyrost = ktoś jest”: mapa znaków życia i kolejka wizyt.
+ 3. „Przyrost = znak życia”: mapa znaków życia i kolejka wizyt.
 Pasek na dole slajdu: „Mieszkaniec nic nie musi robić. Od 1.01.2027 zdalny odczyt jest obowiązkowy
 dla wodomierzy ciepłej wody i podzielników ciepła w blokach.”
 Notatki prelegenta: „Wodomierze radiowe co kilkanaście sekund do kilku minut nadają swój stan.
@@ -107,7 +107,7 @@ Duże pole wideo 16:9 zajmujące ok. 80% slajdu. Wstaw dołączony plik MP4 (odt
 kliknięciu, bez automatycznego startu). Jeśli pliku nie ma, zostaw wyraźnie oznaczone miejsce
 „WIDEO DEMO” w tym samym rozmiarze.
 Pod wideo jedna linia legendy w kolorach znaczeniowych:
- ● ktoś został w strefie  ● wyciek (odsiany)  ● brak danych
+ ● ktoś mógł zostać w strefie  ● wyciek (odsiany)  ● brak danych
 Notatki prelegenta: „Komputer po lewej to osiedle: 480 symulowanych wodomierzy nadających
 prawdziwe, szyfrowane ramki. Komputer po prawej to wóz ratowniczy, który zna tylko to, co odbierze
 radiem. Pierwszy przejazd o 8:00: budynki zapalają się w miarę przejazdu, a każdy przejazd trwa

@@ -227,18 +227,17 @@ export function evaluateMeter(
       note: `przyrost ${round1(deltaL)} l w ${fmtH(deltaH)}`,
     };
   }
-  if (silentH >= cfg.silenceH) {
-    return { ...common, lastActivity, status: "CISZA", confidence: "WYSOKA", note: `brak zużycia od ${fmtH(silentH)}` };
-  }
-  if (sinceVisit) {
-    return { ...common, lastActivity, status: "CZEKA", confidence: "SREDNIA", note: `po wizycie bez zużycia od ${fmtH(silentH)}` };
-  }
+  // Jest punkt odniesienia i nie ma przyrostu: to CISZA (CZEKA tylko bez punktu odniesienia).
+  // Krótka cisza (np. 2 h między przejazdami) ma średnią pewność: ktoś mógł np. spać.
+  const sure = silentH >= cfg.silenceH;
   return {
     ...common,
     lastActivity,
-    status: "CZEKA",
-    confidence: "SREDNIA",
-    note: `cisza od ${fmtH(silentH)}, za krótko, by ocenić (próg ${cfg.silenceH} h)`,
+    status: "CISZA",
+    confidence: sure ? "WYSOKA" : "SREDNIA",
+    note:
+      `${sinceVisit ? "po wizycie brak" : "brak"} zużycia od ${fmtH(silentH)}` +
+      (sure ? "" : ` (krótko: pewność od ${cfg.silenceH} h)`),
   };
 }
 
