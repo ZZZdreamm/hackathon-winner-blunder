@@ -131,9 +131,9 @@ Drugi przypadek (wyciek): ID 25120043, ACC `2A`, stan = północ = 88 210 l, prz
 ### 2.3. Model propagacji (implementacja A)
 
 - Każdy licznik nadaje co **2–4 s czasu rzeczywistego** (z losowym przesunięciem; `TX_MIN_MS`/`TX_MAX_MS`). Wartości liczone są z czasu symulacji, a ACC rośnie o 1 przy każdej ramce, także nieodebranej.
-- Ramka trafia do odbiornika, gdy odległość d ≤ **300 m** (`RANGE_M`). Prawdopodobieństwo odbioru sygnału: `0,95 − 0,6·(d/300)²`.
+- Ramka trafia do odbiornika, gdy odległość d ≤ **150 m** (`RANGE_M`). Apator podaje do ok. 300 m w terenie otwartym; między blokami przyjmujemy ostrożnie połowę. Prawdopodobieństwo odbioru sygnału: `0,95 − 0,6·(d/150)²`.
 - **Kolizje (ALOHA):** dodatkowo ramka przeżywa z prawdopodobieństwem `exp(−2 · 0,008 s · Σ 1/txIntervalS)`, gdzie suma obejmuje nadające liczniki w zasięgu odbiornika (dla 160 liczników daje to ok. 0,85). Liczy się to z fizycznych interwałów liczników, a nie z przyspieszonego zegara demo.
-- `rssi = round(−40 − 25·log10(max(d,1)) ± 3)` dBm, czyli od ok. −37 dBm tuż przy liczniku do ok. −105 dBm przy 300 m.
+- `rssi = round(−40 − 25·log10(max(d,1)) ± 3)` dBm, czyli od ok. −37 dBm tuż przy liczniku do ok. −94 dBm przy 150 m.
 - Licznik z `txWindow` (§4) poza oknem nie nadaje.
 - **Automatyczna prędkość zegara:** gdy szybki zegar (> ×5) wjeżdża w przejazd, symulator cofa go do startu przejazdu i zwalnia do ×5. Po końcu przejazdu przyspiesza do ×60 (`PASS_SPEED`, `AFTER_PASS_SPEED`).
 
@@ -224,9 +224,9 @@ Wgrywane **przed kryzysem**. Nie zawierają żadnych danych osobowych.
 |---|---|---|
 | `osiedle.geojson` | Polygon na każdy budynek | `buildingId`, `label` („Blok A”), `staircases`, `floors`, `aptsPerFloor` |
 | `strefa.geojson` | Polygon | `zoneId`, `name` („Strefa ewakuacji – zalew”), `evacuationOrderedAt` |
-| `trasa.geojson` | LineString (zamknięta pętla) | `name`, `speedKmh` (30), `depot` [lon, lat]: postój między przejazdami, poza zasięgiem, `schedule` (godziny startu przejazdów ISO: 08:00, 10:00, 12:00), `repeatEveryMin` (kolejne przejazdy po liście, 120) |
+| `trasa.geojson` | LineString (zamknięta pętla) | `name`, `speedKmh` (20), `depot` [lon, lat]: postój między przejazdami, poza zasięgiem, `schedule` (godziny startu przejazdów ISO: 08:00, 10:00, 12:00), `repeatEveryMin` (kolejne przejazdy po liście, 120) |
 
-**Przejazd** numer `n` zaczyna się o `schedule[n-1]` w `depot`. Wóz jedzie stałą prędkością po ścieżce baza → pętla (od pierwszego do ostatniego punktu) → baza. Przejazd trwa `długość ścieżki / prędkość` (dla Saskiej Kępy: 2050 m pętli + 1043 m dojazdu i powrotu przy 30 km/h, czyli ok. 371 s czasu symulacji). Poza przejazdem wóz stoi w `depot`. Tak samo działa symulowany GPS odbiornika (`odbiornik/src/gps.ts`) i klasa `Route` w `osiedle/src/route.ts` (`positionAt(t)`, `passAt(t)`). Baza musi stać dalej niż promień przejazdu odbiornika (`PASS_RADIUS_M`, 350 m) od każdego bloku.
+**Przejazd** numer `n` zaczyna się o `schedule[n-1]` w `depot`. Wóz jedzie stałą prędkością po ścieżce baza → pętla (od pierwszego do ostatniego punktu) → baza. Przejazd trwa `długość ścieżki / prędkość` (dla Saskiej Kępy: 3318 m pętli + 1043 m dojazdu i powrotu przy 20 km/h, czyli ok. 785 s czasu symulacji). Pętla wjeżdża na podwórka bloków E i F, żeby przy zasięgu 150 m każdy blok był w zasięgu ok. 2–3 min. Poza przejazdem wóz stoi w `depot`. Tak samo działa symulowany GPS odbiornika (`odbiornik/src/gps.ts`) i klasa `Route` w `osiedle/src/route.ts` (`positionAt(t)`, `passAt(t)`). Baza musi stać dalej niż promień przejazdu odbiornika (`PASS_RADIUS_M`, 350 m) od każdego bloku.
 
 **Mapa demo to prawdziwy fragment Warszawy (Saska Kępa) z OpenStreetMap.** Generator `python3 tools/gen_mapa_warszawa.py` tworzy `osiedle.geojson` (6 prawdziwych obrysów bloków: al. Stanów Zjednoczonych 16 i 20, Lotaryńska 48, Saska 10 i 6, Afrykańska 7, z polami `address` i `osmId`), `strefa.geojson` (od Wisły do granicy między blokami C i D), `trasa.geojson` (pętla wyznaczona po prawdziwych ulicach) oraz podkład **`warszawa-osm.geojson`**: obiekty z `properties.kind` ∈ `road` (z `class` i opcjonalnie `name`), `building`, `water` (w tym Wisła) i `park`, plus `attribution`. Podkład jest wkompilowany w UI i serwowany przez panel osiedla (`GET /data/warszawa-osm.geojson`), więc mapa działa offline. Dane: © OpenStreetMap contributors (ODbL), atrybucja jest widoczna na mapie. Model bloku (2 klatki × 10 pięter × 4 lokale) jest umowny: numeracja liczników się nie zmienia.
 

@@ -21,8 +21,8 @@ Mieszkaniec nie musi nic robić. System pomaga ludziom, którzy nie mogą wezwa�
 | Twierdzenie | Status | Jak mówić na slajdzie |
 |---|---|---|
 | „Od 2027 wszystkie wodomierze muszą być radiowe” | **Nieprecyzyjne.** Obowiązek dotyczy **ciepłomierzy, podzielników kosztów ogrzewania i wodomierzy ciepłej wody** w budynkach wielolokalowych. Urządzenia zamontowane przed 22.05.2021 trzeba wymienić na zdalnie odczytywalne do **1.01.2027** (ustawa z 20.04.2021 o zmianie ustawy o efektywności energetycznej, wdrożenie dyrektywy EED, art. 9c). Zimnej wody przepis nie obejmuje, ale wodociągi i tak masowo przechodzą na odczyt radiowy. | „Od 1.01.2027 praktycznie każde mieszkanie w bloku z ciepłą wodą z sieci ma co najmniej jedno urządzenie radiowe.” |
-| Apator AT-WMBUS-04 | moduł radiowy z wejściem impulsowym, 868,95 MHz, zasięg do ok. 300 m, bateria do 12 lat, przesyła m.in. aktualną objętość, historię objętości, przepływ i zdarzenia (alarmy) | przykład licznika „z półki” |
-| Apator AT-WMBUS-08 / -16 | tryb **Wireless M-Bus T1**, 868,95 MHz, jednokierunkowo, zasięg < 300 m w terenie otwartym. **AT-WMBUS-16-2 wycofany z produkcji**, ale wciąż zainstalowany | |
+| Apator AT-WMBUS-04 | moduł radiowy z wejściem impulsowym, 868,95 MHz, zasięg do ok. 300 m w terenie otwartym (w zabudowie przyjmujemy 150 m), bateria do 12 lat, przesyła m.in. aktualną objętość, historię objętości, przepływ i zdarzenia (alarmy) | przykład licznika „z półki” |
+| Apator AT-WMBUS-08 / -16 | tryb **Wireless M-Bus T1**, 868,95 MHz, jednokierunkowo, zasięg < 300 m w terenie otwartym (w zabudowie przyjmujemy 150 m). **AT-WMBUS-16-2 wycofany z produkcji**, ale wciąż zainstalowany | |
 | Apator IN-WMBUS (APT-WMBUS-NA-1) | nakładka radiowa na wodomierze Apator, odczyt walk-by i drive-by, IP68, sterownik `apatorna1` w wmbusmeters | główny przykład „licznik Apator” |
 | Odbiór u wodociągów | Apator: moduł **APT-VERTI-1** na urządzeniu z Androidem i oprogramowanie **Inkasent**, stacjonarnie **HUB-WMBUS** | „Wodociągi już tak jeżdżą. My zmieniamy tylko cel.” |
 | Interwał nadawania | **zależy od konfiguracji.** Przykładowo u innego producenta (Tauron AMI) konfigurowalny od 10 s do 1800 s. Liczniki mogą mieć **okna pracy** (np. tylko w dni robocze, w godzinach 8–20) | ryzyko: patrz §9 |
@@ -37,7 +37,7 @@ Mieszkaniec nie musi nic robić. System pomaga ludziom, którzy nie mogą wezwa�
 | Urządzenie | Producent / model | Radio | Odczyt otwartym oprogramowaniem |
 |---|---|---|---|
 | Wodomierz z nakładką | **Apator JS Smart+ z IN-WMBUS (APT-WMBUS-NA-1)** | wM-Bus 868,95 MHz | wmbusmeters, sterownik `apatorna1` |
-| Moduł impulsowy | **Apator AT-WMBUS-04** | wM-Bus 868,95 MHz, do ok. 300 m | brak sterownika: trzeba dopisać sterownik XMQ (instrukcja §4.2) |
+| Moduł impulsowy | **Apator AT-WMBUS-04** | wM-Bus 868,95 MHz, do ok. 300 m (w zabudowie 150 m) | brak sterownika: trzeba dopisać sterownik XMQ (instrukcja §4.2) |
 | Nakładka (starsza baza) | **Apator AT-WMBUS-16-2** (JS 1,6÷4-02 Smart) | wM-Bus T1, 868,95 MHz | `apator162` |
 | Podzielnik kosztów ciepła | **Apator E-ITN 30 / E-ITN 40** | wM-Bus | `apatoreitn`, `apatoreitn40` |
 | Wodomierz innego producenta | **Kamstrup flowIQ 2101 / MULTICAL 21** | wM-Bus C1 | `multical21`: stan bieżący, stan docelowy (dobowy), flagi LEAK/BURST/DRY |
@@ -91,7 +91,7 @@ Nic nie wymaga chmury ani internetu. Licznik nadaje sam, odbiornik tylko słucha
 │ Panel reżysera (www :8080)   │ WebSocket  │ odbiornik (Node, :3000)                 │ /sync  │ PWA ekipy      │
 │ Symulator 480 wodomierzy     │ ws://A:8080│  ingest ─▶ dekoder wM-Bus (AES-CBC)     │◀──────▶│ IndexedDB      │
 │ Koder wM-Bus T1 + AES (tryb 5)│ ── /air ─▶│  ─▶ dziennik NDJSON ─▶ analiza          │ (LAN)  │ kolejka zdarzeń│
-│ Eter: zasięg 300 m, RSSI,    │ ramki hex  │  ─▶ kolejka wizyt ─▶ ws ─▶ UI mapy      │        │ (outbox)       │
+│ Eter: zasięg 150 m, RSSI,    │ ramki hex  │  ─▶ kolejka wizyt ─▶ ws ─▶ UI mapy      │        │ (outbox)       │
 │ straty i kolizje             │◀── pos ────│  symulowany GPS (trasa.geojson)         │        └────────────────┘
 │ Zegar symulacji (×1…×600)    │            │  baza wodociągów: data/meters.json      │
 └──────────────────────────────┘            └─────────────────────────────────────────┘
@@ -168,7 +168,7 @@ Instrukcja uruchomienia: [osiedle/README.md](../osiedle/README.md). Testy: `npm 
 | A1 | kodek ramki wM-Bus: nagłówek, AES-CBC tryb 5, rekordy DIF/VIF, CRC formatu A | `shared/wmbus` (pakiet `@hb/wmbus`) | ✅ hex zgodny bajt w bajt z `tools/wmbus_test_vector.py` |
 | A2 | generator `data/meters.json` (480 liczników, piony, klucze, okna nadawania) i startowych GeoJSON | `npm run gen:osiedle` | ✅ |
 | A3 | modele zużycia: `OSOBA` (pobór co godzinę w dzień, 2–30 l), `PUSTE`, `WYCIEK` (12 l/h, flaga po 60 min), `BEZ_WODY` (flaga SUCHO) i role scenariusza | `osiedle/src/models.ts`, `scenario-config.ts` | ✅ |
-| A4 | eter `ws://:8080/air`: zasięg 300 m, RSSI, straty sygnału, kolizje ALOHA, okna nadawania, zegar symulacji | `osiedle/src/air.ts`, `world.ts` | ✅ |
+| A4 | eter `ws://:8080/air`: zasięg 150 m, RSSI, straty sygnału, kolizje ALOHA, okna nadawania, zegar symulacji | `osiedle/src/air.ts`, `world.ts` | ✅ |
 | A5 | panel reżysera `http://:8080/`: mapa, przekroje bloków z pędzlem, odcinanie wody w bloku, prędkość zegara, przewijanie, reset, statystyki odbiorników | `osiedle/panel/`, `npm run ctl` | ✅ |
 | A6 | most sprzętowy: `wmbusmeters` / `rtl_wmbus` → eter (ramki) albo stdout (`Reading` z JSON) | `npm run bridge` | ✅ (bez testu na prawdziwym RTL-SDR) |
 | A7 | 2 slajdy: ramka wM-Bus z kolorowymi polami, tor odbiorczy ze sprzętem | [docs/slajdy/](slajdy/A-protokol-i-sprzet.md) | ✅ |
@@ -223,7 +223,7 @@ Instrukcja uruchomienia: [osiedle/README.md](../osiedle/README.md). Testy: `npm 
 | **Szyfrowanie:** „przecież ramki są zaszyfrowane” | Tak, i to dobrze. Klucze ma wodociąg lub zarządca. Wdrożenie wymaga porozumienia z miejską spółką: klucze trafiają do sztabu przed kryzysem i są przechowywane w postaci zaszyfrowanej. |
 | **Blackout = brak wody?** | W wysokich blokach pompy podnoszące ciśnienie wymagają prądu, a wodociągi mogą zamknąć dopływ. System to wykrywa (`BUDYNEK_BEZ_WODY`) i **nie** generuje wtedy fałszywych alarmów. Uzupełnieniem są podzielniki ciepła z czujnikiem temperatury. |
 | **Okna nadawania** (licznik nadaje tylko np. w godzinach 8–20) | Baza wodociągów zna konfigurację (pole `txWindow`), więc odbiornik planuje przejazdy w oknach. Docelowo przy wymianie liczników warto ustawić nadawanie całodobowe. |
-| **Zasięg i prędkość** | Przy zasięgu ok. 300 m i prędkości 30 km/h (8,3 m/s) wóz jest w zasięgu budynku ok. 70 s. Przy interwale 16 s daje to ok. 4 ramki z każdego licznika. Przy interwale 120 s trzeba zwolnić albo zrobić kolejny przejazd. Licznik nieodebrany dostaje status `BRAK_DANYCH`, nigdy „wszystko w porządku”. |
+| **Zasięg i prędkość** | W zabudowie przyjmujemy zasięg 150 m (Apator podaje do 300 m w terenie otwartym). Wóz jedzie 20 km/h (5,6 m/s), a pętla wjeżdża na podwórka bloków, więc każdy blok jest w zasięgu ok. 2–3 min. Przy interwale 16 s daje to 7–10 ramek z każdego licznika. Przy interwale 120 s trzeba zwolnić albo zrobić kolejny przejazd. Licznik nieodebrany dostaje status `BRAK_DANYCH`, nigdy „wszystko w porządku”. |
 | **Kolizje radiowe** | Ramka trwa ok. 7–8 ms, a liczniki nadają niezależnie (jak w protokole ALOHA). Przy setkach liczników część ramek ginie. Dlatego eter je symuluje, a odbiornik łączy wiele odbiorów i przejazdów. |
 | **Różni producenci** | wmbusmeters ma ponad 100 sterowników (Apator, Kamstrup, Diehl, Techem i inne). Część formatów jest zastrzeżona (np. AT-WMBUS-04 nie ma sterownika). Nasz ingest przyjmuje znormalizowany `Reading`, więc nowy producent oznacza nowy sterownik, a nie nowy system. |
 | Brak sprzętu radiowego na hackathonie | Tor programowy z identycznym formatem ramek. Sprzęt to opcja (A6). |

@@ -78,7 +78,7 @@ const strefa = {
 };
 
 // Zamknięta pętla ulicami wokół osiedla (ok. 1,5 km). Depot ok. 540 m od najbliższego bloku,
-// czyli poza zasięgiem 300 m (KONTRAKT §2.3) — między przejazdami wóz niczego nie odbiera.
+// czyli poza zasięgiem 150 m (KONTRAKT §2.3) — między przejazdami wóz niczego nie odbiera.
 const trasa = {
   type: "FeatureCollection",
   features: [

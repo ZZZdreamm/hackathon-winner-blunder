@@ -35,7 +35,7 @@ export const DEFAULT_WORLD_OPTIONS = {
   afterPassSpeed: 60,
   txMinMs: 150,
   txMaxMs: 4000,
-  rangeM: 300,
+  rangeM: 150,
   airtimeMs: 8,
   burstL: 25,
 } as const;
@@ -51,7 +51,7 @@ export class World {
   readonly clock: SimClock;
   readonly eter: Eter;
   readonly opts: WorldOptions;
-  /** Prędkość zegara w trakcie przejazdu (np. ×37,1, gdy przejazd ma trwać 10 s). */
+  /** Prędkość zegara w trakcie przejazdu (np. ×78,5, gdy przejazd ma trwać 10 s). */
   readonly passSpeed: number;
   meters: SimMeter[] = [];
   byId = new Map<string, SimMeter>();

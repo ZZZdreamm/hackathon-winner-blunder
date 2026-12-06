@@ -2,7 +2,7 @@
  * Mapa offline (C2): Leaflet bez kafelków — tylko lokalne warstwy GeoJSON z data/.
  * Pod spodem podkład z OpenStreetMap (Saska Kępa: ulice, budynki, Wisła), też wkompilowany w paczkę.
  * Budynki kolorowane wg najważniejszego statusu, etykiety z liczbą liczników w każdym statusie,
- * pozycja wozu z okręgiem zasięgu 300 m.
+ * pozycja wozu z okręgiem zasięgu 150 m (KONTRAKT §2.3).
  */
 import { useEffect, useRef } from "react";
 import L from "leaflet";
@@ -13,7 +13,7 @@ import { ID_KRESKOWANIA, svgKsztaltu } from "../wspolne/ksztalty";
 import { KOLOR } from "../wspolne/paleta";
 import { ograniczPodpisy, podpisyUlic, wczytajPodklad, wybierzPodpisy, type ObiektPodkladu, type Podklad } from "../wspolne/podklad";
 
-export const ZASIEG_M = 300;
+export const ZASIEG_M = 150;
 
 interface Props {
   mapa: DaneMapy;

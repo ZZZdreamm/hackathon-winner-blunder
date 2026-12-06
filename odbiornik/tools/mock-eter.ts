@@ -1,6 +1,6 @@
 /**
  * Makieta eteru (KONTRAKT §2) do pracy nad odbiornikiem bez komputera A. Docelowy eter i panel
- * reżysera robi osoba A; tu jest tylko tyle, ile trzeba do testu B: zegar, zasięg 300 m,
+ * reżysera robi osoba A; tu jest tylko tyle, ile trzeba do testu B: zegar, zasięg 150 m,
  * prawdopodobieństwo odbioru, RSSI i okna nadawania (bez kolizji).
  *
  * Sterowanie: POST http://localhost:8080/ctl
@@ -40,6 +40,8 @@ const nextTx = new Map<string, number>();
 const t0 = Date.now();
 for (const id of osiedle.meters.keys()) nextTx.set(id, t0 + random() * 3000);
 
+/** Zasięg licznika w zabudowie (KONTRAKT §2.3). */
+const RANGE_M = 150;
 const iso = (ms: number): string => new Date(Math.floor(ms / 1000) * 1000).toISOString().replace(/\.000Z$/, "Z");
 const sendAll = (msg: unknown): void => {
   const data = JSON.stringify(msg);
@@ -114,7 +116,7 @@ setInterval(() => {
     for (const [ws, pos] of receivers) {
       if (!pos || ws.readyState !== WebSocket.OPEN) continue;
       const d = distanceM(center, pos);
-      if (d > 300 || random() > 0.95 - 0.6 * (d / 300) ** 2) continue;
+      if (d > RANGE_M || random() > 0.95 - 0.6 * (d / RANGE_M) ** 2) continue;
       hex ??= osiedle.frame(id);
       ws.send(
         JSON.stringify({ type: "frame", simTime: iso(simMs), rssi: Math.round(-40 - 25 * Math.log10(Math.max(d, 1))), mode: "T1", hex }),

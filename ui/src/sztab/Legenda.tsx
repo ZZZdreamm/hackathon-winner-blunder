@@ -1,5 +1,6 @@
 import { WYGLADY } from "../wspolne/statusy";
 import { Ikona } from "../wspolne/Ikona";
+import { ZASIEG_M } from "./Mapa";
 
 export function Legenda() {
   return (
@@ -14,7 +15,7 @@ export function Legenda() {
         ))}
         <li>
           <span className="legenda-woz">WÓZ</span>
-          <span>zasięg odbiornika 300 m</span>
+          <span>zasięg odbiornika {ZASIEG_M} m</span>
         </li>
         <li>
           <span className="legenda-strefa" />

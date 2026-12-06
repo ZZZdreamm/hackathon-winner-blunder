@@ -41,7 +41,7 @@ if (args.help) {
   --rx-id <id>       identyfikator odbiornika w eterze
 
 Zmienne: CRISIS_PIN (1234), SILENCE_HOURS (6), PASS_SCHEDULE (nadpisuje harmonogram z trasa.geojson, np. "08:00,10:00"),
-PASS_RADIUS_M (350), GPS_MAX_SPEEDUP (60)`);
+PASS_RADIUS_M (350), GPS_MAX_SPEEDUP (100)`);
   process.exit(0);
 }
 
@@ -90,7 +90,7 @@ if (args.gps === "sim") {
     const schedule = env["PASS_SCHEDULE"]
       ? dailySchedule(parseSchedule(env["PASS_SCHEDULE"]))
       : routeSchedule(db.route.scheduleMs, db.route.repeatEveryMin);
-    gps = new SimulatedGps(db.route, schedule, num("GPS_MAX_SPEEDUP", 60));
+    gps = new SimulatedGps(db.route, schedule, num("GPS_MAX_SPEEDUP", 100));
     console.log(`[gps] trasa „${db.route.name}”, ${Math.round(gps.lengthM)} m z dojazdem, ${db.route.speedKmh} km/h`);
     console.log(`[gps] przejazdy: ${schedule.description}`);
   }

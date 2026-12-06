@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { WYNIKI_DO_WYBORU, type Wynik, type Zadanie } from "../wspolne/kontrakt";
-import { OPIS_POWODU, WYNIK_UI } from "../wspolne/statusy";
+import { OPIS_POWODU, OPIS_PRIORYTETU, WYNIK_UI } from "../wspolne/statusy";
 import { nazwaPietra } from "../wspolne/lokale";
 import { godzina } from "../wspolne/czas";
 import { zadaniaWgPriorytetu } from "./stan";
@@ -18,12 +18,6 @@ interface Props {
   naRozstrzygnij: (z: Zadanie, wynik: Wynik) => Promise<void>;
   naZapiszWynik: (z: Zadanie, wynik: Wynik) => Promise<void>;
 }
-
-const OPIS_PRIORYTETU: Record<1 | 2 | 3, string> = {
-  1: "Natychmiast",
-  2: "Pilne",
-  3: "Informacja",
-};
 
 export function adresZadania(z: Pick<Zadanie, "buildingId" | "staircase" | "floor" | "apartment">): string {
   // Twarde spacje: „m. 22” i „kl. 1” nie rozrywają się na końcu linii w wąskiej kolumnie.

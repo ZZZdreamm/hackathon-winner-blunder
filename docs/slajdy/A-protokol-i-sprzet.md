@@ -34,7 +34,7 @@ Grafiki 1920×1080 (PNG do Google Slides, SVG do PowerPoint/Keynote). Generator:
 | Skąd wiecie, że ramka tak wygląda? | Format jest z norm EN 13757-3/-4/-7. Nasz koder i niezależna implementacja w Pythonie dają identyczny hex, a CRC sprawdzamy wartością katalogową. Prawdziwe Apatory mają częściowo własny format danych, który wmbusmeters obsługuje osobnymi sterownikami (`apatorna1`, `apator162`). |
 | Czy liczniki nadają całą dobę? | Zależy od konfiguracji. Część nadaje tylko w dni robocze 8–20, co pokazujemy w demo (F m.7 i F m.58 w niedzielę dają BRAK DANYCH, a nie „wszystko OK”). Wodociąg zna konfigurację, więc przejazdy planujemy w oknach. |
 | Co z kolizjami, gdy nadają setki liczników? | To ALOHA: ramka trwa ok. 8 ms, więc przy 160 licznikach w zasięgu przeżywa ok. 85% ramek. Wóz jest w zasięgu budynku ok. 70 s, czyli odbiera kilka ramek od każdego licznika. Symulator to modeluje, a w demo odbieramy 477–478 z 480 liczników w przejeździe. |
-| Jak daleko sięga? | Do ok. 300 m w terenie otwartym (dane Apatora). W zabudowie mniej, dlatego jeździmy pętlą wokół bloków. |
+| Jak daleko sięga? | Do ok. 300 m w terenie otwartym (dane Apatora). W zabudowie mniej: przyjmujemy 150 m, dlatego pętla wjeżdża na podwórka bloków, a wóz jedzie 20 km/h. |
 
 ## Do sprawdzenia przed prezentacją
 

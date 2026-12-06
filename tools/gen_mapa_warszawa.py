@@ -48,12 +48,18 @@ BLOCKS = [
     ("F", 152340671),  # ul. Afrykańska 7, 12 pięter
 ]
 
-# Pętla patrolu: punkty kontrolne (lat, lon); między nimi najkrótsza droga po ulicach.
+# Pętla patrolu: punkty kontrolne (lat, lon, ulica); między nimi najkrótsza droga po ulicach.
+# Ulica "" to wewnętrzna droga osiedlowa (living_street bez nazwy w OSM). Przy zasięgu 150 m
+# (KONTRAKT §2.3) pętla wjeżdża na podwórka bloków E i F: z ulic dookoła byłyby w zasięgu za krótko.
 WAYPOINTS = [
     (52.22880, 21.06500, "Aleja Stanów Zjednoczonych"),  # przy Saskiej/Lizbońskiej
     (52.22780, 21.06980, "Afrykańska"),  # północ
     (52.22540, 21.06980, "Egipska"),  # przy Afrykańskiej
     (52.22620, 21.06450, "Saska"),  # południe
+    (52.227948, 21.067264, ""),  # podwórko bloku E, wjazd od północy
+    (52.226629, 21.070244, ""),  # podwórko bloku F, wjazd z Afrykańskiej
+    (52.225833, 21.070662, ""),  # podwórko bloku F, wyjazd na Afrykańską
+    (52.226637, 21.067874, ""),  # podwórko bloku E, wyjazd na południe
     (52.22630, 21.06200, "Lotaryńska"),  # przy bloku C
     (52.22770, 21.06300, "Kanadyjska"),  # powrót pod blokami A i B
 ]
@@ -62,7 +68,7 @@ DEPOT_NEAR = (52.22680, 21.05500)
 
 EVACUATION_AT = "2026-12-06T06:00:00Z"
 SCHEDULE = ["2026-12-06T08:00:00Z", "2026-12-06T10:00:00Z", "2026-12-06T12:00:00Z"]
-SPEED_KMH = 30
+SPEED_KMH = 20  # wolniej niż 30 km/h: przy zasięgu 150 m wóz musi dłużej być w zasięgu bloku
 
 ROAD_CLASSES = {
     "primary",

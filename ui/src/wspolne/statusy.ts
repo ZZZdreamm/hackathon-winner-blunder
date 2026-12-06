@@ -124,6 +124,13 @@ export function podsumujBudynek(
   };
 }
 
+/** Nazwy priorytetów zadań – wspólne dla listy wizyt w sztabie i aplikacji ekipy. */
+export const OPIS_PRIORYTETU: Record<1 | 2 | 3, string> = {
+  1: "Natychmiast",
+  2: "Pilne",
+  3: "Informacja",
+};
+
 export const OPIS_POWODU: Record<Powod, string> = {
   STREFA_AKTYWNOSC: "Zużycie wody po nakazie ewakuacji – ktoś mógł zostać",
   WYCIEK: "Wyciek w strefie (informacja dla wodociągów)",

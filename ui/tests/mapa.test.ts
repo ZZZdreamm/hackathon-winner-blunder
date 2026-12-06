@@ -3,7 +3,7 @@ import { budynekWStrefie, parsujOsiedle, parsujTrase } from "../src/wspolne/mapa
 import { domkniety, dlugoscM, odlegloscM, odlegloscOdLiniiM } from "../src/wspolne/geo";
 import { czytajJson, mapaZDanych } from "./pomocnicze";
 
-const ZASIEG_M = 300;
+const ZASIEG_M = 150;
 
 describe("pliki mapy z data/ (C1, KONTRAKT §4.3)", () => {
   const mapa = mapaZDanych();
@@ -28,9 +28,9 @@ describe("pliki mapy z data/ (C1, KONTRAKT §4.3)", () => {
     expect(Date.parse(mapa.strefy[0]!.evacuationOrderedAt!)).not.toBeNaN();
   });
 
-  it("trasa jest zamkniętą pętlą, a każdy blok jest w zasięgu 300 m z trasy", () => {
+  it("trasa jest zamkniętą pętlą, a każdy blok jest w zasięgu 150 m z trasy", () => {
     expect(domkniety(mapa.trasa.linia)).toBe(true);
-    expect(mapa.trasa.speedKmh).toBe(30);
+    expect(mapa.trasa.speedKmh).toBe(20);
     expect(dlugoscM(mapa.trasa.linia)).toBeGreaterThan(500);
     for (const b of mapa.budynki) expect(odlegloscOdLiniiM(b.srodek, mapa.trasa.linia)).toBeLessThan(ZASIEG_M);
   });

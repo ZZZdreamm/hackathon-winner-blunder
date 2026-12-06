@@ -1,50 +1,80 @@
-/* PWA ekipy — telefon w pionie, obsługa w rękawiczkach, ten sam język Material 3. */
+/* PWA ekipy — telefon w pionie, obsługa w rękawiczkach, ten sam język Material 3.
+   Układ od góry: stan łączności → karta zadania → kolejka → duże przyciski wyniku (pod kciukiem). */
 .ekran-ekipy {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: env(safe-area-inset-top) 0.85rem calc(env(safe-area-inset-bottom) + 0.85rem);
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(124, 196, 255, 0.07), transparent 60%),
+    var(--tlo);
 }
 
+/* ---------- pasek stanu ---------- */
 .ekipa-pasek {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.45rem 0.85rem;
-  padding: 0.55rem 0.15rem 0.7rem;
-  border-bottom: 1px solid var(--linia);
+  gap: 0.35rem 0.5rem;
+  padding: 0.5rem 0.1rem 0.45rem;
 }
 .ekipa-urzadzenie {
   font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
 }
-.ekipa-siec {
-  font-weight: 600;
-  font-size: 0.95rem;
+.ekipa-pigulka {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: var(--tlo-karty);
+  border: 1px solid var(--linia);
+  color: var(--tekst-drugi);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  justify-self: end;
+}
+.ekipa-pigulka b {
+  color: var(--tekst);
+}
+.kropka {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 .siec-jest {
   color: var(--zielony);
+  background: color-mix(in srgb, var(--zielony) 10%, var(--tlo-karty));
+  border-color: color-mix(in srgb, var(--zielony) 30%, transparent);
 }
 .siec-brak {
   color: var(--zolty);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--zolty) 12%, var(--tlo-karty));
+  border-color: color-mix(in srgb, var(--zolty) 45%, transparent);
 }
-.ekipa-niewyslane {
-  margin-left: auto;
-  min-height: 36px;
-  padding: 0.15rem 0.7rem;
-  border-radius: 999px;
-  background: var(--tlo-karty);
-  color: var(--tekst-drugi);
-  font-size: 0.95rem;
+.siec-brak .kropka {
+  background: transparent;
+  border: 2px solid currentColor;
 }
 .ekipa-niewyslane.sa-niewyslane {
-  background: #3d3410;
   color: var(--zolty);
   font-weight: 600;
+  background: color-mix(in srgb, var(--zolty) 12%, var(--tlo-karty));
+  border-color: color-mix(in srgb, var(--zolty) 45%, transparent);
+}
+.ekipa-niewyslane.sa-niewyslane b {
+  color: var(--zolty);
 }
 .ekipa-synchronizacja {
-  margin: 0.45rem 0 0.75rem;
-  font-size: 18px;
+  margin: 0;
+  font-size: 0.9rem;
   color: var(--tekst-drugi);
 }
 
@@ -52,135 +82,288 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 0.6rem;
 }
 
-.ekipa-zadanie {
+/* ---------- karta zadania ---------- */
+.ekipa-karta {
+  --akcent: var(--niebieski);
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  flex: 1;
+  gap: 0.55rem;
+  padding: 0.7rem 0.8rem 0.75rem 1.05rem;
+  border-radius: var(--promien-duzy);
+  background: var(--tlo-panelu);
+  border: 1px solid color-mix(in srgb, var(--akcent) 35%, var(--linia));
+  box-shadow: var(--cien-2);
+  overflow: hidden;
 }
-.ekipa-zadanie-meta {
+.ekipa-karta::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--akcent);
+}
+.priorytet-1 {
+  --akcent: var(--czerwony);
+}
+.priorytet-2 {
+  --akcent: var(--pomarancz);
+}
+.priorytet-3 {
+  --akcent: var(--zolty);
+}
+.ekipa-karta-gora {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ekipa-priorytet {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--akcent) 16%, var(--tlo-karty));
+  color: var(--akcent);
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.ekipa-postep {
+  color: var(--tekst-drugi);
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ekipa-adres-wiersz {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin: 0;
-  color: var(--tekst-drugi);
-  font-size: 18px;
-}
-.priorytet-1 .ekipa-zadanie-meta .plakietka {
-  background: color-mix(in srgb, var(--czerwony) 16%, var(--tlo-karty));
-  color: var(--czerwony);
-}
-.priorytet-2 .ekipa-zadanie-meta .plakietka {
-  background: color-mix(in srgb, var(--pomarancz) 16%, var(--tlo-karty));
-  color: var(--pomarancz);
-}
-.priorytet-3 .ekipa-zadanie-meta .plakietka {
-  background: color-mix(in srgb, var(--zolty) 16%, var(--tlo-karty));
-  color: var(--zolty);
 }
 .ekipa-adres {
   display: flex;
-  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 500;
+  font-weight: 700;
+}
+.ekipa-etykieta {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--tekst-drugi);
 }
-.ekipa-lokal {
-  font-size: 2.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--tekst);
-}
-.ekipa-powod {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--tekst);
-}
-
-.ekipa-przyciski {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
-  margin-top: auto;
-}
-.przycisk-wyniku {
-  min-width: 0;
+.ekipa-blok {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  min-height: 168px;
-  padding: 0.55rem;
-  border-radius: 18px;
+  min-width: 4.2rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--promien);
+  background: var(--tlo-karty);
   border: 1px solid var(--linia-mocna);
+}
+.ekipa-blok-litera {
+  font-size: 2.7rem;
+  line-height: 1;
+  color: var(--tekst);
+}
+.ekipa-lokal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ekipa-lokal-numer {
+  font-size: 3.2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--tekst);
+}
+.ekipa-chipy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin: 0 0 0 auto;
+}
+.ekipa-chip {
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
   background: var(--tlo-karty);
   color: var(--tekst);
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ekipa-powod {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--promien);
+  background: color-mix(in srgb, var(--akcent) 10%, var(--tlo-karty));
+  color: var(--tekst);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ekipa-powod-ikona {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--akcent);
+  color: var(--tlo);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+/* ---------- kolejka ---------- */
+.ekipa-kolejka {
+  padding: 0 0.25rem;
+}
+.ekipa-kolejka h2 {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tekst-drugi);
+}
+.ekipa-kolejka ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ekipa-kolejka li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--linia);
+  font-size: 1rem;
+  color: var(--tekst);
+}
+.ekipa-kolejka li:first-child {
+  border-top: 0;
+}
+.ekipa-kolejka-p {
+  min-width: 2.2rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--akcent) 16%, var(--tlo-karty));
+  color: var(--akcent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.ekipa-kolejka-pietro {
+  margin-left: auto;
+  color: var(--tekst-drugi);
+  font-size: 0.95rem;
+}
+
+/* ---------- przyciski wyniku ---------- */
+.ekipa-przyciski {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+.ekipa-pytanie {
+  margin: 0;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--tekst-drugi);
+}
+.przycisk-wyniku {
+  --kolor: var(--szary);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 88px;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--promien-duzy);
+  border: 2px solid color-mix(in srgb, var(--kolor) 55%, transparent);
+  background: color-mix(in srgb, var(--kolor) 10%, var(--tlo-karty));
+  color: var(--tekst);
+  text-align: left;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: var(--cien-1);
   transition:
     background-color var(--przejscie),
     border-color var(--przejscie),
     transform var(--przejscie);
 }
+.przycisk-wyniku:hover {
+  background: color-mix(in srgb, var(--kolor) 16%, var(--tlo-karty));
+}
 .przycisk-wyniku:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
+  background: color-mix(in srgb, var(--kolor) 22%, var(--tlo-karty));
 }
 .wynik-symbol {
-  font-size: 2rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--kolor) 20%, var(--tlo));
+  color: var(--kolor);
+  font-size: 1.6rem;
   line-height: 1;
   font-weight: 700;
 }
+.wynik-teksty {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
 .wynik-etykieta {
-  font-size: clamp(18px, 6.2vw, 1.4rem);
-  max-width: 100%;
+  font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  line-height: 1.15;
 }
 .wynik-opis {
-  font-size: 18px;
+  font-size: 0.9rem;
   color: var(--tekst-drugi);
-  text-align: center;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  line-height: 1.3;
 }
 .wynik-ok {
-  border-color: color-mix(in srgb, var(--zielony) 45%, transparent);
-  background: color-mix(in srgb, var(--zielony) 8%, var(--tlo-karty));
-}
-.wynik-ok .wynik-symbol {
-  color: var(--zielony);
+  --kolor: var(--zielony);
 }
 .wynik-pomoc {
-  border-color: color-mix(in srgb, var(--pomarancz) 45%, transparent);
-  background: color-mix(in srgb, var(--pomarancz) 8%, var(--tlo-karty));
-}
-.wynik-pomoc .wynik-symbol {
-  color: var(--pomarancz);
+  --kolor: var(--pomarancz);
 }
 .wynik-karetka {
-  border-color: color-mix(in srgb, var(--czerwony) 50%, transparent);
-  background: color-mix(in srgb, var(--czerwony) 10%, var(--tlo-karty));
-}
-.wynik-karetka .wynik-symbol {
-  color: var(--czerwony);
+  --kolor: var(--czerwony);
 }
 .wynik-nikogo {
-  border-color: color-mix(in srgb, var(--szary) 40%, transparent);
-}
-.wynik-nikogo .wynik-symbol {
-  color: var(--szary);
+  --kolor: var(--niebieski);
 }
 .ekipa-pomin {
   align-self: center;
+  min-height: 44px;
+  padding-block: 0;
 }
 
+/* ---------- brak zadań ---------- */
 .ekipa-pusto {
   flex: 1;
   display: flex;
@@ -188,14 +371,34 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  padding: 1rem;
   color: var(--tekst-drugi);
 }
+.ekipa-pusto-ikona {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--zielony) 12%, var(--tlo-karty));
+  border: 2px solid color-mix(in srgb, var(--zielony) 45%, transparent);
+  color: var(--zielony);
+  font-size: 2.4rem;
+  font-weight: 700;
+}
 .ekipa-pusto h1 {
+  margin: 0.3rem 0 0;
   color: var(--tekst);
-  font-weight: 600;
+  font-weight: 700;
+}
+.ekipa-pusto p {
+  max-width: 22rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
 }
 
+/* ---------- potwierdzenie i błąd ---------- */
 .ekipa-potwierdzenie {
   position: fixed;
   left: 0.85rem;
@@ -205,43 +408,80 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.7rem 0.9rem;
-  background: var(--tlo-panelu);
+  padding: 0.8rem 0.9rem 0.8rem 1.1rem;
+  background: var(--tlo-wyzej);
   border: 1px solid color-mix(in srgb, var(--niebieski) 55%, transparent);
   border-radius: 16px;
   box-shadow: var(--cien-3);
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   z-index: 10;
+  animation: ekipa-wjazd 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes ekipa-wjazd {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+.ekipa-potwierdzenie .przycisk {
+  flex: none;
+  white-space: nowrap;
 }
 .ekipa-blad {
   text-align: center;
 }
 
-@media (max-height: 700px) {
-  .ekipa-zadanie {
-    gap: 0.4rem;
-  }
-  .ekipa-adres {
-    font-size: 1.2rem;
-  }
-  .ekipa-lokal {
-    font-size: 2rem;
-  }
-  .przycisk-wyniku {
-    min-height: 136px;
-  }
-  .wynik-symbol {
-    font-size: 1.8rem;
+/* ---------- niskie ekrany ---------- */
+@media (max-height: 880px) {
+  .ekipa-kolejka li:nth-child(n + 2) {
+    display: none;
   }
 }
-@media (max-height: 680px) {
-  .ekipa-pasek {
-    padding: 0.3rem 0.15rem 0.45rem;
+@media (max-height: 760px) {
+  .ekipa-kolejka {
+    display: none;
+  }
+  .ekipa-blok-litera {
+    font-size: 2.5rem;
+  }
+  .ekipa-lokal-numer {
+    font-size: 3rem;
   }
   .przycisk-wyniku {
-    min-height: 104px;
+    min-height: 80px;
+  }
+}
+@media (max-height: 700px) {
+  .ekipa-pytanie {
+    display: none;
   }
   .wynik-opis {
     display: none;
+  }
+  .ekipa-karta {
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+  .przycisk-wyniku {
+    min-height: 76px;
+  }
+}
+/* ---------- wąskie telefony (360–380 px) ---------- */
+@media (max-width: 380px) {
+  .ekipa-urzadzenie {
+    font-size: 0.95rem;
+  }
+  .ekipa-pigulka {
+    padding-inline: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .ekipa-chipy {
+    flex-direction: row;
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ekipa-potwierdzenie {
+    animation: none;
   }
 }

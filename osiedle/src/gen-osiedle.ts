@@ -39,7 +39,7 @@ const rect = (cx: number, cy: number, w: number, h: number): Position[] => [
 
 /**
  * Układ: 2 rzędy po 3 bloki, odstępy 260 m (wsch.-zach.) i 320 m (płn.-płd.), żeby przy zasięgu
- * 300 m budynki „zapalały się” stopniowo w trakcie przejazdu. Strefa zalewowa: rząd północny.
+ * 150 m budynki „zapalały się” stopniowo w trakcie przejazdu. Strefa zalewowa: rząd północny.
  */
 const BLOCKS: Array<{ id: string; x: number; y: number }> = [
   { id: 'A', x: -260, y: 160 },

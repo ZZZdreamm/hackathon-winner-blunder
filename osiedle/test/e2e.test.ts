@@ -5,6 +5,7 @@ import { decodeTelegram, parseKey } from '@hb/wmbus';
 import { loadData } from '../src/data';
 import { distanceM } from '../src/geo';
 import { startServer, type RunningServer } from '../src/server';
+import { DEFAULT_WORLD_OPTIONS } from '../src/world';
 
 const data = loadData();
 const keys = new Map(data.meters.map((m) => [m.meterId, parseKey(m.aesKey)]));
@@ -42,7 +43,7 @@ describe('serwer osiedla przez prawdziwy WebSocket', () => {
     await server.close();
   });
 
-  it('odbiornik pod blokiem A dostaje zegar i ramki tylko z bloków w zasięgu 300 m', async () => {
+  it('odbiornik pod blokiem A dostaje zegar i ramki tylko z bloków w zasięgu 150 m', async () => {
     const { ws, messages } = await open(`ws://127.0.0.1:${server.port}/air`);
     const clock = await until(() => messages.find((m) => m.type === 'clock'));
     assert.equal(clock.simTime, '2026-12-06T07:55:00Z');
@@ -63,7 +64,7 @@ describe('serwer osiedla przez prawdziwy WebSocket', () => {
       assert.ok(typeof f.rssi === 'number' && f.rssi <= -36 && f.rssi >= -106);
     }
     const inRange = [...data.buildings.values()]
-      .filter((b) => distanceM(b.center, a) <= 300)
+      .filter((b) => distanceM(b.center, a) <= DEFAULT_WORLD_OPTIONS.rangeM)
       .map((b) => b.buildingId)
       .sort();
     assert.ok(inRange.length >= 2, 'w zasięgu powinien być co najmniej jeden sąsiedni blok');

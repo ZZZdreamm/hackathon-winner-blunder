@@ -69,7 +69,7 @@ w każdym mieszkaniu w bloku.”
 SLAJD 3: SPRZĘT I KONTRAKT (50 s)
 Tytuł: „Sprzęt z półki, otwarty standard”
 Lewa połowa: tor odbiorczy jako 4 kafelki połączone strzałkami:
- „Wodomierz Apator + nakładka IN-WMBUS” (868,95 MHz, Wireless M-Bus, zasięg do ok. 300 m)
+ „Wodomierz Apator + nakładka IN-WMBUS” (868,95 MHz, Wireless M-Bus, zasięg ok. 150 m w zabudowie)
  → „Antena 868 MHz na dachu”
  → „Odbiornik RTL-SDR Blog V4”
  → „Raspberry Pi 5 + GPS” (otwarte oprogramowanie rtl_wmbus i wmbusmeters + nasz system).

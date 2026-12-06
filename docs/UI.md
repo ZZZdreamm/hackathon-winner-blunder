@@ -46,7 +46,7 @@ Vite przekazuje `/ui` (WebSocket) i `/api` do `ODBIORNIK` (domyślnie `localhost
 5. Przejazd 3 (12:00): A m. 5 bez aktywności.
 6. **Zakończ kryzys, usuń dane** (PIN) czyści mapę i kolejkę, a zegar makiety wraca na 07:55, więc demo można powtórzyć bez restartu.
 
-Zmienne makiety: `PORT` (3000), `PIN` (1234), `SPEED` (5, przyspieszenie zegara), `PAUSE_MS` (8000, postój w bazie), `AUTOSTART=1`.
+Zmienne makiety: `PORT` (3000), `PIN` (1234), `SPEED` (12, przyspieszenie zegara), `PAUSE_MS` (8000, postój w bazie), `AUTOSTART=1`.
 
 ## Offline i PWA
 

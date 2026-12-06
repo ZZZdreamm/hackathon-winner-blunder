@@ -229,7 +229,7 @@ def slide_frame() -> None:
         ("63 bajty", "cała ramka"),
         ("ok. 8 ms", "w eterze"),
         ("co 10–120 s", "nadaje sam"),
-        ("do ~300 m", "zasięg"),
+        ("ok. 150 m", "zasięg w zabudowie"),
         ("10–12 lat", "na baterii"),
     ]
     for i, (big, small) in enumerate(facts):
@@ -275,7 +275,7 @@ def slide_chain() -> None:
                 "+ nakładka IN-WMBUS",
                 "(APT-WMBUS-NA-1)",
                 "lub moduł AT-WMBUS-04",
-                "868,95 MHz · do 300 m",
+                "868,95 MHz · ok. 150 m",
                 "bateria 10–12 lat",
             ],
             "już zamontowany",

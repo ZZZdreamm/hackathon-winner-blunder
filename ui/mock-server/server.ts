@@ -4,8 +4,8 @@
  * zastępuje ją 1:1 na tym samym porcie.
  *
  * Uruchomienie: npm run mock
- *   PORT=3000, PIN=1234, SPEED=5 (przyspieszenie czasu), PAUSE_MS=8000 (postój w bazie między
- *   przejazdami), AUTOSTART=1 (tryb kryzysowy włączony od razu)
+ *   PORT=3000, PIN=1234, SPEED=12 (przyspieszenie czasu; pętla 3,3 km przy 20 km/h trwa ok. 50 s),
+ *   PAUSE_MS=8000 (postój w bazie między przejazdami), AUTOSTART=1 (tryb kryzysowy włączony od razu)
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFileSync } from "node:fs";
@@ -26,8 +26,8 @@ import { rozstrzygnij } from "./logika/rozstrzyganie";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PIN = process.env.PIN ?? "1234";
-const SPEED = Number(process.env.SPEED ?? 5);
-const ZASIEG_M = 300;
+const SPEED = Number(process.env.SPEED ?? 12);
+const ZASIEG_M = 150;
 const INTERWAL_NADAWANIA_S = 16;
 const PAUZA_MS = Number(process.env.PAUSE_MS ?? 8000);
 const TICK_MS = 500;

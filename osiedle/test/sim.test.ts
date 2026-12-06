@@ -58,7 +58,12 @@ describe('dane osiedla (A2)', () => {
     const start = r.positionAt(T('08:00'));
     assert.ok(distanceM(start, r.depot) < 1, 'przejazd zaczyna się w bazie (jak GPS odbiornika)');
     const half = r.positionAt(T('08:00') + r.passDurationMs / 2);
-    assert.ok(Math.min(...r.points.map((p) => distanceM(p, half))) < 5, 'w połowie przejazdu wóz jest na pętli');
+    // Na pętli = na którymś jej odcinku (a–half–b to prawie prosta a–b).
+    const onLoop = r.points.slice(1).some((b, i) => {
+      const a = r.points[i]!;
+      return distanceM(a, half) + distanceM(half, b) - distanceM(a, b) < 1;
+    });
+    assert.ok(onLoop, 'w połowie przejazdu wóz jest na pętli');
   });
 });
 
@@ -145,9 +150,9 @@ describe('modele zużycia i licznik (A3)', () => {
 
 describe('eter (A4)', () => {
   it('model propagacji', () => {
-    assert.equal(signalProbability(0, 300), 0.95);
-    assert.ok(Math.abs(signalProbability(300, 300) - 0.35) < 1e-9);
-    assert.equal(signalProbability(301, 300), 0);
+    assert.equal(signalProbability(0, 150), 0.95);
+    assert.ok(Math.abs(signalProbability(150, 150) - 0.35) < 1e-9);
+    assert.equal(signalProbability(151, 150), 0);
     assert.equal(collisionFreeProbability(0, 8), 1);
     assert.ok(Math.abs(collisionFreeProbability(30, 8) - Math.exp(-0.48)) < 1e-12);
   });
@@ -229,7 +234,7 @@ describe('świat: zegar, przejazdy, akcje (A4/A5)', () => {
       real += stepMs;
       world.tick();
     }
-    // 10 s przejazdu ≈ passDuration czasu symulacji → ok. 371 s / 16 s ≈ 23 ramki na licznik
+    // 10 s przejazdu ≈ passDuration czasu symulacji → ok. 785 s / 16 s ≈ 49 ramek na licznik
     const perMeter = (world.txTotal - before) / 478; // 2 liczniki nie nadają w niedzielę
     const expected = data.route.passDurationMs / 1000 / 16;
     assert.ok(Math.abs(perMeter - expected) / expected < 0.25, `ramek na licznik: ${perMeter.toFixed(1)}, oczekiwano ok. ${expected.toFixed(1)}`);

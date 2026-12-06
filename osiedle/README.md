@@ -22,7 +22,7 @@ Serwer wypisuje adresy w sieci LAN. Komputer B łączy się z `ws://<IP-komputer
 | `PASS_SPEED` | 5 | prędkość zegara w trakcie przejazdu (przejazd baza → pętla → baza trwa ok. 74 s) |
 | `AFTER_PASS_SPEED` | 60 | prędkość po zakończeniu przejazdu |
 | `TX_MIN_MS`, `TX_MAX_MS` | 2000, 4000 | odstęp między ramkami jednego licznika (czas rzeczywisty) |
-| `RANGE_M` | 300 | zasięg licznika |
+| `RANGE_M` | 150 | zasięg licznika (w zabudowie; Apator podaje do 300 m w terenie otwartym) |
 | `DATA_DIR` | `data/` | katalog z plikami z KONTRAKT §4 |
 
 `npm run osiedle -- --autostart` uruchamia zegar od razu (×60). Domyślnie zegar stoi na 07:55 6.12.2026 (niedziela), 5 minut przed pierwszym przejazdem.
