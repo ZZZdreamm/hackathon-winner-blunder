@@ -1,4 +1,6 @@
 set dotenv-load := true
+# Windows: przepisy idą przez cmd.exe (bez basha; npm.cmd nie trafia na blokadę skryptów PowerShella); Linux/WSL/macOS: sh
+set windows-shell := ["cmd.exe", "/c"]
 
 pkg := "hackathon_winner_blunder"
 
@@ -56,33 +58,57 @@ clean:
 
 # install UI dependencies
 ui-install:
-    cd ui && npm ci
+    npm --prefix ui ci
 
 # UI dev server (http://localhost:5173 sztab, /ekipa/ ekipa); proxies /ui and /api to $ODBIORNIK (default localhost:3000)
 ui-dev:
-    cd ui && npm run dev
+    npm --prefix ui run dev
 
-# mock receiver on :3000 (contract §5/§6) — stand-in for person B's backend; PIN 1234
+# mock receiver on :3000 (contract §5/§6) — stand-in for person B's backend; PIN 1234 (env prefix like PIN=0000 works in bash only)
 ui-mock *env:
     cd ui && {{env}} npm run mock
 
 # mock + UI together (Ctrl+C stops both)
 ui-demo:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    cd ui
-    trap 'kill 0' EXIT
-    npm run mock &
-    npm run dev
+    node tools/uruchom.mjs ui-demo
 
 # UI: typecheck + lint + tests + production build
 ui-check:
-    cd ui && npm run check
+    npm --prefix ui run check
 
 # UI production build served for the demo (phones on LAN: http://<this-pc>:4173/ekipa/)
 ui-preview:
-    cd ui && npm run build && npm run preview
+    npm --prefix ui run build
+    npm --prefix ui run preview
 
 # regenerate data/*.geojson (map files, contract §4.3)
 ui-gen-mapa:
-    python3 tools/gen_mapa_warszawa.py && npm run gen:osiedle
+    python3 tools/gen_mapa_warszawa.py
+    npm run gen:osiedle
+
+# ---------- Cały system: osiedle (A) + odbiornik (B) + UI (C), Node >= 20 ----------
+
+# install Node dependencies of A, B and C
+install-all:
+    npm install
+    npm --prefix odbiornik install
+    npm --prefix ui ci
+
+# A: simulated estate + ether (panel http://localhost:8080/, ether ws://<IP>:8080/air)
+osiedle:
+    npm run osiedle
+
+# B: receiver in the vehicle (API :3000); default ether ws://localhost:8080/air, e.g. just odbiornik --eter ws://192.168.1.10:8080/air
+odbiornik *args:
+    npm --prefix odbiornik start -- {{args}}
+
+# A + B + C together (Ctrl+C stops all): panel :8080, sztab :5173, ekipa :5173/ekipa/
+demo:
+    node tools/uruchom.mjs demo
+
+# tests of A, B and C
+check-all:
+    npm run typecheck
+    npm test
+    npm --prefix odbiornik run check
+    npm --prefix ui run check
