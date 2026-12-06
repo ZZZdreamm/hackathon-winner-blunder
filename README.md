@@ -30,7 +30,7 @@ Szczegóły, scenariusz demo i praca offline: [docs/UI.md](docs/UI.md).
 ## Uruchomienie symulacji
 ```bash
 just install-all     # zależności 
-just demo        # aplikacja sztabu oraz aplikacja symulacji
+just demo        # localshot aplikacja sztabu :5173 oraz aplikacja symulacji :8080 
 ```
 
 
