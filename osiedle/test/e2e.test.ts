@@ -87,14 +87,13 @@ describe('serwer osiedla przez prawdziwy WebSocket', () => {
     assert.equal(ok.ok, true);
     assert.equal(server.world.clock.speed, server.world.passSpeed);
 
+    const meters = init.meters as Array<{ meterId: string; buildingId: string; apartment: string }>;
+    const a5 = meters.findIndex((m) => m.buildingId === 'A' && m.apartment === '5');
     messages.length = 0;
-    ws.send(JSON.stringify({ type: 'ctl', cmd: 'action', id: 'a5-on' }));
+    ws.send(JSON.stringify({ type: 'ctl', cmd: 'setModel', meterIds: [meters[a5]!.meterId], model: 'OSOBA' }));
     await until(() => messages.find((m) => m.type === 'ack' && m.ok === true));
     const ackAt = messages.findIndex((m) => m.type === 'ack');
     const st = await until(() => messages.find((m, i) => i > ackAt && m.type === 'state'));
-    const a5 = (init.meters as Array<{ buildingId: string; apartment: string }>).findIndex(
-      (m) => m.buildingId === 'A' && m.apartment === '5',
-    );
     assert.equal(String(st.models)[a5], 'O');
     ws.close();
   });

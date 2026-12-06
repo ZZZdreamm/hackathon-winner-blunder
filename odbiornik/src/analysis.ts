@@ -8,9 +8,14 @@ export interface AnalysisConfig {
   activityMinL: number;
   /** Tolerancja zgodności Δ/Δt z przepływem przy wykrywaniu wycieku. */
   leakTolerance: number;
+  /**
+   * Największy przepływ [l/h] uznawany za wyciek bez flagi licznika. Kran lub prysznic to 360–720 l/h,
+   * cieknąca spłuczka czy kapiący kran kilka–kilkadziesiąt l/h.
+   */
+  leakMaxLph: number;
 }
 
-export const DEFAULT_ANALYSIS: AnalysisConfig = { silenceH: 6, activityMinL: 3, leakTolerance: 0.3 };
+export const DEFAULT_ANALYSIS: AnalysisConfig = { silenceH: 6, activityMinL: 3, leakTolerance: 0.3, leakMaxLph: 60 };
 
 export interface PassState {
   /** Numer ostatniego zakończonego przejazdu (0, gdy żaden się nie skończył). */
@@ -179,14 +184,33 @@ export function evaluateMeter(
     medFlow > 0 &&
     Math.abs(rate - medFlow) <= cfg.leakTolerance * medFlow;
 
+  // Przepływ w bieżącym przejeździe. Wyciek, który zaczął się niedawno (licznik zgłasza flagę dopiero
+  // po godzinie), widać jako stały, mały przepływ we wszystkich ramkach z tego przejazdu.
+  const curRx = readings.filter((r) => r.passId === cur.passId && r.flowLph !== null);
+  const curFlows = curRx.map((r) => r.flowLph as number);
+  const curMed = curFlows.length ? median(curFlows) : 0;
+  const curSpanMs = curRx.length ? ms(curRx.at(-1)!.rxTime) - ms(curRx[0]!.rxTime) : 0;
+  const steadyLowFlow =
+    curFlows.length >= 2 &&
+    curSpanMs >= 30_000 &&
+    curFlows.every((f) => f > 0 && f <= cfg.leakMaxLph) &&
+    Math.max(...curFlows) - Math.min(...curFlows) <= cfg.leakTolerance * curMed;
+  // Cały przyrost da się wyjaśnić samym wyciekiem? Jeśli nie, nadwyżka to człowiek: lepiej wysłać
+  // ekipę niż przegapić osobę w mieszkaniu z cieknącą spłuczką.
+  const leakRate = curMed > 0 ? curMed : medFlow;
+  const explainedByLeak = leakRate <= 0 || deltaL <= leakRate * deltaH * (1 + cfg.leakTolerance) + cfg.activityMinL;
+
   const common = { ...base, deltaL, deltaH: round1(deltaH), silentH: round1(silentH) };
 
-  if (leakFlag || leakByFlow) {
+  if (explainedByLeak && (leakFlag || leakByFlow || steadyLowFlow)) {
+    const shown = round1(leakFlag || leakByFlow ? medFlow || leakRate : leakRate);
     return {
       ...common,
       status: "WYCIEK",
       confidence: leakFlag ? "WYSOKA" : "SREDNIA",
-      note: `stały przepływ ${round1(medFlow)} l/h${leakFlag ? " i flaga wycieku" : ""}: wyciek, nie człowiek`,
+      note: leakFlag || leakByFlow
+        ? `stały przepływ ${shown} l/h${leakFlag ? " i flaga wycieku" : ""}: wyciek, nie człowiek`
+        : `stały mały przepływ ${shown} l/h od niedawna (licznik nie zgłosił jeszcze flagi): wyciek, nie człowiek`,
     };
   }
 

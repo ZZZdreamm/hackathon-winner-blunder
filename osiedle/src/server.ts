@@ -8,7 +8,6 @@ import { newClient } from './air';
 import { isoSeconds } from './clock';
 import { loadData, DEFAULT_DATA_DIR } from './data';
 import { MODEL_CODE, MODEL_NAMES, type ModelName } from './models';
-import { QUICK_ACTIONS } from './scenario-config';
 import { DEFAULT_WORLD_OPTIONS, World, type WorldOptions } from './world';
 
 const PANEL_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../panel');
@@ -68,7 +67,6 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       hasDailyHistory: m.def.hasDailyHistory,
       role: m.role,
     })),
-    quickActions: QUICK_ACTIONS.map((a) => ({ id: a.id, label: a.label })),
     models: MODEL_NAMES,
     geo: data.geo,
     config: { rangeM: world.opts.rangeM, passSpeed: world.passSpeed, passRealS: world.opts.passRealS, afterPassSpeed: world.opts.afterPassSpeed },
@@ -142,10 +140,6 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
           }
           world.setBuildingWater(msg.buildingId, msg.on);
           ack(true, `${msg.on ? 'Przywrócono' : 'Odcięto'} wodę: ${msg.buildingId}`);
-          break;
-        case 'action':
-          if (typeof msg.id !== 'string') throw new Error('action wymaga id');
-          ack(true, world.runAction(msg.id));
           break;
         default:
           throw new Error(`nieznane polecenie: ${String(msg.cmd)}`);

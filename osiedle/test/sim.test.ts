@@ -286,7 +286,7 @@ describe('świat: zegar, przejazdy, akcje (A4/A5)', () => {
     assert.ok(world.txTotal > 400);
   });
 
-  it('odcięcie wody w D i przywrócenie poprzednich modeli; szybka akcja A m.5', () => {
+  it('odcięcie wody w D i przywrócenie poprzednich modeli; pędzel „osoba” w A m.5', () => {
     const { world } = fakeWorld();
     const before = world.meters.filter((m) => m.def.buildingId === 'D').map((m) => m.modelAt(world.clock.now()));
     assert.equal(world.setBuildingWater('D', false), 80);
@@ -295,15 +295,14 @@ describe('świat: zegar, przejazdy, akcje (A4/A5)', () => {
     world.setBuildingWater('D', true);
     const after = world.meters.filter((m) => m.def.buildingId === 'D').map((m) => m.modelAt(T('08:30')));
     assert.deepEqual(after, before);
-    assert.equal(world.runAction('a5-on'), 'Odkręć wodę: blok A, m. 5');
+    assert.equal(world.setModel([world.byApt.get('A/5')!.meterId], 'OSOBA'), 1);
     assert.equal(world.byApt.get('A/5')!.modelAt(T('08:31')), 'OSOBA');
-    assert.throws(() => world.runAction('nie-ma'), /nieznana akcja/);
     assert.throws(() => world.setModel(['25120005'], 'XYZ' as never), /nieznany model/);
   });
 
   it('reset przywraca 07:55, pauzę i modele startowe', () => {
     const { world } = fakeWorld();
-    world.runAction('a5-on');
+    world.setModel([world.byApt.get('A/5')!.meterId], 'OSOBA');
     world.setBuildingWater('D', false);
     world.reset();
     assert.equal(world.clock.now(), T('07:55'));

@@ -30,12 +30,12 @@ Serwer wypisuje adresy w sieci LAN. Komputer B łączy się z `ws://<IP-komputer
 ## Prowadzenie demo (PLAN-PROJEKTU §5)
 
 1. Panel: **⏭ Następny przejazd**. Zegar skacze na 07:59:40 i jedzie ×5, a wóz wyjeżdża z bazy, objeżdża osiedle (Saska Kępa, pętla 2,05 km) i wraca w ok. 74 s. Potem zegar sam przyspiesza do ×60.
-2. Szybka akcja **„Odkręć wodę: blok A, m. 5”**.
+2. Pędzel **osoba** i klik w blok A, m. 5 („ktoś odkręca wodę”).
 3. **⏭ Następny przejazd** (10:00): na mapie B pojawiają się trzy przyrosty w strefie (A m.5, B m.22, C m.63) i wyciek w B m.17 (odsiany: to nie człowiek).
-4. Opcjonalnie: **„Ewakuowano: blok A, m. 5”** i **„Odetnij wodę: blok D”**, potem przejazd 3 (12:00).
+4. Opcjonalnie: pędzel **puste** na A m. 5 (ewakuowano) i **Odetnij wodę** przy bloku D, potem przejazd 3 (12:00).
 5. **↺ Reset** przywraca stan początkowy.
 
-To samo z terminala: `npm run ctl -- jump`, `npm run ctl -- action a5-on`, `npm run ctl -- water D off`, `npm run ctl -- state` (inny komputer: `CTL_URL=ws://<A>:8080/panel`).
+To samo z terminala: `npm run ctl -- jump`, `npm run ctl -- model 25120005 OSOBA`, `npm run ctl -- water D off`, `npm run ctl -- state` (inny komputer: `CTL_URL=ws://<A>:8080/panel`).
 
 Pędzel w panelu ustawia model dowolnego mieszkania: **osoba** (z „odkręceniem wody”, czyli 25 l w 3 min), **puste**, **wyciek**, **bez wody**. Komórka z białą ramką oznacza pobór w tej chwili, ✕ licznik poza oknem nadawania, a ★ rolę w scenariuszu.
 
@@ -84,7 +84,7 @@ osiedle/src/
   meter.ts             SimMeter: stan = funkcja czasu, okna nadawania, budowa ramki
   models.ts            modele zużycia (deterministyczne, odporne na przewijanie zegara)
   scenario.ts          budowa liczników z ról scenariusza
-  scenario-config.ts   scenariusz: role mieszkań, harmonogram, szybkie akcje
+  scenario-config.ts   scenariusz: role mieszkań, harmonogram
   route.ts             trasa i przejazdy (pozycja wozu z czasu symulacji)
   data.ts              wczytanie i walidacja data/ (KONTRAKT §4)
   gen-osiedle.ts       generator danych (A2)

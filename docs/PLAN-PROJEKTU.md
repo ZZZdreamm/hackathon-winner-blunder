@@ -123,7 +123,7 @@ Osiedle: 6 bloków × 2 klatki × 10 pięter × 4 mieszkania = **480 wodomierzy*
 | 06:00 | nakaz ewakuacji bloków A–C (tło fabuły) | – |
 | 08:00 | szef sztabu włącza **tryb kryzysowy** dla obszaru (wygasa automatycznie po 72 h) | baner „TRYB KRYZYSOWY – wygasa za 72:00” |
 | 08:00–08:15 | **przejazd 1** | wóz jedzie po trasie, budynki zmieniają kolor w miarę odbioru. Liczniki z rekordem dobowym mają status od razu. Pozostałe dostają „CZEKA NA 2. PRZEJAZD” |
-| 08:15–10:00 | w panelu reżysera prowadzący klika **„odkręć wodę: blok A, m. 5”** | – |
+| 08:15–10:00 | w panelu reżysera prowadzący ustawia pędzlem **osoba** w bloku A m. 5 („odkręca wodę”) | – |
 | 10:00–10:15 | **przejazd 2** | **czerwone kropki**: 3 mieszkania w strefie z przyrostem („KTOŚ ZOSTAŁ”). **Żółty**: blok B m. 17, stały przepływ 12 l/h, wyciek, nie człowiek (alarm odsiany). **Szary**: 2 liczniki bez odbioru (F m. 7 i F m. 58 nadają tylko w dni robocze, a jest niedziela) |
 | 10:15 | kolejka wizyt: P1 blok A m. 5, B m. 22, C m. 63, P3 wyciek B m. 17 | ekipa na telefonie dostaje zadanie i klika „POMOC” |
 | 10:20 | **konflikt:** dwie ekipy offline odwiedzają to samo mieszkanie. Jedna zgłasza „NIKOGO”, druga „KARETKA” | po synchronizacji wygrywa zgłoszenie ważniejsze (KARETKA), oba zostają w historii z oznaczeniem „sprzeczne raporty” |
@@ -169,7 +169,7 @@ Instrukcja uruchomienia: [osiedle/README.md](../osiedle/README.md). Testy: `npm 
 | A2 | generator `data/meters.json` (480 liczników, piony, klucze, okna nadawania) i startowych GeoJSON | `npm run gen:osiedle` | ✅ |
 | A3 | modele zużycia: `OSOBA` (pobór co godzinę w dzień, 2–30 l), `PUSTE`, `WYCIEK` (12 l/h, flaga po 60 min), `BEZ_WODY` (flaga SUCHO) i role scenariusza | `osiedle/src/models.ts`, `scenario-config.ts` | ✅ |
 | A4 | eter `ws://:8080/air`: zasięg 300 m, RSSI, straty sygnału, kolizje ALOHA, okna nadawania, zegar symulacji | `osiedle/src/air.ts`, `world.ts` | ✅ |
-| A5 | panel reżysera `http://:8080/`: mapa, przekroje bloków z pędzlem, szybkie akcje, prędkość zegara, przewijanie, reset, statystyki odbiorników | `osiedle/panel/`, `npm run ctl` | ✅ |
+| A5 | panel reżysera `http://:8080/`: mapa, przekroje bloków z pędzlem, odcinanie wody w bloku, prędkość zegara, przewijanie, reset, statystyki odbiorników | `osiedle/panel/`, `npm run ctl` | ✅ |
 | A6 | most sprzętowy: `wmbusmeters` / `rtl_wmbus` → eter (ramki) albo stdout (`Reading` z JSON) | `npm run bridge` | ✅ (bez testu na prawdziwym RTL-SDR) |
 | A7 | 2 slajdy: ramka wM-Bus z kolorowymi polami, tor odbiorczy ze sprzętem | [docs/slajdy/](slajdy/A-protokol-i-sprzet.md) | ✅ |
 | extra | odbiornik testowy: jedzie po trasie, dekoduje, drukuje podsumowanie przejazdu; wzorzec dla B1–B3 | `npm run listen` | ✅ |

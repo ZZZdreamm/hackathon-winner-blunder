@@ -41,6 +41,46 @@ test("WYCIEK bez flagi: stały przepływ zgodny z Δ/Δt (±30%)", () => {
   assert.equal(e.confidence, "SREDNIA");
 });
 
+test("wyciek od niedawna (bez flagi, wcześniej mieszkanie nieużywane) to WYCIEK, nie „ktoś został”", () => {
+  // pędzel „wyciek” o 09:15: licznik nie ma jeszcze flagi (dopiero po 60 min), przyrost 9 l
+  const rs = [
+    reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, flowLph: 0, passId: 1 }),
+    reading({ rxTime: "2026-12-06T10:02:00Z", totalL: 1009.4, flowLph: 12, passId: 2 }),
+    reading({ rxTime: "2026-12-06T10:02:48Z", totalL: 1009.56, flowLph: 12, passId: 2 }),
+    reading({ rxTime: "2026-12-06T10:03:36Z", totalL: 1009.72, flowLph: 12, passId: 2 }),
+  ];
+  const e = evaluateMeter(rs, afterPass2, cfg);
+  assert.equal(e.status, "WYCIEK");
+  assert.equal(e.confidence, "SREDNIA");
+  assert.match(e.note, /od niedawna/);
+});
+
+test("jedna ramka z małym przepływem to za mało na wyciek", () => {
+  const rs = [
+    reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, flowLph: 0, passId: 1 }),
+    reading({ rxTime: "2026-12-06T10:02:00Z", totalL: 1009.4, flowLph: 12, passId: 2 }),
+  ];
+  assert.equal(evaluateMeter(rs, afterPass2, cfg).status, "AKTYWNOSC");
+});
+
+test("odkręcony kran (duży przepływ) w trakcie przejazdu to człowiek, nie wyciek", () => {
+  const rs = [
+    reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, flowLph: 0, passId: 1 }),
+    reading({ rxTime: "2026-12-06T10:02:00Z", totalL: 1020, flowLph: 480, passId: 2 }),
+    reading({ rxTime: "2026-12-06T10:02:48Z", totalL: 1026.4, flowLph: 480, passId: 2 }),
+  ];
+  assert.equal(evaluateMeter(rs, afterPass2, cfg).status, "AKTYWNOSC");
+});
+
+test("osoba w mieszkaniu z wyciekiem: nadwyżka ponad wyciek daje AKTYWNOSC", () => {
+  // wyciek 12 l/h przez 2 h wyjaśnia ok. 24 l, a przyrost to 60 l
+  const rs = [
+    reading({ rxTime: "2026-12-06T08:05:00Z", totalL: 1000, flowLph: 12, flags: ["WYCIEK"], passId: 1 }),
+    reading({ rxTime: "2026-12-06T10:05:00Z", totalL: 1060, flowLph: 12, flags: ["WYCIEK"], passId: 2 }),
+  ];
+  assert.equal(evaluateMeter(rs, afterPass2, cfg).status, "AKTYWNOSC");
+});
+
 test("prysznic w trakcie obu przejazdów to nie wyciek (Δ/Δt ≠ przepływ)", () => {
   const rs = [
     reading({ rxTime: "2026-12-06T08:00:00Z", totalL: 1000, flowLph: 360, passId: 1 }),

@@ -4,7 +4,6 @@
  *   npm run ctl -- state
  *   npm run ctl -- jump                 # przewiń do następnego przejazdu
  *   npm run ctl -- speed 60             # 0 = pauza
- *   npm run ctl -- action a5-on         # szybka akcja z scenario-config.ts
  *   npm run ctl -- water D off|on
  *   npm run ctl -- model 25120005 OSOBA
  *   npm run ctl -- reset
@@ -25,14 +24,12 @@ function build(): object | 'state' {
       return { type: 'ctl', cmd: 'reset' };
     case 'speed':
       return { type: 'ctl', cmd: 'speed', speed: Number(a1) };
-    case 'action':
-      return { type: 'ctl', cmd: 'action', id: a1 };
     case 'water':
       return { type: 'ctl', cmd: 'water', buildingId: a1, on: a2 === 'on' };
     case 'model':
       return { type: 'ctl', cmd: 'setModel', meterIds: [a1], model: a2 };
     default:
-      console.error('użycie: ctl state|jump|reset|speed N|action ID|water B on|off|model METER_ID MODEL');
+      console.error('użycie: ctl state|jump|reset|speed N|water B on|off|model METER_ID MODEL');
       process.exit(2);
   }
 }

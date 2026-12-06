@@ -138,7 +138,7 @@ Nagrywamy ekran 1920×1080 bez dźwięku (prelegent mówi na żywo). Przejazdy p
 |---|---|---|
 | 0:00–0:08 | laptop w wozie: mapa osiedla, baner trybu kryzysowego, wóz w bazie | „06:00 nakaz ewakuacji bloków A–C” |
 | 0:08–0:30 | przejazd 1 (przyspieszony): budynki zapalają się w miarę odbioru; E m.12 od razu fioletowy | „Przejazd 1 · 08:00” |
-| 0:30–0:38 | panel osiedla: klik „Odkręć wodę: blok A, m. 5” | „Ktoś w zalanym bloku odkręca wodę” |
+| 0:30–0:38 | panel osiedla: pędzel „osoba” na blok A, m. 5 | „Ktoś w zalanym bloku odkręca wodę” |
 | 0:38–0:62 | przejazd 2: 3 czerwone kropki (A m.5, B m.22, C m.63), żółty wyciek B m.17, szare F m.7 i F m.58 | „Przejazd 2 · 10:00” |
 | 0:62–0:80 | lista mieszkań do sprawdzenia: P1 ze strefy; pracownik po powrocie do wozu klika na laptopie „POMOC” | „Wynik wizyty: jedno kliknięcie na laptopie” |
 | 0:80–0:90 | przycisk „Raport dla sztabu”: zapis pliku z wynikami | „Po powrocie: raport dla sztabu” |

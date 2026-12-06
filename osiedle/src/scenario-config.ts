@@ -43,13 +43,3 @@ export const TX_WINDOW_OVERRIDES: Record<string, TxWindow> = {
   'F/7': { days: '1-5', from: '08:00', to: '20:00' },
   'F/58': { days: '1-5', from: '08:00', to: '20:00' },
 };
-
-/** Szybkie akcje panelu reżysera. */
-export const QUICK_ACTIONS = [
-  { id: 'a5-on', label: 'Odkręć wodę: blok A, m. 5', kind: 'model', apt: 'A/5', model: 'OSOBA' },
-  { id: 'a5-off', label: 'Ewakuowano: blok A, m. 5 (zakręć)', kind: 'model', apt: 'A/5', model: 'PUSTE' },
-  { id: 'd-off', label: 'Odetnij wodę: blok D', kind: 'water', buildingId: 'D', on: false },
-  { id: 'd-on', label: 'Przywróć wodę: blok D', kind: 'water', buildingId: 'D', on: true },
-] as const;
-
-export type QuickAction = (typeof QUICK_ACTIONS)[number];

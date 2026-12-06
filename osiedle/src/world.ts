@@ -4,7 +4,7 @@ import { aptKey, type OsiedleData } from './data';
 import type { SimMeter } from './meter';
 import { MODEL_NAMES, type ModelName } from './models';
 import { buildMeters } from './scenario';
-import { QUICK_ACTIONS, START_MS } from './scenario-config';
+import { START_MS } from './scenario-config';
 
 export interface WorldOptions {
   data: OsiedleData;
@@ -234,18 +234,5 @@ export class World {
     for (const m of inBuilding) m.setModel(t, saved.get(m.meterId) ?? 'OSOBA');
     this.waterOff.delete(buildingId);
     return inBuilding.length;
-  }
-
-  runAction(id: string): string {
-    const action = QUICK_ACTIONS.find((a) => a.id === id);
-    if (!action) throw new Error(`nieznana akcja: ${id}`);
-    if (action.kind === 'model') {
-      const m = this.byApt.get(action.apt);
-      if (!m) throw new Error(`brak mieszkania ${action.apt} na mapie`);
-      this.setModel([m.meterId], action.model);
-    } else {
-      this.setBuildingWater(action.buildingId, action.on);
-    }
-    return action.label;
   }
 }

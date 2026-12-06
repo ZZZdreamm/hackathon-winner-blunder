@@ -88,20 +88,9 @@ $('#reset').addEventListener('click', () => {
 
 function buildUI() {
   $('#range-label').textContent = `${init.config.rangeM} m`;
-  buildActions();
   buildBrushes();
   buildBlocks();
   buildMap();
-}
-
-function buildActions() {
-  const box = $('#actions');
-  box.replaceChildren();
-  for (const a of init.quickActions) {
-    const b = el('button', {}, a.label);
-    b.addEventListener('click', () => send({ type: 'ctl', cmd: 'action', id: a.id }));
-    box.append(b);
-  }
 }
 
 function buildBrushes() {
